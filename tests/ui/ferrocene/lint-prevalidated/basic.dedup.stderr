@@ -38,6 +38,11 @@ LL | #[ferrocene::prevalidated]
    | -------------------------- marked as validated here
 LL | const CERTIFIED_CLOSURE_CONST: fn() = || normal_def();
    |                                       ^^
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL + #[ferrocene::prevalidated]
+LL | fn normal_def() {
+   |
 
 error: validated closure calls an unvalidated function
   --> $DIR/basic.rs:95:44
@@ -55,6 +60,11 @@ LL | #[ferrocene::prevalidated]
    | -------------------------- marked as validated here
 LL | static CERTIFIED_CLOSURE_STATIC: fn() = || normal_def();
    |                                         ^^
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL + #[ferrocene::prevalidated]
+LL | fn normal_def() {
+   |
 
 error: validated constant possibly calls an unvalidated method
   --> $DIR/basic.rs:97:76
@@ -110,6 +120,11 @@ LL | #[ferrocene::prevalidated]
    | -------------------------- marked as validated here
 LL | fn validated() {
    |    ^^^^^^^^^
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL + #[ferrocene::prevalidated]
+LL | fn normal_def() {
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/basic.rs:110:5
@@ -152,6 +167,12 @@ LL |     fn inherent_fn(&self) {}
 ...
 LL |     Unvalidated.inherent_fn();
    |     ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~     #[ferrocene::prevalidated]
+LL ~     fn inherent_fn(&self) {}
+   |
 
 error: validated function calls an unvalidated associated function
   --> $DIR/basic.rs:137:5
@@ -161,6 +182,12 @@ LL |     fn generic_inherent_fn<T>(x: T) {}
 ...
 LL |     Unvalidated::generic_inherent_fn::<usize>(1);
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~     #[ferrocene::prevalidated]
+LL ~     fn generic_inherent_fn<T>(x: T) {}
+   |
 
 error: validated function uses an unvalidated constant
   --> $DIR/basic.rs:142:5

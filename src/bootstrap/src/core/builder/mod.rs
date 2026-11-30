@@ -910,7 +910,7 @@ impl<'a> Builder<'a> {
                 crate::ferrocene::test::CheckDocumentSignatures,
                 crate::ferrocene::test::GenerateTarball,
                 crate::ferrocene::test::DiffUpstream,
-                crate::ferrocene::test::certified_core_symbols::CertifiedCoreSymbols,
+                crate::ferrocene::test::certified_symbols::CertifiedSymbols,
                 crate::ferrocene::test::flip_link::FlipLink,
                 crate::core::build_steps::toolstate::ToolStateCheck,
                 test::Tidy,

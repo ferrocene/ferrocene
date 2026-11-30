@@ -14,9 +14,9 @@ use crate::utils::helpers;
 const TRACKED_FILE: &str = "ferrocene/doc/symbol-report.csv";
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
-pub(crate) struct CertifiedCoreSymbols;
+pub(crate) struct CertifiedSymbols;
 
-impl CommandLineStep for CertifiedCoreSymbols {
+impl CommandLineStep for CertifiedSymbols {
     type Output = ();
     const IS_HOST: bool = true;
 
@@ -29,13 +29,13 @@ impl CommandLineStep for CertifiedCoreSymbols {
     }
 
     fn make_run(run: RunConfig<'_>) {
-        run.builder.ensure(CertifiedCoreSymbols);
+        run.builder.ensure(CertifiedSymbols);
     }
 
     fn run(self, builder: &Builder<'_>) -> Self::Output {
         builder.info(&format!("Testing {TRACKED_FILE}"));
         let target = TargetSelection::from_user("x86_64-unknown-linux-gnu");
-        let actual_symbol_report_path = builder.ensure(run::CertifiedCoreSymbols::new(
+        let actual_symbol_report_path = builder.ensure(run::CertifiedSymbols::new(
             builder,
             target,
             vec!["core".into(), "alloc".into(), "std".into()],

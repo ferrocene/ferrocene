@@ -50,7 +50,7 @@ use crate::core::compiler::Compiler;
 use crate::core::config::flags::FerroceneCoverageFor;
 use crate::core::config::{FerroceneCoverageOutcomes, TargetSelection};
 use crate::core::session::{self, Mode};
-use crate::ferrocene::run::{CertifiedCoreSymbols, CoverageReport};
+use crate::ferrocene::run::{CertifiedSymbols, CoverageReport};
 use crate::ferrocene::scan_build_tree::scan_build_tree;
 use crate::ferrocene::{self, download_and_extract_ci_outcomes};
 use crate::utils::exec::{BootstrapCommand, command};
@@ -231,7 +231,7 @@ pub(crate) fn generate_coverage_report(builder: &Builder<'_>) {
 
     builder.info("Listing symbols for the certified library subset");
     let crates = builder.config.cmd.ferrocene_coverage_crates();
-    let symbol_report = builder.ensure(CertifiedCoreSymbols::new(builder, state.target, crates));
+    let symbol_report = builder.ensure(CertifiedSymbols::new(builder, state.target, crates));
 
     let instrumented_binaries = instrumented_binaries(builder, &paths, &state);
 

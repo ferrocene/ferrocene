@@ -113,30 +113,30 @@ impl CommandLineStep for TraceabilityMatrix {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub(crate) struct CertifiedCoreSymbols {
+pub(crate) struct CertifiedSymbols {
     pub(super) build_compiler: Compiler,
     pub(super) target: TargetSelection,
     pub(super) crates: Vec<String>,
 }
 
-impl CertifiedCoreSymbols {
+impl CertifiedSymbols {
     pub(super) fn new(builder: &Builder<'_>, target: TargetSelection, crates: Vec<String>) -> Self {
         // We need at least stage 1 so that our compiler knows about .certified targets.
         let stage = builder.top_stage.max(1);
         let build_compiler = builder.compiler(stage, builder.config.host_target);
-        CertifiedCoreSymbols { build_compiler, target, crates }
+        CertifiedSymbols { build_compiler, target, crates }
     }
 }
 
-impl Step for CertifiedCoreSymbols {
+impl Step for CertifiedSymbols {
     type Output = PathBuf;
 
     fn run(self, builder: &Builder<'_>) -> Self::Output {
         if !builder.config.std_debug_assertions {
-            panic!("generating the core symbol report requires `rust.debug-assertions-std=true`");
+            panic!("generating the symbol report requires `rust.debug-assertions-std=true`");
         }
 
-        let CertifiedCoreSymbols { build_compiler, target, crates } = self;
+        let CertifiedSymbols { build_compiler, target, crates } = self;
         let symbol_report = builder.ensure(SymbolReport { target_compiler: build_compiler });
 
         // c.f. check::std
@@ -250,7 +250,7 @@ impl CommandLineStep for CoverageReport {
         let instrumented_binaries = code_coverage::instrumented_binaries(builder, &paths, &state);
 
         let crates = builder.config.cmd.ferrocene_coverage_crates();
-        let symbol_report = builder.ensure(CertifiedCoreSymbols::new(builder, run.target, crates));
+        let symbol_report = builder.ensure(CertifiedSymbols::new(builder, run.target, crates));
 
         builder.ensure(CoverageReport {
             certified_target: run.target,

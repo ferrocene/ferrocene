@@ -6,4 +6,4 @@ Subset
 
 Below is a listing of which symbols are certified.
 
-.. literalinclude:: ../../../symbol-report.csv
+.. literalinclude:: ../../../symbol-report/x86_64-unknown-linux-gnu.csv

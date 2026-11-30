@@ -341,11 +341,11 @@ echo "pull-upstream: trying to fix src/stage0"
 ferrocene/ci/scripts/fix-stage0-branch.py || automation_warning "Could not fix src/stage0; will commit with conflict markers"
 commit_if_modified src/stage0 "update src/stage0"
 
-echo "pull-upstream: trying to fix ferrocene/doc/symbol-report.csv"
-if ./x.py test ferrocene/doc/symbol-report.csv --stage 1 --bless --set rust.debug-assertions-std=true; then
-    commit_if_modified ferrocene/doc/symbol-report.csv "update symbol report"
+echo "pull-upstream: trying to fix symbol-report for x86_64 Linux"
+if ./x.py test ferrocene/doc/symbol-report --stage 1 --target x86_64-unknown-linux-gnu --bless --set rust.debug-assertions-std=true; then
+    commit_if_modified ferrocene/doc/symbol-report/x86_64-unknown-linux-gnu.csv "update symbol report"
 else
-    automation_warning "Couldn't regenerate the symbol report. Please run \`./x test ferrocene/doc/symbol-report.csv --bless\` after fixing the conflicts."
+    automation_warning "Couldn't regenerate the symbol report. Please run \`./x test ferrocene/doc/symbol-report --target x86_64-unknown-linux-gnu --bless\` after fixing the conflicts."
 fi
 
 echo

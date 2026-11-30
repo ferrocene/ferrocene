@@ -150,7 +150,7 @@ jobs:
           FERROCENE_HOST: x86_64-unknown-linux-gnu
           SCRIPT: |
             set -e
-            ./x test --stage 1 ferrocene/doc/symbol-report.csv
+            ./x test --stage 1 ferrocene/doc/symbol-report
             ./x test --stage 1 tests/ui/ferrocene
             #
             # Check that the coverage tests build properly.

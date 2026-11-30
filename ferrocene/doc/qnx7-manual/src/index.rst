@@ -19,6 +19,7 @@ QNX 7 Manual
 
    targets/index
    targets/aarch64-unknown-nto-qnx710
+   targets/aarch64-unknown-nto-qnx710_iosock
    targets/x86_64-pc-nto-qnx710
 
 .. toctree::

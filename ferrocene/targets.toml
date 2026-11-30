@@ -9,6 +9,7 @@ targets = [
     { tuple = "aarch64-rhivos2-linux-gnu", is_bare_metal = false, host = "aarch64-unknown-linux-gnu" },
     { tuple = "aarch64-unknown-none", is_bare_metal = true, host = "x86_64-unknown-linux-gnu" },
     { tuple = "aarch64-unknown-nto-qnx710", is_bare_metal = false, host = "x86_64-unknown-linux-gnu" },
+    { tuple = "aarch64-unknown-nto-qnx710_iosock", is_bare_metal = false, host = "x86_64-unknown-linux-gnu" },
     { tuple = "aarch64-unknown-qnx", is_bare_metal = false, host = "x86_64-unknown-linux-gnu" },
     { tuple = "armv7r-none-eabihf", is_bare_metal = true, host = "x86_64-unknown-linux-gnu" },
     { tuple = "thumbv7em-none-eabi", is_bare_metal = true, host = "x86_64-unknown-linux-gnu" },

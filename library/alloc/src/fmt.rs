@@ -550,7 +550,7 @@
 //! the related macros are implemented in terms of this. First
 //! off, some example usage is:
 //!
-//! ```
+//! ```standalone_crate
 //! # #![allow(unused_must_use)]
 //! use std::fmt;
 //! use std::io::{self, Write};

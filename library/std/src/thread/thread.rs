@@ -228,7 +228,6 @@ impl Thread {
         // Ferrocene modification: Split `unpark` call apart in order to skip
         // it from validation.
         let parker = self.inner.as_ref().parker();
-        #[expect(ferrocene::unvalidated, reason = "defer validating platform specifics")]
         parker.unpark();
     }
 

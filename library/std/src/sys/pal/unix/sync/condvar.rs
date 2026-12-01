@@ -18,6 +18,7 @@ impl Condvar {
         Condvar { inner: COpaque::new(libc::PTHREAD_COND_INITIALIZER) }
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     fn raw(self: Pin<&Self>) -> *mut libc::pthread_cond_t {
         let inner = unsafe { self.map_unchecked(|c| &c.inner) };

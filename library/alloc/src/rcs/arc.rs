@@ -2332,9 +2332,10 @@ impl<T: ?Sized> Arc<T> {
     ) -> *mut ArcInner<T> {
         let inner = mem_to_arcinner(ptr.as_non_null_ptr().as_ptr());
 
-        // <Layout as Clone>::clone not being validated it a false-positive. It
-        // is validated, since the Layout struct is marked as prevalidated.
-        #[allow(ferrocene::unvalidated)]
+        #[allow(
+            ferrocene::unvalidated,
+            reason = "false-positive: `<Layout as Clone>::clone` is unvalidated"
+        )]
         {
             // SAFETY: Upheld by caller.
             debug_assert_eq!(unsafe { Layout::for_value_raw(inner) }, layout);

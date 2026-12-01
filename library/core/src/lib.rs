@@ -83,13 +83,11 @@
 #![allow(rustdoc::redundant_explicit_links)]
 #![warn(rustdoc::unescaped_backticks)]
 //
-// Ferrocene addition: require transitive closure of prevalidated functions.
+// Ferrocene lints and features:
 #![warn(ferrocene::unvalidated)]
-// Ferrocene addition: We removed the tidy directives for alphabetical ordering to reduce the number
-// of conflicts we have when merging main.
 //
 // Library features:
-// not-alphabetical-start
+// tidy-alphabetical-start
 #![feature(asm_experimental_arch)]
 #![feature(byte_str_internals)]
 #![feature(cfg_target_has_reliable_f16_f128)]
@@ -106,9 +104,10 @@
 #![feature(panic_internals)]
 #![feature(pattern_types)]
 #![feature(ub_checks)]
-// not-alphabetical-end
+// tidy-alphabetical-end
 //
 // Language features:
+// tidy-alphabetical-start
 #![feature(adt_const_params)]
 #![feature(allow_internal_unsafe)]
 #![feature(allow_internal_unstable)]
@@ -130,8 +129,8 @@
 #![feature(doc_cfg)]
 #![feature(doc_notable_trait)]
 #![feature(extern_types)]
-#![feature(f128)]
 #![feature(f16)]
+#![feature(f128)]
 #![feature(field_projections)]
 #![feature(final_associated_functions)]
 #![feature(forced_keywords)]
@@ -170,10 +169,10 @@
 #![feature(unboxed_closures)]
 #![feature(unsized_fn_params)]
 #![feature(with_negative_coherence)]
-// not-alphabetical-end
+// tidy-alphabetical-end
 //
 // Target features:
-// not-alphabetical-start
+// tidy-alphabetical-start
 #![feature(aarch64_unstable_target_feature)]
 #![feature(arm_target_feature)]
 #![feature(avx10_target_feature)]
@@ -182,14 +181,14 @@
 #![feature(loongarch_target_feature)]
 #![feature(mips_target_feature)]
 #![feature(movrs_target_feature)]
-#![feature(powerpc_target_feature)]
 #![feature(nvptx_target_feature)]
+#![feature(powerpc_target_feature)]
 #![feature(riscv_target_feature)]
 #![feature(rtm_target_feature)]
 #![feature(s390x_target_feature)]
 #![feature(wasm_target_feature)]
 #![feature(x86_amx_intrinsics)]
-// not-alphabetical-end
+// tidy-alphabetical-end
 
 // tidy-alphabetical-start
 #![register_tool(lint)]

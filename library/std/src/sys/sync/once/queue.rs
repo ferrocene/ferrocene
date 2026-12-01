@@ -116,6 +116,7 @@ fn to_state(current: StateAndQueue) -> usize {
 }
 
 impl Once {
+    #[ferrocene::prevalidated]
     #[inline]
     pub const fn new() -> Once {
         Once { state_and_queue: AtomicPtr::new(ptr::without_provenance_mut(INCOMPLETE)) }

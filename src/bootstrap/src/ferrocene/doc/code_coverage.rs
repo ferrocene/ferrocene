@@ -4,19 +4,8 @@
 use crate::core::builder::{Builder, CommandLineStep, RunConfig, ShouldRun};
 use crate::core::config::{FerroceneCoverageOutcomes, TargetSelection};
 use crate::core::session::FileType;
+use crate::ferrocene::COVERAGE_TARGET_TUPLES;
 use crate::ferrocene::code_coverage::CoverageOutcomesDir;
-
-// List of targets that we generate coverage for in CI
-const COVERAGE_TARGET_TUPLES: [&str; 8] = [
-    "aarch64-unknown-ferrocene.facade",
-    "aarch64-unknown-linux-gnu",
-    "armv7r-ferrocene.facade-eabihf",
-    "thumbv7em-ferrocene.facade-eabi",
-    "thumbv7em-ferrocene.facade-eabihf",
-    "thumbv8m.main-ferrocene.facade-eabi",
-    "thumbv8m.main-ferrocene.facade-eabihf",
-    "x86_64-unknown-linux-gnu",
-];
 
 #[derive(Debug, Clone, Hash, PartialEq, Eq)]
 pub(crate) struct AllCoverageReports {

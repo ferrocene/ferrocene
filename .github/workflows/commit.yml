@@ -150,6 +150,9 @@ jobs:
           FERROCENE_HOST: x86_64-unknown-linux-gnu
           SCRIPT: |
             set -e
+            # Checking *all* symbol reports takes a long time, so only check the one for
+            # x86_64-unknown-linux-gnu in these quick tests. This will catch any issues
+            # which are not platform-specific.
             ./x test --stage 1 ferrocene/doc/symbol-report
             ./x test --stage 1 tests/ui/ferrocene
             #

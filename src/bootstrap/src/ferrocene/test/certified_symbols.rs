@@ -8,7 +8,7 @@ use build_helper::symbol_report::SymbolReport;
 
 use crate::core::builder::{Builder, CommandLineStep, RunConfig, ShouldRun};
 use crate::core::config::TargetSelection;
-use crate::ferrocene::run;
+use crate::ferrocene::{COVERAGE_TARGET_TUPLES, run};
 use crate::utils::helpers;
 
 // Check symbol report for a single target, defaulting to the host
@@ -24,8 +24,8 @@ impl CommandLineStep for CertifiedSymbols {
         run.path("ferrocene/doc/symbol-report")
     }
 
-    fn is_default_step(builder: &Builder<'_>) -> bool {
-        builder.config.std_debug_assertions
+    fn is_default_step(_builder: &Builder<'_>) -> bool {
+        false
     }
 
     fn make_run(run: RunConfig<'_>) {
@@ -100,6 +100,33 @@ impl CommandLineStep for CertifiedSymbols {
                 ));
                 helpers::exit_process(1);
             }
+        }
+    }
+}
+
+// Check symbol reports for all targets which we generate coverage for in CI
+#[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
+pub(crate) struct AllCertifiedSymbols;
+
+impl CommandLineStep for AllCertifiedSymbols {
+    type Output = ();
+    const IS_HOST: bool = true;
+
+    fn should_run(run: ShouldRun<'_>) -> ShouldRun<'_> {
+        run.alias("all-symbol-reports")
+    }
+
+    fn is_default_step(builder: &Builder<'_>) -> bool {
+        builder.config.std_debug_assertions
+    }
+
+    fn make_run(run: RunConfig<'_>) {
+        run.builder.ensure(AllCertifiedSymbols);
+    }
+
+    fn run(self, builder: &Builder<'_>) -> Self::Output {
+        for target_tuple in COVERAGE_TARGET_TUPLES {
+            builder.ensure(CertifiedSymbols { target: TargetSelection::from_user(target_tuple) });
         }
     }
 }

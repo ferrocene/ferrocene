@@ -32,10 +32,10 @@ if [ -n "$BLESS" ]; then
     if ! ./x test bootstrap; then
         cargo insta review --manifest-path src/bootstrap/Cargo.toml
     fi
-    ./x test ferrocene/doc/symbol-report --set build.profiler=true --set rust.debug-assertions-std=true --bless
+    ./x test all-symbol-reports --set build.profiler=true --set rust.debug-assertions-std=true --bless
 else
     ./x test bootstrap
-    ./x test ferrocene/doc/symbol-report --set build.profiler=true --set rust.debug-assertions-std=true
+    ./x test all-symbol-reports --set build.profiler=true --set rust.debug-assertions-std=true
 fi
 
 ./x test --set build.profiler=true --set rust.debug-assertions-std=true --coverage=library library/core library/alloc --tests

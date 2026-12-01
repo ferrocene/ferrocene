@@ -86,6 +86,7 @@ impl Parker {
     }
 
     // This implementation doesn't require `Pin`, but other implementations do.
+    #[ferrocene::prevalidated]
     #[inline]
     pub fn unpark(self: Pin<&Self>) {
         // Change PARKED=>NOTIFIED, EMPTY=>NOTIFIED, or NOTIFIED=>NOTIFIED, and

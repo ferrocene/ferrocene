@@ -34,10 +34,12 @@ impl Parker {
         Pin::new_unchecked(&mut (*parker).cvar).init();
     }
 
+    #[ferrocene::prevalidated]
     fn lock(self: Pin<&Self>) -> Pin<&Mutex> {
         unsafe { self.map_unchecked(|p| &p.lock) }
     }
 
+    #[ferrocene::prevalidated]
     fn cvar(self: Pin<&Self>) -> Pin<&Condvar> {
         unsafe { self.map_unchecked(|p| &p.cvar) }
     }
@@ -134,6 +136,7 @@ impl Parker {
         }
     }
 
+    #[ferrocene::prevalidated]
     pub fn unpark(self: Pin<&Self>) {
         // To ensure the unparked thread will observe any writes we made
         // before this call, we must perform a release operation that `park`

@@ -1466,6 +1466,7 @@
 <alloc::boxed::Box<T, A> as core::ops::drop::Drop>::drop
 <alloc::collections::TryReserveError as core::convert::From<alloc::collections::TryReserveErrorKind>>::from
 <alloc::collections::TryReserveErrorKind as core::clone::Clone>::clone
+<alloc::ffi::c_str::CString as core::ops::deref::Deref>::deref
 <alloc::ffi::c_str::CString as core::ops::drop::Drop>::drop
 <alloc::ffi::c_str::NulError as core::clone::Clone>::clone
 <alloc::ffi::c_str::NulError as core::cmp::Eq>::assert_fields_are_eq
@@ -4837,8 +4838,12 @@
 <isize as core::pat::RangePattern>::sub_one
 <std::alloc::System as core::alloc::Allocator>::allocate
 <std::alloc::System as core::alloc::Allocator>::deallocate
+<std::ffi::os_str::OsStr as std::os::unix::ffi::os_str::OsStrExt>::as_bytes
+<std::ffi::os_str::OsStr as std::sys::AsInner<std::sys::os_str::bytes::Slice>>::as_inner
 <std::ffi::os_str::OsString as core::ops::deref::Deref>::deref
 <std::ffi::os_str::OsString as core::ops::index::Index<core::ops::range::RangeFull>>::index
+<std::ffi::os_str::OsString as std::os::unix::ffi::os_str::OsStringExt>::from_vec
+<std::ffi::os_str::OsString as std::sys::FromInner<std::sys::os_str::bytes::Buf>>::from_inner
 <std::thread::local::AccessError as core::fmt::Debug>::fmt
 <std::thread::spawnhook::ChildSpawnHooks as core::default::Default>::default
 <std::thread::spawnhook::SpawnHooks as core::clone::Clone>::clone
@@ -5779,6 +5784,8 @@ alloc::boxed::BoxRaw::<T>::new_unchecked
 alloc::boxed::box_new_uninit
 alloc::collections::TryReserveError::kind
 alloc::ffi::c_str::CString::_from_vec_unchecked
+alloc::ffi::c_str::CString::as_bytes_with_nul
+alloc::ffi::c_str::CString::as_c_str
 alloc::ffi::c_str::CString::new
 alloc::ffi::c_str::CString::new::SpecNewImpl::spec_new_impl
 alloc::ffi::c_str::CString::new::spec_new_impl_bytes
@@ -5839,6 +5846,7 @@ alloc::rcs::arc::Arc::<core::mem::maybe_uninit::MaybeUninit<T>, A>::assume_init
 alloc::rcs::arc::Weak::<T, A>::inner
 alloc::rcs::arc::arcinner_layout_for_value_layout
 alloc::rcs::rc::is_dangling
+alloc::slice::<impl [T]>::to_vec
 alloc::slice::<impl [T]>::to_vec_in
 alloc::slice::<impl [T]>::to_vec_in::ConvertVec::to_vec
 alloc::string::<impl core::convert::From<alloc::string::String> for alloc::vec::Vec<u8>>::from
@@ -6626,6 +6634,8 @@ core::f64::<impl f64>::is_sign_negative
 core::f64::<impl f64>::is_sign_positive
 core::f64::<impl f64>::to_bits
 core::f64::<impl f64>::to_le_bytes
+core::ffi::c_str::CStr::as_ptr
+core::ffi::c_str::CStr::display
 core::ffi::c_str::CStr::from_bytes_with_nul
 core::ffi::c_str::CStr::from_bytes_with_nul_unchecked
 core::ffi::c_str::CStr::from_bytes_with_nul_unchecked::compiletime
@@ -6970,7 +6980,9 @@ core::hash::impls::<impl core::hash::Hash for usize>::hash_slice
 core::hint::assert_unchecked
 core::hint::assert_unchecked::precondition_check
 core::hint::black_box
+core::hint::must_use
 core::hint::select_unpredictable
+core::hint::spin_loop
 core::hint::unreachable_unchecked
 core::hint::unreachable_unchecked::precondition_check
 core::intrinsics::assume
@@ -7010,11 +7022,13 @@ core::intrinsics::unchecked_funnel_shr
 core::intrinsics::unlikely
 core::io::error::CustomOwner::from_raw
 core::io::error::Error::from_raw_os_error_with_functions
+core::io::error::Error::from_static_message
 core::io::error::ErrorKind::from_prim
 core::io::error::os_functions::set_functions
 core::io::error::os_functions::set_functions::set_functions_inner
 core::io::error::repr::Repr::data
 core::io::error::repr::Repr::new_os
+core::io::error::repr::Repr::new_simple_message
 core::io::error::repr::decode_repr
 core::iter::adapters::array_chunks::ArrayChunks::<I, N>::next_back_remainder
 core::iter::adapters::chain::Chain::<A, B>::new
@@ -9272,8 +9286,11 @@ core::unicode::unicode_data::skip_search
 core::unicode::unicode_data::white_space::lookup
 core::unit::<impl core::iter::traits::collect::FromIterator<()> for ()>::from_iter
 std::alloc::System::alloc_impl
+std::env::var_os
 std::ffi::os_str::OsStr::from_inner
 std::ffi::os_str::OsStr::to_str
+std::io::error::<impl core::io::error::Error>::from_raw_os_error
+std::io::error::<impl core::io::error::Error>::last_os_error
 std::panic::catch_unwind
 std::panicking::catch_unwind
 std::panicking::catch_unwind::cleanup
@@ -9282,11 +9299,46 @@ std::panicking::catch_unwind::do_catch
 std::panicking::panic_count::decrease
 std::sync::once::Once::new
 std::sync::once_lock::OnceLock::<T>::new
+std::sync::poison::Flag::borrow
+std::sync::poison::Flag::get
+std::sync::poison::PoisonError::<T>::new
+std::sync::poison::map_result
+std::sync::poison::rwlock::RwLock::<T>::read
+std::sync::poison::rwlock::RwLockReadGuard::<'rwlock, T>::new
 std::sys::backtrace::__rust_begin_short_backtrace
+std::sys::env::unix::env_read_lock
+std::sys::env::unix::getenv
 std::sys::helpers::c_opaque::COpaque::<T>::get
 std::sys::helpers::c_opaque::COpaque::<T>::uninit
+std::sys::helpers::small_c_string::run_with_cstr
+std::sys::helpers::small_c_string::run_with_cstr_allocating
+std::sys::helpers::small_c_string::run_with_cstr_stack
+std::sys::io::error::unix::decode_error_kind
+std::sys::io::error::unix::errno
+std::sys::io::error::unix::errno_location
+std::sys::io::error::unix::format_error
+std::sys::io::error::unix::format_error::strerror_r
+std::sys::io::error::unix::is_interrupted
 std::sys::os_str::bytes::Buf::as_slice
 std::sys::os_str::bytes::Slice::to_str
+std::sys::pal::unix::cvt
+std::sys::pal::unix::time::Timespec::checked_add_duration
+std::sys::pal::unix::time::Timespec::new
+std::sys::pal::unix::time::Timespec::new_unchecked
+std::sys::pal::unix::time::Timespec::now
+std::sys::pal::unix::time::Timespec::to_timespec
+std::sys::sync::futex::unix::futex_wait
+std::sys::sync::rwlock::futex::RwLock::read
+std::sys::sync::rwlock::futex::RwLock::read_contended
+std::sys::sync::rwlock::futex::RwLock::spin_read
+std::sys::sync::rwlock::futex::RwLock::spin_until
+std::sys::sync::rwlock::futex::has_reached_max_readers
+std::sys::sync::rwlock::futex::has_readers_waiting
+std::sys::sync::rwlock::futex::has_writers_waiting
+std::sys::sync::rwlock::futex::is_read_lockable
+std::sys::sync::rwlock::futex::is_read_lockable_after_wakeup
+std::sys::sync::rwlock::futex::is_unlocked
+std::sys::sync::rwlock::futex::is_write_locked
 std::thread::builder::Builder::new
 std::thread::builder::Builder::spawn
 std::thread::builder::Builder::spawn_unchecked

@@ -23,6 +23,7 @@ impl Parker {
     ///
     /// # Safety
     /// The constructed parker must never be moved.
+    #[ferrocene::prevalidated]
     pub unsafe fn new_in_place(parker: *mut Parker) {
         parker.write(Parker {
             state: AtomicUsize::new(EMPTY),

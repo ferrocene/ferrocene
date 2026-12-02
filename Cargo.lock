@@ -1613,12 +1613,12 @@ dependencies = [
 
 [[package]]
 name = "getrandom"
-version = "0.4.3"
-source = "git+https://github.com/ferrocene/getrandom?branch=carmen%2Fqnx8-support#1b16c3df30f4842751d91e6d94924a34117ab24b"
+version = "0.4.4"
+source = "git+https://github.com/ferrocene/getrandom?branch=carmen%2Fqnx-support-0.4.3#a0c43c4c694da6162532797b6d663ba46c6106df"
 dependencies = [
  "cfg-if",
  "libc",
- "r-efi 7.2.0",
+ "r-efi 6.0.0",
  "rand_core 0.10.1",
 ]
 
@@ -2523,7 +2523,7 @@ dependencies = [
  "directories",
  "emmy_dap_types",
  "genmc-sys",
- "getrandom 0.4.3",
+ "getrandom 0.4.4",
  "ipc-channel",
  "libc",
  "libffi",
@@ -3217,9 +3217,9 @@ checksum = "69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f"
 
 [[package]]
 name = "r-efi"
-version = "7.2.0"
+version = "6.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
+checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
 name = "rancor"
@@ -3247,7 +3247,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d2e8e8bcc7961af1fdac401278c6a831614941f6164ee3bf4ce61b7edb162207"
 dependencies = [
  "chacha20",
- "getrandom 0.4.3",
+ "getrandom 0.4.4",
  "rand_core 0.10.1",
 ]
 

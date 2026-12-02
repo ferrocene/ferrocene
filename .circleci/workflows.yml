@@ -1842,6 +1842,7 @@ commands:
         type: string
       restore-from-job:
         type: string
+        default: ""
       emulator-script:
         type: string
         default: ""
@@ -1856,8 +1857,11 @@ commands:
                 llvm_subset: true
       - ferrocene/setup:
           awscli_version: << pipeline.parameters.awscli-version >>
-      - ferrocene/restore_from_job:
-          from_job: << parameters.restore-from-job >>
+      - when:
+          condition: << parameters.restore-from-job != "" >>
+          steps:
+            - ferrocene/restore_from_job:
+                from_job: << parameters.restore-from-job >>
       - run:
           name: Enable IPv6 for Docker
           command: |

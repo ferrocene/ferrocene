@@ -440,6 +440,7 @@ impl<T> Box<T> {
     /// does the same as <code>[Box::into_pin]\([Box::new]\(x))</code>. Consider using
     /// [`into_pin`](Box::into_pin) if you already have a `Box<T>`, or if you want to
     /// construct a (pinned) `Box` in a different way than with [`Box::new`].
+    #[ferrocene::prevalidated]
     #[cfg(not(no_global_oom_handling))]
     #[stable(feature = "pin", since = "1.33.0")]
     #[must_use]
@@ -2123,6 +2124,7 @@ impl<T: ?Sized, A: Allocator> Box<T, A> {
     /// let foo = Box::new(());
     /// let bar = Pin::from(foo);
     /// ```
+    #[ferrocene::prevalidated]
     #[stable(feature = "box_into_pin", since = "1.63.0")]
     pub fn into_pin(boxed: Self) -> Pin<Self>
     where
@@ -2459,6 +2461,7 @@ impl<T: ?Sized, A: Allocator> Deref for Box<T, A> {
     }
 }
 
+#[ferrocene::prevalidated]
 #[stable(feature = "rust1", since = "1.0.0")]
 impl<T: ?Sized, A: Allocator> DerefMut for Box<T, A> {
     fn deref_mut(&mut self) -> &mut T {

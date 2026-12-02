@@ -1422,6 +1422,7 @@ extern "C" {
         all(target_os = "macos", target_arch = "x86"),
         link_name = "pthread_cond_init$UNIX2003"
     )]
+    #[ferrocene::prevalidated]
     pub fn pthread_cond_init(
         cond: *mut crate::pthread_cond_t,
         attr: *const crate::pthread_condattr_t,
@@ -1445,10 +1446,14 @@ extern "C" {
         lock: *mut crate::pthread_mutex_t,
         abstime: *const crate::timespec,
     ) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_cond_signal(cond: *mut crate::pthread_cond_t) -> c_int;
     pub fn pthread_cond_broadcast(cond: *mut crate::pthread_cond_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_cond_destroy(cond: *mut crate::pthread_cond_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_condattr_init(attr: *mut crate::pthread_condattr_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_condattr_destroy(attr: *mut crate::pthread_condattr_t) -> c_int;
     #[cfg_attr(
         all(target_os = "macos", target_arch = "x86"),

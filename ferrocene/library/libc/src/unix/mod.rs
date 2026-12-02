@@ -1396,6 +1396,7 @@ extern "C" {
         -> c_int;
     pub fn pthread_attr_setdetachstate(attr: *mut crate::pthread_attr_t, state: c_int) -> c_int;
     pub fn pthread_detach(thread: crate::pthread_t) -> c_int;
+    #[ferrocene::prevalidated]
     #[cfg_attr(target_os = "netbsd", link_name = "__libc_thr_yield")]
     pub fn sched_yield() -> c_int;
     pub fn pthread_key_create(

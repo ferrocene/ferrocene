@@ -7,14 +7,19 @@ use crate::core::session::FileType;
 use crate::ferrocene::code_coverage::CoverageOutcomesDir;
 
 // List of targets that we generate coverage for in CI
-const COVERAGE_TARGET_TUPLES: [&str; 8] = [
+const COVERAGE_TARGET_TUPLES: [&str; 13] = [
+    "aarch64-rhivos2-linux-gnu",
     "aarch64-unknown-ferrocene.facade",
     "aarch64-unknown-linux-gnu",
+    "aarch64-unknown-nto-qnx710",
+    "aarch64-unknown-qnx",
     "armv7r-ferrocene.facade-eabihf",
     "thumbv7em-ferrocene.facade-eabi",
     "thumbv7em-ferrocene.facade-eabihf",
     "thumbv8m.main-ferrocene.facade-eabi",
     "thumbv8m.main-ferrocene.facade-eabihf",
+    "x86_64-pc-nto-qnx710",
+    "x86_64-pc-qnx",
     "x86_64-unknown-linux-gnu",
 ];
 

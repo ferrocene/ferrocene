@@ -1463,6 +1463,7 @@
 <alloc::borrow::Cow<'_, B> as core::ops::deref::Deref>::deref
 <alloc::boxed::Box<F, A> as core::ops::function::Fn<Args>>::call
 <alloc::boxed::Box<F, A> as core::ops::function::FnOnce<Args>>::call_once
+<alloc::boxed::Box<T, A> as core::ops::deref::DerefMut>::deref_mut
 <alloc::boxed::Box<T, A> as core::ops::drop::Drop>::drop
 <alloc::collections::TryReserveError as core::convert::From<alloc::collections::TryReserveErrorKind>>::from
 <alloc::collections::TryReserveErrorKind as core::clone::Clone>::clone
@@ -5766,17 +5767,20 @@ alloc::alloc::realloc
 alloc::alloc::realloc_nonnull
 alloc::boxed::<impl core::convert::From<alloc::boxed::BoxRaw<T>> for core::ptr::non_null::NonNull<T>>::from
 alloc::boxed::Box::<T, A>::from_raw_in
+alloc::boxed::Box::<T, A>::into_pin
 alloc::boxed::Box::<T, A>::into_raw_with_allocator
 alloc::boxed::Box::<T>::from_raw
 alloc::boxed::Box::<T>::into_non_null
 alloc::boxed::Box::<T>::into_raw
 alloc::boxed::Box::<T>::new
+alloc::boxed::Box::<T>::pin
 alloc::boxed::Box::<[core::mem::maybe_uninit::MaybeUninit<T>], A>::assume_init
 alloc::boxed::BoxRaw::<T>::as_non_null_ptr
 alloc::boxed::BoxRaw::<T>::as_ptr
 alloc::boxed::BoxRaw::<T>::cast
 alloc::boxed::BoxRaw::<T>::new_unchecked
 alloc::boxed::box_new_uninit
+alloc::boxed::convert::<impl core::convert::From<alloc::boxed::Box<T, A>> for core::pin::Pin<alloc::boxed::Box<T, A>>>::from
 alloc::collections::TryReserveError::kind
 alloc::ffi::c_str::CString::_from_vec_unchecked
 alloc::ffi::c_str::CString::new
@@ -6626,6 +6630,7 @@ core::f64::<impl f64>::is_sign_negative
 core::f64::<impl f64>::is_sign_positive
 core::f64::<impl f64>::to_bits
 core::f64::<impl f64>::to_le_bytes
+core::ffi::c_str::CStr::display
 core::ffi::c_str::CStr::from_bytes_with_nul
 core::ffi::c_str::CStr::from_bytes_with_nul_unchecked
 core::ffi::c_str::CStr::from_bytes_with_nul_unchecked::compiletime
@@ -6971,6 +6976,7 @@ core::hint::assert_unchecked
 core::hint::assert_unchecked::precondition_check
 core::hint::black_box
 core::hint::select_unpredictable
+core::hint::spin_loop
 core::hint::unreachable_unchecked
 core::hint::unreachable_unchecked::precondition_check
 core::intrinsics::assume
@@ -8459,7 +8465,9 @@ core::panicking::unreachable_default_msg
 core::pin::Pin::<&'a T>::get_ref
 core::pin::Pin::<&'a T>::map_unchecked
 core::pin::Pin::<&'a mut T>::into_ref
+core::pin::Pin::<Ptr>::as_mut
 core::pin::Pin::<Ptr>::as_ref
+core::pin::Pin::<Ptr>::into_inner_unchecked
 core::pin::Pin::<Ptr>::new_unchecked
 core::pin::pin_new_unchecked_in_helper
 core::pin::unsafe_pinned::UnsafePinned::<T>::get
@@ -8540,6 +8548,7 @@ core::ptr::mut_ptr::<impl *mut T>::add::runtime_add_nowrap::compiletime
 core::ptr::mut_ptr::<impl *mut T>::add::runtime_add_nowrap::runtime
 core::ptr::mut_ptr::<impl *mut T>::addr
 core::ptr::mut_ptr::<impl *mut T>::as_mut
+core::ptr::mut_ptr::<impl *mut T>::as_ref
 core::ptr::mut_ptr::<impl *mut T>::cast
 core::ptr::mut_ptr::<impl *mut T>::cast_array
 core::ptr::mut_ptr::<impl *mut T>::cast_const
@@ -8926,7 +8935,9 @@ core::str::validations::utf8_char_width
 core::str::validations::utf8_first_byte
 core::str::validations::utf8_is_cont_byte
 core::sync::atomic::Atomic::<*mut T>::as_ptr
+core::sync::atomic::Atomic::<*mut T>::compare_exchange
 core::sync::atomic::Atomic::<*mut T>::load
+core::sync::atomic::Atomic::<*mut T>::new
 core::sync::atomic::Atomic::<*mut T>::store
 core::sync::atomic::Atomic::<bool>::compare_exchange
 core::sync::atomic::Atomic::<bool>::fetch_and
@@ -9274,6 +9285,7 @@ core::unit::<impl core::iter::traits::collect::FromIterator<()> for ()>::from_it
 std::alloc::System::alloc_impl
 std::ffi::os_str::OsStr::from_inner
 std::ffi::os_str::OsStr::to_str
+std::io::error::<impl core::io::error::Error>::from_raw_os_error
 std::panic::catch_unwind
 std::panicking::catch_unwind
 std::panicking::catch_unwind::cleanup
@@ -9282,15 +9294,34 @@ std::panicking::catch_unwind::do_catch
 std::panicking::panic_count::decrease
 std::sync::once::Once::new
 std::sync::once_lock::OnceLock::<T>::new
+std::sync::poison::condvar::Condvar::notify_one
+std::sys::alloc::unix::aligned_malloc
+std::sys::alloc::unix::alloc
+std::sys::alloc::unix::alloc_zeroed
+std::sys::alloc::unix::dealloc
 std::sys::backtrace::__rust_begin_short_backtrace
 std::sys::helpers::c_opaque::COpaque::<T>::get
+std::sys::helpers::c_opaque::COpaque::<T>::new
 std::sys::helpers::c_opaque::COpaque::<T>::uninit
+std::sys::io::error::unix::decode_error_kind
+std::sys::io::error::unix::format_error
+std::sys::io::error::unix::format_error::strerror_r
+std::sys::io::error::unix::is_interrupted
 std::sys::os_str::bytes::Buf::as_slice
 std::sys::os_str::bytes::Slice::to_str
+std::sys::sync::condvar::futex::Condvar::notify_one
+std::sys::sync::futex::unix::futex_wake
+std::sys::sync::once::futex::Once::new
+std::sys::sync::once_box::OnceBox::<T>::get_or_init
+std::sys::sync::once_box::OnceBox::<T>::initialize
+std::sys::sync::thread_parking::futex::Parker::new_in_place
+std::sys::sync::thread_parking::futex::Parker::unpark
+std::sys::thread::unix::yield_now
 std::thread::builder::Builder::new
 std::thread::builder::Builder::spawn
 std::thread::builder::Builder::spawn_unchecked
 std::thread::functions::spawn
+std::thread::functions::yield_now
 std::thread::id::ThreadId::new
 std::thread::id::ThreadId::new::exhausted
 std::thread::lifecycle::spawn_unchecked

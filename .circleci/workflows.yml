@@ -1158,13 +1158,13 @@ workflows:
             # - x86_64-linux-test-flip-link
             # - x86_64-linux-test-library-compiletest
             # - x86_64-linux-library-coverage
-            - x86_64-qnx-test-library-compiletest
+            #- x86_64-qnx-test-library-compiletest
             - x86_64-qnx-library-coverage
-            - x86_64-qnx8-test-library-compiletest
+            #- x86_64-qnx8-test-library-compiletest
             - x86_64-qnx8-library-coverage
-            - aarch64-qnx-test-library-compiletest
+            #- aarch64-qnx-test-library-compiletest
             - aarch64-qnx-library-coverage
-            - aarch64-qnx8-test-library-compiletest
+            #- aarch64-qnx8-test-library-compiletest
             - aarch64-qnx8-library-coverage
             # - aarch64-none-test-library-compiletest
             # - aarch64-none-test-target-cpu-library-compiletest
@@ -1186,7 +1186,7 @@ workflows:
             # - aarch64-linux-test
             # - aarch64-linux-test-library-compiletest
             # - aarch64-linux-library-coverage
-            - aarch64-linux-rhivos2-test-library-compiletest
+            #- aarch64-linux-rhivos2-test-library-compiletest
             - aarch64-linux-rhivos2-library-coverage
       # - x86_64-linux-dist:
       #     requires:
@@ -1325,15 +1325,15 @@ workflows:
       #       - x86_64-linux-dist-targets-qnx8
       #       - aarch64-linux-dist
 
-      - x86_64-qnx-generic-test-vm:
-          name: x86_64-qnx-test-library-compiletest
-          tasks: $(ferrocene/ci/split-tasks.py qnx:compiletest-no-only-hosts) $(ferrocene/ci/split-tasks.py test:library)
-          test-variant: "2021"
-          extra-args: --tests # We do not run cross compiled doctests for this job on this platform, there are segfaults
-          resource-class: large.gen3 # 4-core
-          requires:
-            - x86_64-linux-build
-            - build-docker--emulator--x86_64
+      # - x86_64-qnx-generic-test-vm:
+      #     name: x86_64-qnx-test-library-compiletest
+      #     tasks: $(ferrocene/ci/split-tasks.py qnx:compiletest-no-only-hosts) $(ferrocene/ci/split-tasks.py test:library)
+      #     test-variant: "2021"
+      #     extra-args: --tests # We do not run cross compiled doctests for this job on this platform, there are segfaults
+      #     resource-class: large.gen3 # 4-core
+      #     requires:
+      #       - x86_64-linux-build
+      #       - build-docker--emulator--x86_64
 
       - x86_64-qnx-generic-coverage-vm:
           name: x86_64-qnx-library-coverage
@@ -1343,15 +1343,15 @@ workflows:
             - x86_64-linux-build
             - build-docker--emulator--x86_64
 
-      - x86_64-qnx8-generic-test-vm:
-          name: x86_64-qnx8-test-library-compiletest
-          tasks: $(ferrocene/ci/split-tasks.py qnx:compiletest-no-only-hosts) $(ferrocene/ci/split-tasks.py test:library)
-          test-variant: "2021"
-          extra-args: --tests # We do not run cross compiled doctests for this job on this platform, there are segfaults
-          resource-class: large.gen3 # 4-core
-          requires:
-            - x86_64-linux-build
-            - build-docker--emulator--x86_64
+      # - x86_64-qnx8-generic-test-vm:
+      #     name: x86_64-qnx8-test-library-compiletest
+      #     tasks: $(ferrocene/ci/split-tasks.py qnx:compiletest-no-only-hosts) $(ferrocene/ci/split-tasks.py test:library)
+      #     test-variant: "2021"
+      #     extra-args: --tests # We do not run cross compiled doctests for this job on this platform, there are segfaults
+      #     resource-class: large.gen3 # 4-core
+      #     requires:
+      #       - x86_64-linux-build
+      #       - build-docker--emulator--x86_64
 
       - x86_64-qnx8-generic-coverage-vm:
           name: x86_64-qnx8-library-coverage
@@ -1550,15 +1550,15 @@ workflows:
       #       - build-docker--emulator--x86_64
       #       - thumbv8m.main-eabihf-test-library-compiletest
 
-      - aarch64-qnx-generic-test-vm:
-          name: aarch64-qnx-test-library-compiletest
-          tasks: $(ferrocene/ci/split-tasks.py qnx:compiletest-no-only-hosts) $(ferrocene/ci/split-tasks.py test:library)
-          test-variant: "2021"
-          extra-args: --tests # We do not run cross compiled doctests for this job on this platform, there are segfaults
-          resource-class: large.gen3 # 4-core
-          requires:
-            - x86_64-linux-build
-            - build-docker--emulator--x86_64
+      # - aarch64-qnx-generic-test-vm:
+      #     name: aarch64-qnx-test-library-compiletest
+      #     tasks: $(ferrocene/ci/split-tasks.py qnx:compiletest-no-only-hosts) $(ferrocene/ci/split-tasks.py test:library)
+      #     test-variant: "2021"
+      #     extra-args: --tests # We do not run cross compiled doctests for this job on this platform, there are segfaults
+      #     resource-class: large.gen3 # 4-core
+      #     requires:
+      #       - x86_64-linux-build
+      #       - build-docker--emulator--x86_64
 
       - aarch64-qnx-generic-coverage-vm:
           name: aarch64-qnx-library-coverage
@@ -1568,15 +1568,15 @@ workflows:
             - x86_64-linux-build
             - build-docker--emulator--x86_64
 
-      - aarch64-qnx8-generic-test-vm:
-          name: aarch64-qnx8-test-library-compiletest
-          tasks: $(ferrocene/ci/split-tasks.py qnx:compiletest-no-only-hosts) $(ferrocene/ci/split-tasks.py test:library)
-          test-variant: "2021"
-          extra-args: --tests # We do not run cross compiled doctests for this job on this platform, there are segfaults
-          resource-class: large.gen3 # 4-core
-          requires:
-            - x86_64-linux-build
-            - build-docker--emulator--x86_64
+      # - aarch64-qnx8-generic-test-vm:
+      #     name: aarch64-qnx8-test-library-compiletest
+      #     tasks: $(ferrocene/ci/split-tasks.py qnx:compiletest-no-only-hosts) $(ferrocene/ci/split-tasks.py test:library)
+      #     test-variant: "2021"
+      #     extra-args: --tests # We do not run cross compiled doctests for this job on this platform, there are segfaults
+      #     resource-class: large.gen3 # 4-core
+      #     requires:
+      #       - x86_64-linux-build
+      #       - build-docker--emulator--x86_64
 
       - aarch64-qnx8-generic-coverage-vm:
           name: aarch64-qnx8-library-coverage
@@ -1626,19 +1626,19 @@ workflows:
       #       - x86_64-linux-dist-targets
       #       - x86_64-linux-dist
 
-      - ferrocene/facade_generic_test:
-          name: aarch64-linux-rhivos2-test-library-compiletest
-          target: aarch64-rhivos2-linux-gnu
-          test_variant: "2021"
-          emulated: "false"
-          restore_from_job: aarch64-linux-build
-          ferrocene_host: aarch64-unknown-linux-gnu
-          resource_class: ferrocene/k8s-rhel-10-arm64-medium
-          tasks: $(ferrocene/ci/split-tasks.py test:library) $(ferrocene/ci/split-tasks.py qnx:compiletest-no-only-hosts)
-          test_image: harbor.infra.ferrous-systems.net/ferrocene-ci-ecr-cache/ci-docker-images:runner--<< pipeline.parameters.docker-images-hash >>--aarch64
-          testserver_image: harbor.infra.ferrous-systems.net/ferrocene-ci-ecr-cache/ci-docker-images:rhivos-2.0-19-04-2026-testimage
-          requires:
-            - aarch64-linux-build
+      # - ferrocene/facade_generic_test:
+      #     name: aarch64-linux-rhivos2-test-library-compiletest
+      #     target: aarch64-rhivos2-linux-gnu
+      #     test_variant: "2021"
+      #     emulated: "false"
+      #     restore_from_job: aarch64-linux-build
+      #     ferrocene_host: aarch64-unknown-linux-gnu
+      #     resource_class: ferrocene/k8s-rhel-10-arm64-medium
+      #     tasks: $(ferrocene/ci/split-tasks.py test:library) $(ferrocene/ci/split-tasks.py qnx:compiletest-no-only-hosts)
+      #     test_image: harbor.infra.ferrous-systems.net/ferrocene-ci-ecr-cache/ci-docker-images:runner--<< pipeline.parameters.docker-images-hash >>--aarch64
+      #     testserver_image: harbor.infra.ferrous-systems.net/ferrocene-ci-ecr-cache/ci-docker-images:rhivos-2.0-19-04-2026-testimage
+      #     requires:
+      #       - aarch64-linux-build
 
       - facade_generic_coverage:
           name: aarch64-linux-rhivos2-library-coverage

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // SPDX-FileCopyrightText: The Ferrocene Developers
 
-pub(crate) mod certified_core_symbols;
+pub(crate) mod certified_symbols;
 pub(crate) mod flip_link;
 
 use crate::core::build_steps::test::failed_tests::SetupFailedTestsFile;

@@ -104,8 +104,9 @@ JOBS_DEFINITION: JobsDefinition = {
             # needs to be verified. To avoid wasting resources, run it in the
             # docs builder along with the rest of the steps that build docs.
             "ferrocene-check-document-signatures",
-            # The core symbol report requires building the core library, which takes a while to build
-            "ferrocene/doc/symbol-report.csv",
+            # The symbol report requires building the libraries repeatedly (once per
+            # target for which we run coverage), which takes a while to build
+            "all-symbol-reports",
         ],
 
         # Compiletests require custom tooling to be built (compiletest itself),

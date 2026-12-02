@@ -24,6 +24,19 @@ use crate::core::builder::Builder;
 use crate::core::config::Config;
 use crate::utils::exec::{BootstrapCommand, command};
 
+/// List of targets that we generate coverage for in CI
+/// This should at the very least include all certified targets
+pub(crate) const COVERAGE_TARGET_TUPLES: [&str; 8] = [
+    "aarch64-unknown-ferrocene.facade",
+    "aarch64-unknown-linux-gnu",
+    "armv7r-ferrocene.facade-eabihf",
+    "thumbv7em-ferrocene.facade-eabi",
+    "thumbv7em-ferrocene.facade-eabihf",
+    "thumbv8m.main-ferrocene.facade-eabi",
+    "thumbv8m.main-ferrocene.facade-eabihf",
+    "x86_64-unknown-linux-gnu",
+];
+
 /// Helper function used to download files from S3. This is used to be able to download artifacts
 /// from our buckets for download-ci-llvm and download-rustc.
 pub(crate) fn download_from_s3(config: &Config, url: &str, tempfile: &Path, help_on_error: &str) {

@@ -4,6 +4,7 @@
 use crate::core::builder::{Builder, CommandLineStep, RunConfig, ShouldRun};
 use crate::core::config::{FerroceneCoverageOutcomes, TargetSelection};
 use crate::core::session::FileType;
+use crate::ferrocene::COVERAGE_TARGET_TUPLES;
 use crate::ferrocene::code_coverage::CoverageOutcomesDir;
 
 #[derive(Debug, Clone, Hash, PartialEq, Eq)]
@@ -34,29 +35,26 @@ impl CommandLineStep for AllCoverageReports {
             panic!("can't generate coverage report with ferrocene.coverage-outcomes=\"disabled\"");
         };
 
-        let mut saw_coverage = false;
-        for entry in builder.read_dir(&outcomes_dir.join(self.target.to_string())) {
-            let name_buf = entry.file_name();
-            let name = name_buf.to_str().expect("only UTF-8 file paths supported");
-            assert!(name.ends_with(".html"), "unrecognized coverage report format");
+        builder.info("Copying coverage reports...");
 
-            let out = builder.doc_out(self.target).join("coverage").join("index.html");
-            if out.exists() {
-                builder.remove(&out);
+        for target_tuple in COVERAGE_TARGET_TUPLES {
+            let out_triple = target_tuple.replace("ferrocene.facade", "none");
+
+            let src = outcomes_dir.join(target_tuple).join("certified-coverage-report.html");
+            let out =
+                builder.doc_out(self.target).join("coverage").join(out_triple).join("index.html");
+
+            if !src.exists() {
+                panic!(
+                    "`x doc ferrocene-coverage` failed: no coverage report present in {} for target {}",
+                    outcomes_dir.display(),
+                    target_tuple
+                );
             }
 
+            builder.info(&format!("Copying {} to {}", src.display(), out.display()));
             builder.create_dir(out.parent().unwrap());
-            builder.info(&format!("Copying {} to {}", entry.path().display(), out.display()));
-            builder.copy_link(&entry.path(), &out, FileType::Regular);
-            builder.info(&format!("Generated coverage at {}", out.display()));
-            saw_coverage = true;
-        }
-
-        if !saw_coverage {
-            panic!(
-                "`x doc ferrocene-coverage` failed: no coverage report present in {}",
-                outcomes_dir.display()
-            );
+            builder.copy_link(&src, &out, FileType::Regular);
         }
     }
 }

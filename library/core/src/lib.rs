@@ -84,7 +84,7 @@
 #![warn(rustdoc::unescaped_backticks)]
 //
 // Ferrocene lints and features:
-#![warn(ferrocene::unvalidated)]
+#![cfg_attr(not(target_arch = "riscv64"), warn(ferrocene::unvalidated))]
 //
 // Library features:
 // tidy-alphabetical-start

@@ -1,5 +1,3 @@
-#![allow(ferrocene::unvalidated, reason = "defer validating platform specifics")]
-
 use super::Mutex;
 use crate::pin::Pin;
 use crate::sys::helpers::COpaque;
@@ -14,6 +12,7 @@ pub struct Condvar {
 }
 
 impl Condvar {
+    #[ferrocene::prevalidated]
     pub fn new() -> Condvar {
         Condvar { inner: COpaque::new(libc::PTHREAD_COND_INITIALIZER) }
     }
@@ -27,6 +26,7 @@ impl Condvar {
 
     /// # Safety
     /// `init` must have been called on this instance.
+    #[ferrocene::prevalidated]
     #[inline]
     pub unsafe fn notify_one(self: Pin<&Self>) {
         let r = unsafe { libc::pthread_cond_signal(self.raw()) };
@@ -153,6 +153,7 @@ impl Condvar {
 
     /// # Safety
     /// May only be called once per instance of `Self`.
+    #[ferrocene::prevalidated]
     pub unsafe fn init(self: Pin<&mut Self>) {
         use crate::pin::pin;
 
@@ -227,6 +228,7 @@ impl !Unpin for Condvar {}
 unsafe impl Sync for Condvar {}
 unsafe impl Send for Condvar {}
 
+#[ferrocene::prevalidated]
 impl Drop for Condvar {
     #[inline]
     fn drop(&mut self) {

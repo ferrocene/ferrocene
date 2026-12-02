@@ -1410,8 +1410,10 @@ extern "C" {
         attr: *const crate::pthread_mutexattr_t,
     ) -> c_int;
     pub fn pthread_mutex_destroy(lock: *mut crate::pthread_mutex_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_mutex_lock(lock: *mut crate::pthread_mutex_t) -> c_int;
     pub fn pthread_mutex_trylock(lock: *mut crate::pthread_mutex_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_mutex_unlock(lock: *mut crate::pthread_mutex_t) -> c_int;
 
     pub fn pthread_mutexattr_init(attr: *mut crate::pthread_mutexattr_t) -> c_int;

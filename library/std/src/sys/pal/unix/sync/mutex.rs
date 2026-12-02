@@ -1,5 +1,3 @@
-#![allow(ferrocene::unvalidated, reason = "defer validating platform specifics")]
-
 use super::super::cvt_nz;
 use crate::io::Error;
 use crate::pin::{Pin, pin};
@@ -10,10 +8,12 @@ pub struct Mutex {
 }
 
 impl Mutex {
+    #[ferrocene::prevalidated]
     pub fn new() -> Mutex {
         Mutex { inner: COpaque::new(libc::PTHREAD_MUTEX_INITIALIZER) }
     }
 
+    #[ferrocene::prevalidated]
     pub(super) fn raw(self: Pin<&Self>) -> *mut libc::pthread_mutex_t {
         let inner = unsafe { self.map_unchecked(|m| &m.inner) };
         inner.get()
@@ -62,7 +62,9 @@ impl Mutex {
     /// * If `init` was not called on this instance, reentrant locking causes
     ///   undefined behaviour.
     /// * Destroying a locked mutex causes undefined behaviour.
+    #[ferrocene::prevalidated]
     pub unsafe fn lock(self: Pin<&Self>) {
+        #[ferrocene::prevalidated]
         #[cold]
         #[inline(never)]
         fn fail(r: i32) -> ! {
@@ -93,6 +95,7 @@ impl Mutex {
 
     /// # Safety
     /// The mutex must be locked by the current thread.
+    #[ferrocene::prevalidated]
     pub unsafe fn unlock(self: Pin<&Self>) {
         let r = unsafe { libc::pthread_mutex_unlock(self.raw()) };
         debug_assert_eq!(r, 0);

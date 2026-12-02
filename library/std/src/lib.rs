@@ -349,7 +349,6 @@
 #![feature(hasher_prefixfree_extras)]
 #![feature(hashmap_internals)]
 #![feature(hint_must_use)]
-#![feature(int_from_ascii)]
 #![feature(io_error_inprogress)]
 #![feature(io_error_input_output_error)]
 #![feature(io_error_more)]
@@ -441,7 +440,10 @@
 // tidy-alphabetical-end
 //
 // Ferrocene added lints/features:
+// tidy-alphabetical-start
+#![cfg_attr(not(windows), warn(ferrocene::unvalidated))]
 #![feature(coverage_attribute)]
+// tidy-alphabetical-end
 //
 #![default_lib_allocator]
 // Removed features
@@ -644,7 +646,7 @@ pub mod num;
 #[allow(unreachable_pub)]
 pub mod os;
 pub mod panic;
-#[unstable(feature = "pattern_type_macro", issue = "123646")]
+#[unstable(feature = "pattern_types", issue = "123646")]
 pub mod pat;
 pub mod path;
 pub mod process;
@@ -652,7 +654,7 @@ pub mod process;
 pub mod random;
 pub mod sync;
 pub mod time;
-#[unstable(feature = "view_type_macro", issue = "155938")]
+#[unstable(feature = "view_types", issue = "155938")]
 pub mod view;
 
 // Pull in `std_float` crate  into std. The contents of
@@ -716,6 +718,8 @@ pub mod arch {
     pub use std_detect::is_arm_feature_detected;
     #[stable(feature = "stdarch_loongarch_feature", since = "1.89.0")]
     pub use std_detect::is_loongarch_feature_detected;
+    #[unstable(feature = "stdarch_mips_feature_detection", issue = "111188")]
+    pub use std_detect::is_mips_feature_detected;
     #[unstable(feature = "stdarch_powerpc_feature_detection", issue = "111191")]
     pub use std_detect::is_powerpc_feature_detected;
     #[stable(feature = "riscv_ratified", since = "1.78.0")]
@@ -724,8 +728,6 @@ pub mod arch {
     pub use std_detect::is_s390x_feature_detected;
     #[stable(feature = "simd_x86", since = "1.27.0")]
     pub use std_detect::is_x86_feature_detected;
-    #[unstable(feature = "stdarch_mips_feature_detection", issue = "111188")]
-    pub use std_detect::{is_mips_feature_detected, is_mips64_feature_detected};
 }
 
 // This was stabilized in the crate root so we have to keep it there.

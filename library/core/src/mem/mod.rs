@@ -39,7 +39,7 @@ use crate::ub_checks::assert_unsafe_precondition;
 use crate::{clone, cmp, fmt, hash, intrinsics, ptr};
 
 mod alignment;
-#[unstable(feature = "ptr_alignment_type", issue = "102070")]
+#[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
 pub use alignment::Alignment;
 
 mod manually_drop;
@@ -639,6 +639,7 @@ pub const fn align_of_val<T: ?Sized>(val: &T) -> usize {
 /// that is, the above assertion does not pass on all platforms.)
 ///
 /// [type-layout]: ../../reference/type-layout.html#r-layout.primitive
+#[ferrocene::prevalidated]
 #[inline]
 #[must_use]
 #[stable(feature = "layout_for_ptr", since = "1.99.0")]
@@ -1623,7 +1624,7 @@ pub trait SizedTypeProperties: Sized {
     const ALIGN: usize = intrinsics::align_of::<Self>();
 
     #[doc(hidden)]
-    #[unstable(feature = "ptr_alignment_type", issue = "102070")]
+    #[unstable(feature = "sized_type_properties", issue = "none")]
     const ALIGNMENT: Alignment = {
         // This can't panic since type alignment is always a power of two.
         Alignment::new(Self::ALIGN).unwrap()

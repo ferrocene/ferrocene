@@ -465,6 +465,7 @@ impl<T> Vec<T> {
     /// # #![allow(unused_mut)]
     /// let mut vec: Vec<i32> = Vec::new();
     /// ```
+    #[ferrocene::prevalidated]
     #[inline]
     #[rustc_const_stable(feature = "const_vec_new", since = "1.39.0")]
     #[rustc_diagnostic_item = "vec_new"]
@@ -525,6 +526,7 @@ impl<T> Vec<T> {
     /// let vec_units = Vec::<()>::with_capacity(10);
     /// assert_eq!(vec_units.capacity(), usize::MAX);
     /// ```
+    #[ferrocene::prevalidated]
     #[cfg(not(no_global_oom_handling))]
     #[inline]
     #[stable(feature = "rust1", since = "1.0.0")]
@@ -933,6 +935,7 @@ const impl<T, A: [const] Allocator + [const] Destruct> Vec<T, A> {
     /// let vec_units = Vec::<(), System>::with_capacity_in(10, System);
     /// assert_eq!(vec_units.capacity(), usize::MAX);
     /// ```
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "allocator_api", since = "1.100.0")]
     pub fn with_capacity_in(capacity: usize, alloc: A) -> Self {
@@ -959,6 +962,7 @@ const impl<T, A: [const] Allocator + [const] Destruct> Vec<T, A> {
     /// capacity after the push, *O*(*capacity*) time is taken to copy the
     /// vector's elements to a larger allocation. This expensive operation is
     /// offset by the *capacity* *O*(1) insertions it allows.
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[rustc_confusables("push_back", "put", "append")]
@@ -991,6 +995,7 @@ const impl<T, A: [const] Allocator + [const] Destruct> Vec<T, A> {
     /// capacity after the push, *O*(*capacity*) time is taken to copy the
     /// vector's elements to a larger allocation. This expensive operation is
     /// offset by the *capacity* *O*(1) insertions it allows.
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "push_mut", since = "1.95.0")]
     #[must_use = "if you don't need a reference to the value, use `Vec::push` instead"]
@@ -1353,6 +1358,7 @@ impl<T, A: Allocator> Vec<T, A> {
     ///     assert_eq!(v.capacity(), usize::MAX);
     /// }
     /// ```
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[rustc_const_stable(feature = "const_vec_string_slice", since = "1.87.0")]
@@ -1377,6 +1383,7 @@ impl<T, A: Allocator> Vec<T, A> {
     /// vec.reserve(10);
     /// assert!(vec.capacity() >= 11);
     /// ```
+    #[ferrocene::prevalidated]
     #[cfg(not(no_global_oom_handling))]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[rustc_diagnostic_item = "vec_reserve"]
@@ -1408,6 +1415,7 @@ impl<T, A: Allocator> Vec<T, A> {
     /// vec.reserve_exact(10);
     /// assert!(vec.capacity() >= 11);
     /// ```
+    #[ferrocene::prevalidated]
     #[cfg(not(no_global_oom_handling))]
     #[stable(feature = "rust1", since = "1.0.0")]
     pub fn reserve_exact(&mut self, additional: usize) {
@@ -1512,6 +1520,7 @@ impl<T, A: Allocator> Vec<T, A> {
     /// vec.shrink_to_fit();
     /// assert!(vec.capacity() >= 3);
     /// ```
+    #[ferrocene::prevalidated]
     #[cfg(not(no_global_oom_handling))]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[inline]
@@ -1619,8 +1628,14 @@ impl<T, A: Allocator> Vec<T, A> {
 
     /// Converts the vector into a boxed slice.
     ///
-    /// This conversion is in-place if `vec.len() == vec.capacity()`. Otherwise excess capacity
-    /// is discarded by reallocating before doing the conversion.
+    /// This conversion is in-place if `vec.len() == vec.capacity()`.
+    ///
+    /// Before doing the conversion, this method adjusts the vector's allocation as
+    /// needed so that, if a backing allocation is present, the layout of the returned
+    /// slice [*fits*] that allocation. Thus, the vector's former capacity is not needed
+    /// to determine a layout suitable for deallocation.
+    ///
+    /// [*fits*]: crate::alloc::Allocator#memory-fitting
     ///
     /// # Examples
     ///
@@ -1630,7 +1645,7 @@ impl<T, A: Allocator> Vec<T, A> {
     /// let slice = v.into_boxed_slice();
     /// ```
     ///
-    /// Any excess capacity is removed:
+    /// The vector's spare capacity is not retained:
     ///
     /// ```
     /// let mut vec = Vec::with_capacity(10);
@@ -1640,6 +1655,7 @@ impl<T, A: Allocator> Vec<T, A> {
     /// let slice = vec.into_boxed_slice();
     /// assert_eq!(slice.into_vec().capacity(), 3);
     /// ```
+    #[ferrocene::prevalidated]
     #[cfg(not(no_global_oom_handling))]
     #[stable(feature = "rust1", since = "1.0.0")]
     pub fn into_boxed_slice(mut self) -> Box<[T], A> {
@@ -1654,7 +1670,7 @@ impl<T, A: Allocator> Vec<T, A> {
     }
 
     /// Converts the Vec into a boxed array. This conversion will discard any spare capacity,
-    /// if there is any, see [`Vec::shrink_to_fit`].
+    /// if there is any, see [`Vec::into_boxed_slice`].
     /// If you merely wish for a reference to an array, use [`as_array`](https://doc.rust-lang.org/stable/std/primitive.slice.html#method.as_array).
     ///
     /// # Errors
@@ -1760,6 +1776,7 @@ impl<T, A: Allocator> Vec<T, A> {
     /// let buffer = vec![1, 2, 3, 5, 8];
     /// io::sink().write(buffer.as_slice()).unwrap();
     /// ```
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "vec_as_slice", since = "1.7.0")]
     #[rustc_diagnostic_item = "vec_as_slice"]
@@ -1878,6 +1895,7 @@ impl<T, A: Allocator> Vec<T, A> {
     /// [`as_ptr`]: Vec::as_ptr
     /// [`as_non_null`]: Vec::as_non_null
     /// [didn't allocate]: self#memory-layout
+    #[ferrocene::prevalidated]
     #[stable(feature = "vec_as_ptr", since = "1.37.0")]
     #[rustc_const_stable(feature = "const_vec_string_slice", since = "1.87.0")]
     #[inline]
@@ -1963,6 +1981,7 @@ impl<T, A: Allocator> Vec<T, A> {
     /// [`dealloc`]: crate::alloc::GlobalAlloc::dealloc
     /// [`ManuallyDrop`]: core::mem::ManuallyDrop
     /// [didn't allocate]: self#memory-layout
+    #[ferrocene::prevalidated]
     #[stable(feature = "vec_as_ptr", since = "1.37.0")]
     #[rustc_const_stable(feature = "const_vec_string_slice", since = "1.87.0")]
     #[lint::as_ptr]
@@ -2040,6 +2059,7 @@ impl<T, A: Allocator> Vec<T, A> {
     }
 
     /// Returns a reference to the underlying allocator.
+    #[ferrocene::prevalidated]
     #[stable(feature = "allocator_api", since = "1.100.0")]
     #[rustc_const_unstable(feature = "const_heap", issue = "79597")]
     #[inline]
@@ -2133,6 +2153,7 @@ impl<T, A: Allocator> Vec<T, A> {
     /// the contents and thus not leak memory.
     ///
     /// [`spare_capacity_mut()`]: Vec::spare_capacity_mut
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[rustc_const_unstable(feature = "const_heap", issue = "79597")]
@@ -2351,7 +2372,7 @@ impl<T, A: Allocator> Vec<T, A> {
     /// assert_eq!(v.try_remove(0), Some(1));
     /// assert_eq!(v.try_remove(2), None);
     /// ```
-    #[stable(feature = "vec_try_remove", since = "CURRENT_RUSTC_VERSION")]
+    #[stable(feature = "vec_try_remove", since = "1.101.0")]
     #[rustc_confusables("delete", "take", "remove")]
     pub fn try_remove(&mut self, index: usize) -> Option<T> {
         let len = self.len();
@@ -2544,6 +2565,8 @@ impl<T, A: Allocator> Vec<T, A> {
     /// This method does not maintain the relative order of the retained elements. If order matters,
     /// consider using [`Vec::retain_mut`] instead. However, if no items are removed, then all items
     /// are left in their original positions.
+    ///
+    /// Generally, this method is faster than [`Vec::retain_mut`] due to its weak ordering guarantees.
     ///
     /// [`Vec::retain_mut`]: crate::vec::Vec::retain_mut
     ///
@@ -3006,6 +3029,7 @@ impl<T, A: Allocator> Vec<T, A> {
     }
 
     /// Appends elements to `self` from other buffer.
+    #[ferrocene::prevalidated]
     #[cfg(not(no_global_oom_handling))]
     #[inline]
     unsafe fn append_elements(&mut self, other: *const [T]) {
@@ -3028,6 +3052,7 @@ impl<T, A: Allocator> Vec<T, A> {
     }
 
     /// Appends elements to `self` from other buffer without reserving additional capacity.
+    #[ferrocene::prevalidated]
     #[inline]
     unsafe fn append_elements_unreserved(&mut self, other: *const [T]) {
         let count = other.len();
@@ -3150,6 +3175,7 @@ impl<T, A: Allocator> Vec<T, A> {
     /// let a = vec![1, 2, 3];
     /// assert_eq!(a.len(), 3);
     /// ```
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[rustc_const_stable(feature = "const_vec_string_slice", since = "1.87.0")]
@@ -3354,6 +3380,7 @@ impl<T, A: Allocator> Vec<T, A> {
     ///
     /// assert_eq!(&v, &[0, 1, 2]);
     /// ```
+    #[ferrocene::prevalidated]
     #[stable(feature = "vec_spare_capacity", since = "1.60.0")]
     #[rustc_const_unstable(feature = "const_heap", issue = "79597")]
     #[inline]
@@ -3599,7 +3626,61 @@ where
 {
 }
 
+impl<T: Clone> Vec<T, Global> {
+    /// Create a new `Vec` that contains `elem` `n` times.
+    ///
+    /// This method requires `T` to implement [`Clone`],
+    /// in order to be able to clone the passed value.
+    ///
+    /// If `n` is zero, the vector will not allocate.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `size_of::<T>() * n` exceeds `isize::MAX` bytes.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// #![feature(vec_repeat)]
+    /// let vec = Vec::repeat(0, 3);
+    /// assert_eq!(vec, [0; 3]);
+    /// ```
+    #[cfg(not(no_global_oom_handling))]
+    #[unstable(feature = "vec_repeat", issue = "164215")]
+    #[inline]
+    pub fn repeat(elem: T, n: usize) -> Self {
+        <T as SpecFromElem>::from_elem(elem, n, Global)
+    }
+}
+
 impl<T: Clone, A: Allocator> Vec<T, A> {
+    /// Create a new `Vec` with the provided allocator that contains `elem` `n` times.
+    ///
+    /// This method requires `T` to implement [`Clone`],
+    /// in order to be able to clone the passed value.
+    ///
+    /// If `n` is zero, the vector will not allocate.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `size_of::<T>() * n` exceeds `isize::MAX` bytes.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// #![feature(vec_repeat)]
+    /// use std::alloc::System;
+    ///
+    /// let vec = Vec::repeat_in(0, 3, System);
+    /// assert_eq!(vec, [0; 3]);
+    /// ```
+    #[cfg(not(no_global_oom_handling))]
+    #[unstable(feature = "vec_repeat", issue = "164215")]
+    #[inline]
+    pub fn repeat_in(elem: T, n: usize, alloc: A) -> Self {
+        <T as SpecFromElem>::from_elem(elem, n, alloc)
+    }
+
     /// Resizes the `Vec` in-place so that `len` is equal to `new_len`.
     ///
     /// If `new_len` is greater than `len`, the `Vec` is extended by the
@@ -3834,32 +3915,24 @@ const fn dedup_simd_chunk_size<T>() -> Option<usize> {
             if size == 8 { None } else { Some(SIMD_WIDTH) }
         }
 
-        all(target_arch = "aarch64", target_feature = "neon") => {
+        all(target_arch = "aarch64", target_feature = "neon") => Some(SIMD_WIDTH),
+
+        all(any(target_arch = "x86", target_arch = "x86_64"), target_feature = "sse4.1") => {
             Some(SIMD_WIDTH)
         }
 
-        all(
-            any(target_arch = "x86", target_arch = "x86_64"),
-            target_feature = "sse4.1"
-        ) => Some(SIMD_WIDTH),
-
-        all(
-            any(target_arch = "x86", target_arch = "x86_64"),
-            target_feature = "sse2"
-        ) => {
+        all(any(target_arch = "x86", target_arch = "x86_64"), target_feature = "sse2") => {
             // Packed 64-bit integer lane equality is only available on sse4.1
             if size == 8 { None } else { Some(SIMD_WIDTH) }
         }
 
-        all(
-            any(target_arch = "riscv32", target_arch = "riscv64"),
-            target_feature = "v"
-        ) => Some(SIMD_WIDTH),
+        all(any(target_arch = "riscv32", target_arch = "riscv64"), target_feature = "v") => {
+            Some(SIMD_WIDTH)
+        }
 
-        all(
-            any(target_arch = "loongarch32", target_arch = "loongarch64"),
-            target_feature = "lsx"
-        ) => Some(SIMD_WIDTH),
+        all(any(target_arch = "loongarch32", target_arch = "loongarch64"), target_feature = "lsx") => {
+            Some(SIMD_WIDTH)
+        }
 
         _ => None,
     };
@@ -3949,24 +4022,21 @@ fn find_first_duplicate<T: PartialEq>(v: &[T], chunk_size: usize) -> Option<usiz
 #[stable(feature = "rust1", since = "1.0.0")]
 // NOTE: the real deprecation version is the same as the stabilization version.
 // I.e. it should never have been used even in version 1.0.
-#[deprecated(since = "CURRENT_RUSTC_VERSION", note = "use the `vec!` macro instead")]
+#[deprecated(since = "1.101.0", note = "use the `vec!` macro instead")]
 pub fn from_elem<T: Clone>(elem: T, n: usize) -> Vec<T> {
     vec![elem; n]
 }
 
+// This function is required because it ensures the `vec_from_elem` diagnostic
+// item is emitted, which is consumed by Clippy to detect calls to
+// `vec![elem; n]`. We cannot add the item to `Vec::repeat` because then we
+// would end up confusing Clippy.
 #[doc(hidden)]
 #[cfg(not(no_global_oom_handling))]
 #[unstable(feature = "liballoc_internals", issue = "none")]
 #[rustc_diagnostic_item = "vec_from_elem"]
 pub fn from_elem_global<T: Clone>(elem: T, n: usize) -> Vec<T> {
-    <T as SpecFromElem>::from_elem(elem, n, Global)
-}
-
-#[doc(hidden)]
-#[cfg(not(no_global_oom_handling))]
-#[unstable(feature = "allocator_ext", issue = "163177", implied_by = "allocator_api")]
-pub fn from_elem_in<T: Clone, A: Allocator>(elem: T, n: usize, alloc: A) -> Vec<T, A> {
-    <T as SpecFromElem>::from_elem(elem, n, alloc)
+    Vec::repeat(elem, n)
 }
 
 #[cfg(not(no_global_oom_handling))]
@@ -4031,6 +4101,7 @@ impl<T: TrivialClone, A: Allocator> ExtendFromWithinSpec for Vec<T, A> {
 // Common trait implementations for Vec
 ////////////////////////////////////////////////////////////////////////////////
 
+#[ferrocene::prevalidated]
 #[stable(feature = "rust1", since = "1.0.0")]
 #[rustc_const_unstable(feature = "const_convert", issue = "143773")]
 const impl<T, A: Allocator> ops::Deref for Vec<T, A> {
@@ -4054,6 +4125,7 @@ const impl<T, A: Allocator> ops::DerefMut for Vec<T, A> {
 #[unstable(feature = "deref_pure_trait", issue = "87121")]
 unsafe impl<T, A: Allocator> ops::DerefPure for Vec<T, A> {}
 
+#[ferrocene::prevalidated]
 #[cfg(not(no_global_oom_handling))]
 #[stable(feature = "rust1", since = "1.0.0")]
 impl<T: Clone, A: Allocator + Clone> Clone for Vec<T, A> {
@@ -4113,6 +4185,7 @@ impl<T: Hash, A: Allocator> Hash for Vec<T, A> {
     }
 }
 
+#[ferrocene::prevalidated]
 #[stable(feature = "rust1", since = "1.0.0")]
 #[rustc_const_unstable(feature = "const_index", issue = "143775")]
 const impl<T, I: [const] SliceIndex<[T]>, A: Allocator> Index<I> for Vec<T, A> {
@@ -4177,6 +4250,7 @@ const impl<T, I: [const] SliceIndex<[T]>, A: Allocator> IndexMut<I> for Vec<T, A
 ///     LONG_LIVED.lock().unwrap().push(result);
 /// }
 /// ```
+#[ferrocene::prevalidated]
 #[cfg(not(no_global_oom_handling))]
 #[stable(feature = "rust1", since = "1.0.0")]
 impl<T> FromIterator<T> for Vec<T> {
@@ -4186,6 +4260,7 @@ impl<T> FromIterator<T> for Vec<T> {
     }
 }
 
+#[ferrocene::prevalidated]
 #[stable(feature = "rust1", since = "1.0.0")]
 impl<T, A: Allocator> IntoIterator for Vec<T, A> {
     type Item = T;
@@ -4278,6 +4353,7 @@ impl<T, A: Allocator> Extend<T> for Vec<T, A> {
 impl<T, A: Allocator> Vec<T, A> {
     // leaf method to which various SpecFrom/SpecExtend implementations delegate when
     // they have no further optimizations to apply
+    #[ferrocene::prevalidated]
     #[cfg(not(no_global_oom_handling))]
     fn extend_desugared<I: Iterator<Item = T>>(&mut self, mut iterator: I) {
         // This is the case for a general iterator.
@@ -4488,6 +4564,7 @@ impl<T, A: Allocator> Vec<T, A> {
 #[cfg(not(no_global_oom_handling))]
 #[stable(feature = "extend_ref", since = "1.2.0")]
 impl<'a, T: Copy + 'a, A: Allocator> Extend<&'a T> for Vec<T, A> {
+    #[ferrocene::prevalidated]
     fn extend<I: IntoIterator<Item = &'a T>>(&mut self, iter: I) {
         self.spec_extend(iter.into_iter())
     }
@@ -4539,6 +4616,7 @@ impl<T: Ord, A: Allocator> Ord for Vec<T, A> {
     }
 }
 
+#[ferrocene::prevalidated]
 #[stable(feature = "rust1", since = "1.0.0")]
 #[rustc_const_unstable(feature = "const_heap", issue = "79597")]
 const unsafe impl<#[may_dangle] T: [const] Destruct, A: [const] Allocator + [const] Destruct> Drop
@@ -4556,6 +4634,7 @@ const unsafe impl<#[may_dangle] T: [const] Destruct, A: [const] Allocator + [con
     }
 }
 
+#[ferrocene::prevalidated]
 #[stable(feature = "rust1", since = "1.0.0")]
 #[rustc_const_unstable(feature = "const_default", issue = "143894")]
 const impl<T> Default for Vec<T> {
@@ -4701,7 +4780,6 @@ where
     }
 }
 
-// note: test pulls in std, which causes errors here
 #[stable(feature = "vec_from_box", since = "1.18.0")]
 impl<T, A: Allocator> From<Box<[T], A>> for Vec<T, A> {
     /// Converts a boxed slice into a vector by transferring ownership of
@@ -4718,27 +4796,17 @@ impl<T, A: Allocator> From<Box<[T], A>> for Vec<T, A> {
     }
 }
 
-// note: test pulls in std, which causes errors here
 #[cfg(not(no_global_oom_handling))]
 #[stable(feature = "box_from_vec", since = "1.20.0")]
 impl<T, A: Allocator> From<Vec<T, A>> for Box<[T], A> {
     /// Converts a vector into a boxed slice.
     ///
-    /// This conversion is in-place if `vec.len() == vec.capacity()`. Otherwise, excess capacity
-    /// is discarded by reallocating before doing the conversion.
+    /// This is equivalent to [`Vec::into_boxed_slice`].
     ///
     /// # Examples
     ///
     /// ```
     /// assert_eq!(Box::from(vec![1, 2, 3]), vec![1, 2, 3].into_boxed_slice());
-    /// ```
-    ///
-    /// Any excess capacity is removed:
-    /// ```
-    /// let mut vec = Vec::with_capacity(10);
-    /// vec.extend([1, 2, 3]);
-    ///
-    /// assert_eq!(Box::from(vec), vec![1, 2, 3].into_boxed_slice());
     /// ```
     fn from(v: Vec<T, A>) -> Self {
         v.into_boxed_slice()

@@ -354,7 +354,10 @@ pub(crate) struct DocInlineOnlyUse {
 #[note(
     "read <https://doc.rust-lang.org/nightly/rustdoc/the-doc-attribute.html#at-the-crate-level> for more information"
 )]
-pub(crate) struct AttrCrateLevelOnly;
+pub(crate) struct AttrCrateLevelOnly {
+    #[primary_span]
+    pub attr_span: Span,
+}
 
 #[derive(Diagnostic)]
 #[diag("`#[diagnostic::do_not_recommend]` does not expect any arguments")]
@@ -946,6 +949,24 @@ pub(crate) struct ToolReserved {
 }
 
 #[derive(Diagnostic)]
+#[diag("unrecognized tool option `{$option}`")]
+pub(crate) struct UnrecognizedToolOption {
+    #[primary_span]
+    pub(crate) span: Span,
+    pub(crate) option: AttrPath,
+}
+
+#[derive(Diagnostic)]
+#[diag(
+    "the tool attribute `{$tool}` is predefined and cannot be marked as being available for reflection"
+)]
+pub(crate) struct PredefinedToolReflective {
+    #[primary_span]
+    pub(crate) span: Span,
+    pub(crate) tool: Ident,
+}
+
+#[derive(Diagnostic)]
 #[diag("unknown diagnostic attribute")]
 pub(crate) struct UnknownDiagnosticAttribute {
     #[subdiagnostic]
@@ -1055,13 +1076,6 @@ pub(crate) struct DocAttrNotCrateLevel {
     #[primary_span]
     pub span: Span,
     pub attr_name: Symbol,
-}
-
-#[derive(Diagnostic)]
-#[diag("`#[doc(...)]` isn't allowed on parameters")]
-pub(crate) struct DocAttrNotParameters {
-    #[primary_span]
-    pub span: Span,
 }
 
 #[derive(Diagnostic)]
@@ -1281,7 +1295,7 @@ pub(crate) struct DeprecatedAnnotationHasNoEffect {
 }
 
 #[derive(Diagnostic)]
-#[diag("`#[non_exhaustive]` can't be used to annotate items with default field values")]
+#[diag("`#[non_exhaustive]` can't be used to annotate structs with default field values")]
 pub(crate) struct NonExhaustiveWithDefaultFieldValues {
     #[primary_span]
     pub attr_span: Span,
@@ -1335,16 +1349,19 @@ pub(crate) struct UnknownVersionLiteral {
     pub span: Span,
 }
 
-// FIXME(jdonszelmann) duplicated from `rustc_passes`, remove once `check_attr` is integrated.
 #[derive(Diagnostic)]
-#[diag("multiple `{$name}` attributes")]
-pub(crate) struct UnusedMultiple {
+#[diag("duplicate `{$name}` attributes")]
+pub struct DuplicateAttribute {
     #[primary_span]
     #[suggestion("remove this attribute", code = "", applicability = "unspecified")]
     pub this: Span,
     #[note("attribute also specified here")]
     pub other: Span,
     pub name: Symbol,
+    #[warning(
+        "this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!"
+    )]
+    pub warning: bool,
 }
 
 #[derive(Diagnostic)]
@@ -1932,6 +1949,19 @@ pub(crate) struct SuffixedLiteralInAttribute {
 }
 
 #[derive(Diagnostic)]
+#[diag(
+    "{$count ->
+    [one] this attribute is
+    *[other] these attributes are
+    } not allowed in this context"
+)]
+pub(crate) struct AttributeInInvalidContext {
+    #[primary_span]
+    pub attrs: Vec<Span>,
+    pub count: usize,
+}
+
+#[derive(Diagnostic)]
 #[diag("link name must not be empty", code = E0454)]
 pub(crate) struct EmptyLinkName {
     #[primary_span]
@@ -2166,23 +2196,11 @@ pub(crate) struct AdditionalCommaSuggestion {
 }
 
 #[derive(Diagnostic)]
-#[diag("unused attribute")]
-pub(crate) struct UnusedDuplicate {
-    #[suggestion("remove this attribute", code = "", applicability = "unspecified")]
-    pub this: Span,
-    #[note("attribute also specified here")]
-    pub other: Span,
-    #[warning(
-        "this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!"
-    )]
-    pub warning: bool,
-}
-
-#[derive(Diagnostic)]
-pub(crate) enum MacroExport {
-    #[diag("`#[macro_export]` has no effect on declarative macro definitions")]
-    #[note("declarative macros follow the same exporting rules as regular items")]
-    OnDeclMacro,
+#[diag("`#[macro_export]` is not allowed on declarative macro definitions")]
+#[note("declarative macros follow the same exporting rules as regular items")]
+pub(crate) struct MacroExportOnDeclMacro {
+    #[primary_span]
+    pub attr_span: Span,
 }
 
 #[derive(Diagnostic)]
@@ -2254,4 +2272,24 @@ pub(crate) struct UnknownLintHelper {
     #[primary_span]
     pub span: Span,
     pub unknown: Symbol,
+}
+
+#[derive(Diagnostic)]
+#[diag("unused doc comment")]
+pub(crate) struct BuiltinUnusedDocComment {
+    #[subdiagnostic]
+    pub sub: BuiltinUnusedDocCommentSub,
+    pub target: &'static str,
+    #[label("rustdoc does not generate documentation for {$target}")]
+    pub label: Span,
+    #[context]
+    pub context: Span,
+}
+
+#[derive(Subdiagnostic)]
+pub(crate) enum BuiltinUnusedDocCommentSub {
+    #[help("use `//` for a plain comment")]
+    PlainHelp,
+    #[help("use `/* */` for a plain comment")]
+    BlockHelp,
 }

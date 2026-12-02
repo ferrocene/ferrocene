@@ -1,6 +1,5 @@
 #![allow(clippy::enum_clike_unportable_variant)]
 
-use crate::marker::MetaSized;
 use crate::num::NonZero;
 use crate::ub_checks::assert_unsafe_precondition;
 use crate::{cmp, fmt, hash, mem, num};
@@ -10,11 +9,12 @@ use crate::{cmp, fmt, hash, mem, num};
 ///
 /// Note that particularly large alignments, while representable in this type,
 /// are likely not to be supported by actual allocators and linkers.
-#[unstable(feature = "ptr_alignment_type", issue = "102070")]
-#[derive(Copy)]
-#[derive_const(Clone, PartialEq, Eq)]
-#[repr(transparent)]
 #[ferrocene::prevalidated]
+#[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
+#[derive(Copy)]
+// Ferrocene modification: Remove PartialEq and implement it manually.
+#[derive_const(Clone, Eq)]
+#[repr(transparent)]
 pub struct Alignment {
     // This field is never used directly (nor is the enum),
     // as it's just there to convey the validity invariant.
@@ -38,19 +38,20 @@ impl Alignment {
     /// # Examples
     ///
     /// ```
-    /// #![feature(ptr_alignment_type)]
     /// use std::mem::Alignment;
     ///
     /// assert_eq!(Alignment::MIN.as_usize(), 1);
     /// ```
-    #[unstable(feature = "ptr_alignment_type", issue = "102070")]
+    #[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
     pub const MIN: Self = Self::new(1).unwrap();
 
     /// Returns the alignment for a type.
     ///
     /// This provides the same numerical value as [`align_of`],
     /// but in an `Alignment` instead of a `usize`.
-    #[unstable(feature = "ptr_alignment_type", issue = "102070")]
+    #[ferrocene::prevalidated]
+    #[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
+    #[rustc_const_stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
     #[inline]
     #[must_use]
     pub const fn of<T>() -> Self {
@@ -72,7 +73,6 @@ impl Alignment {
     /// # Examples
     ///
     /// ```
-    /// #![feature(ptr_alignment_type)]
     /// use std::mem::Alignment;
     ///
     /// assert_eq!(Alignment::of_val(&5i32).as_usize(), 4);
@@ -85,7 +85,6 @@ impl Alignment {
     /// `Alignment::of_val()` can be used to learn those alignments:
     ///
     /// ```
-    /// #![feature(ptr_alignment_type)]
     /// use std::mem::Alignment;
     ///
     /// let a: &dyn ToString = &1234u16;
@@ -98,8 +97,9 @@ impl Alignment {
     /// [type-layout]: ../../reference/type-layout.html#r-layout.primitive
     #[inline]
     #[must_use]
-    #[unstable(feature = "ptr_alignment_type", issue = "102070")]
-    pub const fn of_val<T: MetaSized>(val: &T) -> Self {
+    #[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
+    #[rustc_const_stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
+    pub const fn of_val<T: ?Sized>(val: &T) -> Self {
         let align = mem::align_of_val(val);
         // SAFETY: `align_of_val` returns valid alignment
         unsafe { Alignment::new_unchecked(align) }
@@ -142,7 +142,6 @@ impl Alignment {
     /// # Examples
     ///
     /// ```
-    /// #![feature(ptr_alignment_type)]
     /// use std::mem::Alignment;
     ///
     /// assert_eq!(unsafe { Alignment::of_val_raw(&5i32) }.as_usize(), 4);
@@ -152,10 +151,12 @@ impl Alignment {
     /// that is, the above assertion does not pass on all platforms.)
     ///
     /// [type-layout]: ../../reference/type-layout.html#r-layout.primitive
+    #[ferrocene::prevalidated]
     #[inline]
     #[must_use]
-    #[unstable(feature = "ptr_alignment_type", issue = "102070")]
-    pub const unsafe fn of_val_raw<T: MetaSized>(val: *const T) -> Self {
+    #[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
+    #[rustc_const_stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
+    pub const unsafe fn of_val_raw<T: ?Sized>(val: *const T) -> Self {
         // SAFETY: precondition propagated to the caller
         let align = unsafe { mem::align_of_val_raw(val) };
         // SAFETY: `align_of_val_raw` returns valid alignment
@@ -166,7 +167,8 @@ impl Alignment {
     /// not a power of two.
     ///
     /// Note that `0` is not a power of two, nor a valid alignment.
-    #[unstable(feature = "ptr_alignment_type", issue = "102070")]
+    #[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
+    #[rustc_const_stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
     #[inline]
     #[ferrocene::prevalidated]
     pub const fn new(align: usize) -> Option<Self> {
@@ -186,7 +188,8 @@ impl Alignment {
     ///
     /// Equivalently, it must be `1 << exp` for some `exp` in `0..usize::BITS`.
     /// It must *not* be zero.
-    #[unstable(feature = "ptr_alignment_type", issue = "102070")]
+    #[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
+    #[rustc_const_stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
     #[inline]
     #[track_caller]
     #[ferrocene::prevalidated]
@@ -203,7 +206,8 @@ impl Alignment {
     }
 
     /// Returns the alignment as a [`usize`].
-    #[unstable(feature = "ptr_alignment_type", issue = "102070")]
+    #[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
+    #[rustc_const_stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
     #[inline]
     #[ferrocene::prevalidated]
     pub const fn as_usize(self) -> usize {
@@ -214,19 +218,8 @@ impl Alignment {
     }
 
     /// Returns the alignment as a <code>[NonZero]<[usize]></code>.
-    #[unstable(feature = "ptr_alignment_type", issue = "102070")]
-    #[deprecated(
-        since = "1.96.0",
-        note = "renamed to `as_nonzero_usize`",
-        suggestion = "as_nonzero_usize"
-    )]
-    #[inline]
-    pub const fn as_nonzero(self) -> NonZero<usize> {
-        self.as_nonzero_usize()
-    }
-
-    /// Returns the alignment as a <code>[NonZero]<[usize]></code>.
-    #[unstable(feature = "ptr_alignment_type", issue = "102070")]
+    #[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
+    #[rustc_const_stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
     #[inline]
     #[ferrocene::prevalidated]
     pub const fn as_nonzero_usize(self) -> NonZero<usize> {
@@ -247,12 +240,12 @@ impl Alignment {
     ///
     /// ```
     /// #![feature(ptr_alignment_type)]
-    /// use std::ptr::Alignment;
+    /// use std::mem::Alignment;
     ///
     /// assert_eq!(Alignment::of::<u8>().log2(), 0);
     /// assert_eq!(Alignment::new(1024).unwrap().log2(), 10);
     /// ```
-    #[unstable(feature = "ptr_alignment_type", issue = "102070")]
+    #[unstable(feature = "ptr_alignment_type", issue = "165719")]
     #[inline]
     #[ferrocene::prevalidated]
     pub const fn log2(self) -> u32 {
@@ -266,8 +259,7 @@ impl Alignment {
     /// # Examples
     ///
     /// ```
-    /// #![feature(ptr_mask)]
-    /// #![feature(ptr_alignment_type)]
+    /// #![feature(ptr_alignment_type, ptr_mask)]
     /// use std::mem::Alignment;
     /// use std::ptr::NonNull;
     ///
@@ -283,7 +275,8 @@ impl Alignment {
     /// assert_eq!(four.mask(Alignment::of::<Align4>().mask()), four);
     /// assert_ne!(one.mask(Alignment::of::<Align4>().mask()), one);
     /// ```
-    #[unstable(feature = "ptr_alignment_type", issue = "102070")]
+    #[unstable(feature = "ptr_alignment_type", issue = "165719")]
+    // Also #[unstable(feature = "ptr_mask", issue = "98290")]
     #[inline]
     pub const fn mask(self) -> usize {
         // SAFETY: The alignment is always nonzero, and therefore decrementing won't overflow.
@@ -291,12 +284,13 @@ impl Alignment {
     }
 
     // FIXME(const-hack) Remove me once `Ord::max` is usable in const
+    #[ferrocene::prevalidated]
     pub(crate) const fn max(a: Self, b: Self) -> Self {
         if a.as_usize() > b.as_usize() { a } else { b }
     }
 }
 
-#[unstable(feature = "ptr_alignment_type", issue = "102070")]
+#[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
 impl fmt::Debug for Alignment {
     #[ferrocene::prevalidated]
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -304,7 +298,7 @@ impl fmt::Debug for Alignment {
     }
 }
 
-#[unstable(feature = "ptr_alignment_type", issue = "102070")]
+#[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
 #[rustc_const_unstable(feature = "const_convert", issue = "143773")]
 const impl TryFrom<NonZero<usize>> for Alignment {
     type Error = num::TryFromIntError;
@@ -315,7 +309,7 @@ const impl TryFrom<NonZero<usize>> for Alignment {
     }
 }
 
-#[unstable(feature = "ptr_alignment_type", issue = "102070")]
+#[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
 #[rustc_const_unstable(feature = "const_convert", issue = "143773")]
 const impl TryFrom<usize> for Alignment {
     type Error = num::TryFromIntError;
@@ -326,7 +320,7 @@ const impl TryFrom<usize> for Alignment {
     }
 }
 
-#[unstable(feature = "ptr_alignment_type", issue = "102070")]
+#[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
 #[rustc_const_unstable(feature = "const_convert", issue = "143773")]
 const impl From<Alignment> for NonZero<usize> {
     #[inline]
@@ -335,7 +329,7 @@ const impl From<Alignment> for NonZero<usize> {
     }
 }
 
-#[unstable(feature = "ptr_alignment_type", issue = "102070")]
+#[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
 #[rustc_const_unstable(feature = "const_convert", issue = "143773")]
 const impl From<Alignment> for usize {
     #[inline]
@@ -344,7 +338,7 @@ const impl From<Alignment> for usize {
     }
 }
 
-#[unstable(feature = "ptr_alignment_type", issue = "102070")]
+#[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
 #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
 const impl cmp::Ord for Alignment {
     #[inline]
@@ -353,7 +347,7 @@ const impl cmp::Ord for Alignment {
     }
 }
 
-#[unstable(feature = "ptr_alignment_type", issue = "102070")]
+#[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
 #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
 const impl cmp::PartialOrd for Alignment {
     #[inline]
@@ -362,7 +356,7 @@ const impl cmp::PartialOrd for Alignment {
     }
 }
 
-#[unstable(feature = "ptr_alignment_type", issue = "102070")]
+#[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
 impl hash::Hash for Alignment {
     #[inline]
     #[ferrocene::prevalidated]
@@ -372,7 +366,7 @@ impl hash::Hash for Alignment {
 }
 
 /// Returns [`Alignment::MIN`], which is valid for any type.
-#[unstable(feature = "ptr_alignment_type", issue = "102070")]
+#[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
 #[rustc_const_unstable(feature = "const_default", issue = "143894")]
 const impl Default for Alignment {
     fn default() -> Alignment {
@@ -380,11 +374,12 @@ const impl Default for Alignment {
     }
 }
 
+#[ferrocene::prevalidated]
 #[cfg(target_pointer_width = "16")]
 #[derive(Copy)]
-#[derive_const(Clone, PartialEq, Eq)]
+// Ferrocene modification: Remove PartialEq and implement it manually.
+#[derive_const(Clone, Eq)]
 #[repr(usize)]
-#[ferrocene::prevalidated]
 enum AlignmentEnum {
     _Align1Shl0 = 1 << 0,
     _Align1Shl1 = 1 << 1,
@@ -404,11 +399,12 @@ enum AlignmentEnum {
     _Align1Shl15 = 1 << 15,
 }
 
+#[ferrocene::prevalidated]
 #[cfg(target_pointer_width = "32")]
 #[derive(Copy)]
-#[derive_const(Clone, PartialEq, Eq)]
+// Ferrocene modification: Remove PartialEq and implement it manually.
+#[derive_const(Clone, Eq)]
 #[repr(usize)]
-#[ferrocene::prevalidated]
 enum AlignmentEnum {
     _Align1Shl0 = 1 << 0,
     _Align1Shl1 = 1 << 1,
@@ -444,11 +440,12 @@ enum AlignmentEnum {
     _Align1Shl31 = 1 << 31,
 }
 
+#[ferrocene::prevalidated]
 #[cfg(target_pointer_width = "64")]
 #[derive(Copy)]
-#[derive_const(Clone, PartialEq, Eq)]
+// Ferrocene modification: Remove PartialEq and implement it manually.
+#[derive_const(Clone, Eq)]
 #[repr(usize)]
-#[ferrocene::prevalidated]
 enum AlignmentEnum {
     _Align1Shl0 = 1 << 0,
     _Align1Shl1 = 1 << 1,
@@ -515,3 +512,31 @@ enum AlignmentEnum {
     _Align1Shl62 = 1 << 62,
     _Align1Shl63 = 1 << 63,
 }
+
+// Ferrocene addition: Do not derive PartialEq because this triggers a
+// ferrocene::unvalidated lint bug.
+#[ferrocene::prevalidated]
+#[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
+#[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+const impl ::core::cmp::PartialEq for Alignment {
+    #[inline]
+    fn eq(&self, other: &Self) -> bool {
+        self._inner_repr_trick == other._inner_repr_trick
+    }
+}
+#[unstable(feature = "structural_match", issue = "31434")]
+impl ::core::marker::StructuralPartialEq for Alignment {}
+
+// Ferrocene addition: Do not derive PartialEq because this triggers a
+// ferrocene::unvalidated lint bug.
+#[ferrocene::prevalidated]
+#[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+const impl ::core::cmp::PartialEq for AlignmentEnum {
+    #[inline]
+    fn eq(&self, other: &Self) -> bool {
+        ::core::intrinsics::discriminant_value(self)
+            == ::core::intrinsics::discriminant_value(other)
+    }
+}
+#[unstable(feature = "structural_match", issue = "31434")]
+impl ::core::marker::StructuralPartialEq for AlignmentEnum {}

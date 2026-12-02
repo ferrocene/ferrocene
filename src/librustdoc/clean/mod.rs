@@ -1385,7 +1385,7 @@ pub(crate) fn clean_impl_item<'tcx>(
 
 pub(crate) fn clean_middle_assoc_item(assoc_item: &ty::AssocItem, cx: &mut DocContext<'_>) -> Item {
     let tcx = cx.tcx;
-    let kind = match assoc_item.kind {
+    let kind = cx.with_param_env(assoc_item.def_id, |cx| match assoc_item.kind {
         ty::AssocKind::Const { .. } => {
             let type_ = clean_middle_ty(
                 ty::Binder::dummy(
@@ -1573,7 +1573,7 @@ pub(crate) fn clean_middle_assoc_item(assoc_item: &ty::AssocItem, cx: &mut DocCo
                 type_: type_.map(|type_| AliasedType { type_, middle_type: None }),
             }))
         }
-    };
+    });
 
     Item::from_def_id_and_parts(assoc_item.def_id, Some(assoc_item.name()), kind, tcx)
 }
@@ -2367,6 +2367,19 @@ pub(crate) fn clean_middle_ty<'tcx>(
                 ty
             }
         }
+        ty::View(def, args, fields) => {
+            let did = def.did();
+            let kind = match def.adt_kind() {
+                AdtKind::Struct => ItemType::Struct,
+                AdtKind::Union => ItemType::Union,
+                AdtKind::Enum => ItemType::Enum,
+            };
+            inline::record_extern_fqn(cx, did, kind);
+            let path =
+                Box::new(clean_middle_path(cx, did, false, ThinVec::new(), bound_ty.rebind(args)));
+            let fields = format!("{fields:?}").into_boxed_str();
+            Type::View(path, fields)
+        }
 
         ty::Closure(..) => panic!("Closure"),
         ty::CoroutineClosure(..) => panic!("CoroutineClosure"),
@@ -3059,12 +3072,14 @@ fn clean_impl<'tcx>(
     let items = impl_
         .items
         .iter()
-        .map(|&ii| clean_impl_item(tcx.hir_impl_item(ii), cx))
+        .map(|&ii| tcx.hir_impl_item(ii))
+        .filter(|item| !item.is_anon_const())
+        .map(|item| clean_impl_item(item, cx))
         .collect::<Vec<_>>();
 
     // If this impl block is a positive implementation of the Deref trait, then we
     // need to try inlining the target's inherent impl blocks as well.
-    if trait_.as_ref().is_some_and(|t| tcx.lang_items().deref_trait() == Some(t.def_id()))
+    if trait_.as_ref().is_some_and(|t| t.is_deref_trait(tcx))
         && tcx.impl_polarity(def_id) != ty::ImplPolarity::Negative
     {
         build_deref_target_impls(cx, &items, &mut ret);

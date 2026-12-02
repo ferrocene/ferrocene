@@ -88,10 +88,6 @@ impl ThreadId {
                             spin_loop();
                         }
                     } else {
-                        #[allow(
-                            ferrocene::unvalidated,
-                            reason = "defer validating platform-specifics"
-                        )]
                         yield_now();
                     }
                     spin += 1;

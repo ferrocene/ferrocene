@@ -294,6 +294,32 @@ RUN <<-EOF
     adduser --uid 1001 --gid 1001 --gecos "" --disabled-password ci-user
     chown -R ci: /home/ci
 EOF
+
+# we build the worktree in centos, and restore it in this ubuntu container.
+# when the paths to the worktrees didn't match, cmake would rebuild the build
+# graph, and then rebuild the world.
+# after fixing the worktree path mismatch, cmake would no longer rebuild the
+# build graph, but ninja would try to rebuild artifacts due to dependency path
+# changes (eg /usr/lib64/libz.so on centos, but /usr/lib/x86_64-linux-gnu/libz.so
+# in ubuntu).
+RUN <<-EOF
+    # link everything in /usr/lib/<gnu-triple> that's not present in /usr/lib64
+
+    if [ "$TARGETPLATFORM" = "linux/amd64" ]; then
+        GNU_TARGET=x86_64-linux-gnu
+    elif [ "$TARGETPLATFORM" = "linux/arm64" ]; then
+        GNU_TARGET=aarch64-linux-gnu
+    else
+        echo "Unsupported platform"
+        exit 1
+    fi
+
+    mkdir -p /usr/lib64
+    for p in /usr/lib/$GNU_TRIPLE/*; do
+        [ -x "$p" ] || ln -s "$p" "/usr/lib64/$(basename "$p")"
+    done
+EOF
+
 USER ci
 WORKDIR /home/ci
 

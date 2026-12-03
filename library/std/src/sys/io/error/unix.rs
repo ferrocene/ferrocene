@@ -4,6 +4,7 @@ use crate::ffi::{CStr, c_char};
 use crate::{fmt, io};
 
 unsafe extern "C" {
+    #[ferrocene::prevalidated]
     #[cfg(not(any(
         target_os = "dragonfly",
         target_os = "vxworks",
@@ -45,6 +46,7 @@ unsafe extern "C" {
 }
 
 /// Returns the platform-specific value of errno
+#[ferrocene::prevalidated]
 #[cfg(not(any(
     target_os = "dragonfly",
     target_os = "vxworks",

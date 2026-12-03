@@ -257,6 +257,7 @@ impl Error {
     ///
     /// This function should maybe change to `from_static_message<const MSG: &'static
     /// str>(kind: ErrorKind)` in the future, when const generics allow that.
+    #[ferrocene::prevalidated]
     #[inline]
     #[doc(hidden)]
     #[unstable(feature = "io_const_error_internals", issue = "none")]

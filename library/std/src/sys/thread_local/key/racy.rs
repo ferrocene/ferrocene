@@ -30,10 +30,12 @@ const KEY_SENTVAL: usize = 0;
 const KEY_SENTVAL: usize = libc::PTHREAD_KEYS_MAX + 1;
 
 impl LazyKey {
+    #[ferrocene::prevalidated]
     pub const fn new(dtor: Option<unsafe extern "C" fn(*mut u8)>) -> LazyKey {
         LazyKey { key: AtomicUsize::new(KEY_SENTVAL), dtor }
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     pub fn force(&self) -> super::Key {
         match self.key.load(Ordering::Acquire) {
@@ -42,6 +44,7 @@ impl LazyKey {
         }
     }
 
+    #[ferrocene::prevalidated]
     #[cold]
     fn lazy_init(&self) -> usize {
         // POSIX allows the key created here to be KEY_SENTVAL, but the compare_exchange

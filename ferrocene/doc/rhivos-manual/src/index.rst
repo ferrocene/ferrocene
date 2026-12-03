@@ -29,6 +29,13 @@ Red Hat In-Vehicle Operating System Manual
    rustc/index
    rustc/aarch64-rhivos2-linux-gnu
 
+.. toctree::
+   :caption: Library coverage reports:
+   :numbered:
+   :maxdepth: 2
+
+   coverage/index
+
 Indices and tables
 ------------------
 

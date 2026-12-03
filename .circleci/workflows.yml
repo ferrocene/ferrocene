@@ -380,12 +380,8 @@ jobs:
           checkout-source: false
           docker-image-tag: qnx-runner--<< pipeline.parameters.docker-images-hash >>--x86_64
           run-emulator-docker-image-tag: emulator--<< pipeline.parameters.docker-images-hash >>--x86_64
-          emulator-script: |
-            ferrocene/ci/scripts/llvm_cache.py --override-hash << pipeline.parameters.llvm-hash >> download
-            set +u
-            source ./qnx710-472/qnxsdp-env.sh
-            set -u
-            ./ferrocene/ci/scripts/emulated-x86_64-qnx-test-runner.sh
+          restore-llvm: true
+          emulator-script: "set +u; source ./qnx710-472/qnxsdp-env.sh; set -u; ./ferrocene/ci/scripts/emulated-x86_64-qnx-test-runner.sh"
 
   x86_64-qnx8-generic-test-vm:
     executor: linux-vm
@@ -447,12 +443,8 @@ jobs:
           checkout-source: false
           docker-image-tag: qnx-runner--<< pipeline.parameters.docker-images-hash >>--x86_64
           run-emulator-docker-image-tag: emulator--<< pipeline.parameters.docker-images-hash >>--x86_64
-          emulator-script: |
-            ferrocene/ci/scripts/llvm_cache.py --override-hash << pipeline.parameters.llvm-hash >> download
-            set +u
-            source ./qnx800-141/qnxsdp-env.sh
-            set -u
-            ./ferrocene/ci/scripts/emulated-x86_64-qnx8-test-runner.sh
+          restore-llvm: true
+          emulator-script: "set +u; source ./qnx800-141/qnxsdp-env.sh; set -u; ./ferrocene/ci/scripts/emulated-x86_64-qnx8-test-runner.sh"
 
   # aarch64-unknown-linux-gnu jobs
 
@@ -870,12 +862,8 @@ jobs:
           checkout-source: false
           docker-image-tag: qnx-runner--<< pipeline.parameters.docker-images-hash >>--x86_64
           run-emulator-docker-image-tag: emulator--<< pipeline.parameters.docker-images-hash >>--x86_64
-          emulator-script: |
-            ferrocene/ci/scripts/llvm_cache.py --override-hash << pipeline.parameters.llvm-hash >> download
-            set +u
-            source ./qnx710-472/qnxsdp-env.sh
-            set -u
-            ./ferrocene/ci/scripts/emulated-aarch64-qnx-test-runner.sh
+          restore-llvm: true
+          emulator-script: "set +u; source ./qnx710-472/qnxsdp-env.sh; set -u; ./ferrocene/ci/scripts/emulated-aarch64-qnx-test-runner.sh"
 
   aarch64-qnx8-generic-test-vm:
     executor: linux-vm
@@ -937,12 +925,8 @@ jobs:
           checkout-source: false
           docker-image-tag: qnx-runner--<< pipeline.parameters.docker-images-hash >>--x86_64
           run-emulator-docker-image-tag: emulator--<< pipeline.parameters.docker-images-hash >>--x86_64
-          emulator-script: |
-            ferrocene/ci/scripts/llvm_cache.py --override-hash << pipeline.parameters.llvm-hash >> download
-            set +u
-            source ./qnx800-141/qnxsdp-env.sh
-            set -u
-            ./ferrocene/ci/scripts/emulated-aarch64-qnx8-test-runner.sh
+          restore-llvm: true
+          emulator-script: "set +u; source ./qnx800-141/qnxsdp-env.sh; set -u; ./ferrocene/ci/scripts/emulated-aarch64-qnx8-test-runner.sh"
 
   # Misc jobs
   # wasm-dist-oxidos:
@@ -1859,6 +1843,9 @@ commands:
       restore-from-job:
         type: string
         default: ""
+      restore-llvm:
+        type: boolean
+        default: false
       emulator-script:
         type: string
         default: ""
@@ -1873,11 +1860,20 @@ commands:
                 llvm_subset: true
       - ferrocene/setup:
           awscli_version: << pipeline.parameters.awscli-version >>
+
+      # Restore build tree (for test jobs) or LLVM only (for coverage jobs)
       - when:
           condition: << parameters.restore-from-job != "" >>
           steps:
             - ferrocene/restore_from_job:
                 from_job: << parameters.restore-from-job >>
+      - when:
+          condition: << parameters.restore-llvm >>
+          steps:
+            - run:
+                name: Fetch LLVM build
+                command: ferrocene/ci/scripts/llvm_cache.py --override-hash << pipeline.parameters.llvm-hash >> download
+
       - run:
           name: Enable IPv6 for Docker
           command: |

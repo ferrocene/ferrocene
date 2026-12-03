@@ -365,7 +365,6 @@ jobs:
       FERROCENE_HOST: x86_64-unknown-linux-gnu
       FERROCENE_TARGETS: x86_64-pc-nto-qnx710
       SCRIPT: |
-        ferrocene/ci/scripts/llvm_cache.py --override-hash << pipeline.parameters.llvm-hash >> download
         # the IP address of the QNX VMs is configured in ferrocene/ci/scripts/qnx-common.sh
         set +u
         source ./qnx710-472/qnxsdp-env.sh
@@ -381,7 +380,12 @@ jobs:
           checkout-source: false
           docker-image-tag: qnx-runner--<< pipeline.parameters.docker-images-hash >>--x86_64
           run-emulator-docker-image-tag: emulator--<< pipeline.parameters.docker-images-hash >>--x86_64
-          emulator-script: "set +u; source ./qnx710-472/qnxsdp-env.sh; set -u; ./ferrocene/ci/scripts/emulated-x86_64-qnx-test-runner.sh"
+          emulator-script: |
+            ferrocene/ci/scripts/llvm_cache.py --override-hash << pipeline.parameters.llvm-hash >> download
+            set +u
+            source ./qnx710-472/qnxsdp-env.sh
+            set -u
+            ./ferrocene/ci/scripts/emulated-x86_64-qnx-test-runner.sh
 
   x86_64-qnx8-generic-test-vm:
     executor: linux-vm
@@ -429,7 +433,6 @@ jobs:
       FERROCENE_HOST: x86_64-unknown-linux-gnu
       FERROCENE_TARGETS: x86_64-pc-qnx
       SCRIPT: |
-        ferrocene/ci/scripts/llvm_cache.py --override-hash << pipeline.parameters.llvm-hash >> download
         set +u
         source ./qnx800-141/qnxsdp-env.sh
         set -u
@@ -444,7 +447,12 @@ jobs:
           checkout-source: false
           docker-image-tag: qnx-runner--<< pipeline.parameters.docker-images-hash >>--x86_64
           run-emulator-docker-image-tag: emulator--<< pipeline.parameters.docker-images-hash >>--x86_64
-          emulator-script: "set +u; source ./qnx800-141/qnxsdp-env.sh; set -u; ./ferrocene/ci/scripts/emulated-x86_64-qnx8-test-runner.sh"
+          emulator-script: |
+            ferrocene/ci/scripts/llvm_cache.py --override-hash << pipeline.parameters.llvm-hash >> download
+            set +u
+            source ./qnx800-141/qnxsdp-env.sh
+            set -u
+            ./ferrocene/ci/scripts/emulated-x86_64-qnx8-test-runner.sh
 
   # aarch64-unknown-linux-gnu jobs
 
@@ -848,7 +856,6 @@ jobs:
       FERROCENE_HOST: x86_64-unknown-linux-gnu
       FERROCENE_TARGETS: aarch64-unknown-nto-qnx710
       SCRIPT: |
-        ferrocene/ci/scripts/llvm_cache.py --override-hash << pipeline.parameters.llvm-hash >> download
         set +u
         source ./qnx710-472/qnxsdp-env.sh
         set -u
@@ -863,7 +870,12 @@ jobs:
           checkout-source: false
           docker-image-tag: qnx-runner--<< pipeline.parameters.docker-images-hash >>--x86_64
           run-emulator-docker-image-tag: emulator--<< pipeline.parameters.docker-images-hash >>--x86_64
-          emulator-script: "set +u; source ./qnx710-472/qnxsdp-env.sh; set -u; ./ferrocene/ci/scripts/emulated-aarch64-qnx-test-runner.sh"
+          emulator-script: |
+            ferrocene/ci/scripts/llvm_cache.py --override-hash << pipeline.parameters.llvm-hash >> download
+            set +u
+            source ./qnx710-472/qnxsdp-env.sh
+            set -u
+            ./ferrocene/ci/scripts/emulated-aarch64-qnx-test-runner.sh
 
   aarch64-qnx8-generic-test-vm:
     executor: linux-vm
@@ -911,7 +923,6 @@ jobs:
       FERROCENE_HOST: x86_64-unknown-linux-gnu
       FERROCENE_TARGETS: aarch64-unknown-qnx
       SCRIPT: |
-        ferrocene/ci/scripts/llvm_cache.py --override-hash << pipeline.parameters.llvm-hash >> download
         set +u
         source ./qnx800-141/qnxsdp-env.sh
         set -u
@@ -926,7 +937,12 @@ jobs:
           checkout-source: false
           docker-image-tag: qnx-runner--<< pipeline.parameters.docker-images-hash >>--x86_64
           run-emulator-docker-image-tag: emulator--<< pipeline.parameters.docker-images-hash >>--x86_64
-          emulator-script: "set +u; source ./qnx800-141/qnxsdp-env.sh; set -u; ./ferrocene/ci/scripts/emulated-aarch64-qnx8-test-runner.sh"
+          emulator-script: |
+            ferrocene/ci/scripts/llvm_cache.py --override-hash << pipeline.parameters.llvm-hash >> download
+            set +u
+            source ./qnx800-141/qnxsdp-env.sh
+            set -u
+            ./ferrocene/ci/scripts/emulated-aarch64-qnx8-test-runner.sh
 
   # Misc jobs
   # wasm-dist-oxidos:

@@ -480,6 +480,7 @@ pub mod panic_count {
     #[ferrocene::prevalidated]
     // Slow path is in a separate function to reduce the amount of code
     // inlined from `count_is_zero`.
+    #[ferrocene::prevalidated]
     #[inline(never)]
     #[cold]
     fn is_zero_slow_path() -> bool {

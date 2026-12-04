@@ -357,6 +357,7 @@ macro_rules! step_integer_impls {
                     }
                 }
 
+                #[ferrocene::prevalidated]
                 #[inline]
                 fn forward_overflowing(start: Self, n: usize) -> (Self, bool) {
                     match Self::try_from(n) {

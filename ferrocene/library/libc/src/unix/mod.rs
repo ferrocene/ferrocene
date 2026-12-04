@@ -782,6 +782,7 @@ extern "C" {
     pub fn realloc(p: *mut c_void, size: size_t) -> *mut c_void;
     #[ferrocene::prevalidated]
     pub fn free(p: *mut c_void);
+    #[ferrocene::prevalidated]
     pub fn abort() -> !;
     pub fn exit(status: c_int) -> !;
     pub fn _exit(status: c_int) -> !;
@@ -1263,6 +1264,7 @@ extern "C" {
         link_name = "waitpid$UNIX2003"
     )]
     pub fn waitpid(pid: pid_t, status: *mut c_int, options: c_int) -> pid_t;
+    #[ferrocene::prevalidated]
     #[cfg_attr(
         all(target_os = "macos", target_arch = "x86"),
         link_name = "write$UNIX2003"
@@ -1315,6 +1317,7 @@ extern "C" {
         fd: c_int,
         offset: off_t,
     ) -> *mut c_void;
+    #[ferrocene::prevalidated]
     #[cfg_attr(
         all(target_os = "macos", target_arch = "x86"),
         link_name = "munmap$UNIX2003"

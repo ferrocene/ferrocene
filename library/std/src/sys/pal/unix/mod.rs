@@ -231,6 +231,7 @@ pub trait IsMinusOne {
 
 macro_rules! impl_is_minus_one {
     ($($t:ident)*) => ($(impl IsMinusOne for $t {
+        #[ferrocene::prevalidated]
         fn is_minus_one(&self) -> bool {
             *self == -1
         }
@@ -301,6 +302,7 @@ pub fn cvt_nz(error: libc::c_int) -> io::Result<()> {
 // multithreaded C program.  It is much less severe for Rust, because Rust
 // stdlib doesn't use libc stdio buffering.  In a typical Rust program, which
 // does not use C stdio, even a buggy libc::abort() is, in fact, safe.
+#[ferrocene::prevalidated]
 #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
 pub fn abort_internal() -> ! {
     unsafe { libc::abort() }

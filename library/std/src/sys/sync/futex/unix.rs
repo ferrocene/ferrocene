@@ -89,10 +89,21 @@ pub fn futex_wait(futex: &Atomic<u32>, expected: u32, timeout: Option<Duration>)
             }
         };
 
-        match (r < 0).then(crate::sys::io::errno) {
-            Some(libc::ETIMEDOUT) => return false,
-            Some(libc::EINTR) => continue,
-            _ => return true,
+        // Ferrocene modification: Don't call `.then` but `if-else` to work around
+        // `ferrocene::unvalidated` bug.
+        // match (r < 0).then(crate::sys::io::errno) {
+        //     Some(libc::ETIMEDOUT) => return false,
+        //     Some(libc::EINTR) => continue,
+        //     _ => return true,
+        // }
+        if r < 0 {
+            match crate::sys::io::errno() {
+                libc::ETIMEDOUT => return false,
+                libc::EINTR => continue,
+                _ => return true,
+            }
+        } else {
+            return true;
         }
     }
 }
@@ -112,6 +123,7 @@ pub fn futex_wake(futex: &Atomic<u32>) -> bool {
 }
 
 /// Wakes up all threads that are waiting on `futex_wait` on this futex.
+#[ferrocene::prevalidated]
 #[cfg(any(target_os = "linux", target_os = "android"))]
 pub fn futex_wake_all(futex: &Atomic<u32>) {
     let ptr = futex as *const Atomic<u32> as *const u32;

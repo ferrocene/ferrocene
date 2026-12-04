@@ -656,6 +656,7 @@ unsafe impl<T: Clone> CloneToUninit for T {
     }
 }
 
+#[ferrocene::prevalidated]
 #[unstable(feature = "clone_to_uninit", issue = "126799")]
 unsafe impl<T: Clone> CloneToUninit for [T] {
     #[inline]
@@ -667,6 +668,7 @@ unsafe impl<T: Clone> CloneToUninit for [T] {
     }
 }
 
+#[ferrocene::prevalidated]
 #[unstable(feature = "clone_to_uninit", issue = "126799")]
 unsafe impl CloneToUninit for str {
     #[inline]

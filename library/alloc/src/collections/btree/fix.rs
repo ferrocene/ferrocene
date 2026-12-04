@@ -5,6 +5,7 @@ use super::node::ForceResult::*;
 use super::node::LeftOrRight::*;
 use super::node::{Handle, NodeRef, Root, marker};
 
+#[ferrocene::prevalidated]
 impl<'a, K: 'a, V: 'a> NodeRef<marker::Mut<'a>, K, V, marker::LeafOrInternal> {
     /// Stocks up a possibly underfull node by merging with or stealing from a
     /// sibling. If successful but at the cost of shrinking the parent node,
@@ -49,6 +50,7 @@ impl<'a, K: 'a, V: 'a> NodeRef<marker::Mut<'a>, K, V, marker::LeafOrInternal> {
     }
 }
 
+#[ferrocene::prevalidated]
 impl<'a, K: 'a, V: 'a> NodeRef<marker::Mut<'a>, K, V, marker::LeafOrInternal> {
     /// Stocks up a possibly underfull node, and if that causes its parent node
     /// to shrink, stocks up the parent, recursively.

@@ -95,6 +95,7 @@ impl Alignment {
     /// ```
     ///
     /// [type-layout]: ../../reference/type-layout.html#r-layout.primitive
+    #[ferrocene::prevalidated]
     #[inline]
     #[must_use]
     #[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]

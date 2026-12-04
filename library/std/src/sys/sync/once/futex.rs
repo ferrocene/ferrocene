@@ -55,6 +55,7 @@ struct CompletionGuard<'a> {
     set_state_on_drop_to: Primitive,
 }
 
+#[ferrocene::prevalidated]
 impl<'a> Drop for CompletionGuard<'a> {
     fn drop(&mut self) {
         // Use release ordering to propagate changes to all threads checking
@@ -90,6 +91,7 @@ impl Once {
         self.state_and_queued.load(Acquire) == COMPLETE
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     pub(crate) fn state(&mut self) -> OnceExclusiveState {
         match *self.state_and_queued.get_mut() {

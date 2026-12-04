@@ -23,8 +23,8 @@ jobs:
       - name: Checkout (shallow)
         uses: actions/checkout@v7
         with:
-          # by default, actions/checkout checks out a merge commit on PRs
-          # force using the PR HEAD for more consistent testing
+          # By default, actions/checkout checks out a merge commit on PRs
+          # Force using the PR HEAD for more consistent testing
           ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Unshallow the clone if on the beta channel

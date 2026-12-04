@@ -1619,9 +1619,8 @@ dependencies = [
 
 [[package]]
 name = "getrandom"
-version = "0.4.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099"
+version = "0.4.4"
+source = "git+https://github.com/ferrocene/getrandom?branch=carmen%2Fqnx-support-0.4.3#a0c43c4c694da6162532797b6d663ba46c6106df"
 dependencies = [
  "cfg-if",
  "libc",
@@ -2530,7 +2529,7 @@ dependencies = [
  "directories",
  "emmy_dap_types",
  "genmc-sys",
- "getrandom 0.4.3",
+ "getrandom 0.4.4",
  "ipc-channel",
  "libc",
  "libffi",
@@ -3254,7 +3253,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d2e8e8bcc7961af1fdac401278c6a831614941f6164ee3bf4ce61b7edb162207"
 dependencies = [
  "chacha20",
- "getrandom 0.4.3",
+ "getrandom 0.4.4",
  "rand_core 0.10.1",
 ]
 

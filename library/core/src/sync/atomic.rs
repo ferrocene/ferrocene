@@ -1609,6 +1609,7 @@ impl<T> AtomicPtr<T> {
     /// let ptr = &mut 5;
     /// let atomic_ptr = AtomicPtr::new(ptr);
     /// ```
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[rustc_const_stable(feature = "const_atomic_new", since = "1.24.0")]
@@ -2180,6 +2181,7 @@ impl<T> AtomicPtr<T> {
     ///
     /// [ABA Problem]: https://en.wikipedia.org/wiki/ABA_problem
     /// [compare-and-swap operation]: https://en.wikipedia.org/wiki/Compare-and-swap
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "extended_compare_and_swap", since = "1.10.0")]
     #[cfg(target_has_atomic = "ptr")]

@@ -89,6 +89,7 @@ impl<T> COpaque<T> {
     /// ```ignore (for-illustration-purposes-only)
     /// let var = pin!(COpaque::new(T_INITIALIZER));
     /// ```
+    #[ferrocene::prevalidated]
     pub fn new(initializer: T) -> COpaque<T> {
         COpaque { inner: UnsafePinned::new(MaybeUninit::new(initializer)) }
     }

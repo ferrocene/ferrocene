@@ -167,7 +167,6 @@ impl System {
             0 => Ok(layout.dangling_ptr().cast_slice(0)),
             // SAFETY: `layout` is non-zero in size,
             size => unsafe {
-                #[expect(ferrocene::unvalidated, reason = "defer validating platform-specifics")]
                 let raw_ptr = if zeroed { imp::alloc_zeroed(layout) } else { imp::alloc(layout) };
                 let ptr = NonNull::new(raw_ptr).ok_or(AllocError)?;
                 Ok(ptr.cast_slice(size))
@@ -245,10 +244,7 @@ unsafe impl Allocator for System {
         if layout.size() != 0 {
             // SAFETY: `layout` is non-zero in size,
             // other conditions must be upheld by the caller
-            #[expect(ferrocene::unvalidated, reason = "defer validating platform-specifics")]
-            unsafe {
-                imp::dealloc(ptr.as_ptr(), layout)
-            }
+            unsafe { imp::dealloc(ptr.as_ptr(), layout) }
         }
     }
 

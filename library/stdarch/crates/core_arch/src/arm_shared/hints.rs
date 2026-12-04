@@ -96,6 +96,7 @@ pub fn __sevl() {
 // Section 10.1 of ACLE says that the supported arches are: 8, 6K, 6-M
 // LLVM says "instruction requires: armv6k"
 // On ARMv6 in Thumb mode, T2 is required (see Arm DDI0406C Section A8.8.427)
+#[ferrocene::prevalidated]
 #[cfg(any(
     all(target_feature = "v6k", not(target_feature = "thumb-mode")),
     target_feature = "v6t2",
@@ -129,6 +130,7 @@ pub fn __nop() {
 }
 
 unsafe extern "llvm-intrinsic" {
+    #[ferrocene::prevalidated]
     #[cfg_attr(
         any(target_arch = "aarch64", target_arch = "arm64ec"),
         link_name = "llvm.aarch64.hint"

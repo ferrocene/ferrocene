@@ -443,7 +443,10 @@
 //
 // Ferrocene added lints/features:
 // tidy-alphabetical-start
-#![cfg_attr(not(windows), warn(ferrocene::unvalidated))]
+#![cfg_attr(
+    not(any(target_family = "wasm", target_family = "windows", target_os = "macos")),
+    warn(ferrocene::unvalidated)
+)]
 #![feature(coverage_attribute)]
 // tidy-alphabetical-end
 //

@@ -1410,6 +1410,7 @@ impl<Ptr: DerefMut> Pin<Ptr> {
     ///     }
     /// }
     /// ```
+    #[ferrocene::prevalidated]
     #[stable(feature = "pin", since = "1.33.0")]
     #[inline(always)]
     #[rustc_const_unstable(feature = "const_convert", issue = "143773")]
@@ -1512,6 +1513,7 @@ impl<Ptr: Deref> Pin<Ptr> {
     ///
     /// If the underlying data is [`Unpin`], [`Pin::into_inner`] should be used
     /// instead.
+    #[ferrocene::prevalidated]
     #[inline(always)]
     #[rustc_allow_const_fn_unstable(const_precise_live_drops)]
     #[rustc_const_stable(feature = "const_pin", since = "1.84.0")]

@@ -7,6 +7,7 @@ pub struct SY;
 
 dmb_dsb!(SY);
 
+#[ferrocene::prevalidated]
 #[unstable(feature = "stdarch_arm_barrier", issue = "117219")]
 impl super::super::sealed::Isb for SY {
     #[inline(always)]

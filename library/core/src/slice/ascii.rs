@@ -847,8 +847,6 @@ const fn is_ascii(bytes: &[u8]) -> bool {
 
             #[cfg(all(target_arch = "x86_64", target_feature = "sse2"))]
             {
-                // Bug in the lint: is_ascii isn't validated, only the expansion of `is_ascii::runtime`
-                #[allow(ferrocene::unvalidated)]
                 is_ascii_sse2(bytes)
             }
             #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]

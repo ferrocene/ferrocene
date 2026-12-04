@@ -46,6 +46,7 @@ static mut THREAD_INFO: BTreeMap<usize, ThreadInfo> = BTreeMap::new();
 
 struct UnlockOnDrop;
 
+#[ferrocene::prevalidated]
 impl Drop for UnlockOnDrop {
     fn drop(&mut self) {
         SPIN_LOCK.store(0, Ordering::Release);
@@ -113,7 +114,13 @@ fn spin_lock_in_setup(this: usize) -> UnlockOnDrop {
 #[ferrocene::prevalidated]
 pub fn set_current_info(guard_page_range: Range<usize>) {
     let tid = crate::thread::current_os_id();
-    let name = crate::thread::with_current_name(|name| name.map(Box::from));
+    // Ferrocene modification: Don't call `.map` but `match` to work around
+    // `ferrocene::unvalidated` bug.
+    // let name = crate::thread::with_current_name(|name| name.map(Box::from));
+    let name = crate::thread::with_current_name(|name| match name {
+        Some(a) => Some(Box::from(a)),
+        None => None,
+    });
 
     let this = errno_location().addr();
     let _lock_guard = LOCK.lock();
@@ -124,6 +131,7 @@ pub fn set_current_info(guard_page_range: Range<usize>) {
     thread_info.insert(this, ThreadInfo { tid, name, guard_page_range });
 }
 
+#[ferrocene::prevalidated]
 pub fn delete_current_info() {
     let this = errno_location().addr();
     let _lock_guard = LOCK.lock();

@@ -79,6 +79,7 @@ macro_rules! rtunwrap {
     };
 }
 
+#[ferrocene::prevalidated]
 fn handle_rt_panic<T>(e: Box<dyn Any + Send>) -> T {
     mem::forget(e);
     rtabort!("initialization or cleanup bug");
@@ -128,10 +129,18 @@ pub(crate) fn thread_cleanup() {
     // This function is run in situations where unwinding leads to an abort
     // (think `extern "C"` functions). Abort here instead so that we can
     // print a nice message.
-    panic::catch_unwind(|| {
+    // panic::catch_unwind(|| {
+    //     crate::thread::drop_current();
+    // })
+    // .unwrap_or_else(handle_rt_panic);
+    //
+    // Ferrocene modification: Rewrite to not use `.unwrap_or_else` to work around unvalidated lint bug
+    match panic::catch_unwind(|| {
         crate::thread::drop_current();
-    })
-    .unwrap_or_else(handle_rt_panic);
+    }) {
+        Ok(_) => {}
+        Err(e) => handle_rt_panic(e),
+    };
 }
 
 // One-time runtime cleanup.

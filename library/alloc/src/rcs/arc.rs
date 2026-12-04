@@ -2563,7 +2563,11 @@ impl<T: ?Sized, A: AllocatorClone> Clone for Arc<T, A> {
         }
 
         // SAFETY: Pointer is valid & allocator corresponds to the one used to allocate it.
-        unsafe { Self::from_inner_in(self.ptr, self.alloc.clone()) }
+        // FIXME: can neither validate nor ignore warning on `<alloc_crate::alloc::Global as core::clone::Clone>::clone`
+        #[allow(ferrocene::unvalidated, reason = "false-positive")]
+        unsafe {
+            Self::from_inner_in(self.ptr, self.alloc.clone())
+        }
     }
 }
 

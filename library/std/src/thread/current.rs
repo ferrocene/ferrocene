@@ -128,10 +128,6 @@ pub(super) fn set_current(thread: Thread) -> Result<(), Thread> {
     }
 
     match id::get() {
-        #[expect(
-            ferrocene::unvalidated,
-            reason = "`<thread::id::ThreadId as core::cmp::PartialEq>::eq` is unvalidated"
-        )]
         Some(id) if id == thread.id() => {}
         None => id::set(thread.id()),
         _ => return Err(thread),
@@ -226,10 +222,6 @@ where
     F: FnOnce(Option<&str>) -> R,
 {
     try_with_current(|thread| {
-        #[expect(
-            ferrocene::unvalidated,
-            reason = "false-positive: `<thread::id::ThreadId as core::cmp::PartialEq>::eq` is unvalidated"
-        )]
         let name = if let Some(thread) = thread {
             // If there is a current thread handle, try to use the name stored
             // there.

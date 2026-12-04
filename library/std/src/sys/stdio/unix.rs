@@ -71,6 +71,7 @@ impl Stderr {
 }
 
 impl io::Write for Stderr {
+    #[ferrocene::prevalidated]
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
         unsafe { ManuallyDrop::new(FileDesc::from_raw_fd(STDERR_FILENO)).write(buf) }
     }

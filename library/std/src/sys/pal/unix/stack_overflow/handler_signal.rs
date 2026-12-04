@@ -188,7 +188,13 @@ fn get_stack() -> libc::stack_t {
         mmap64(ptr::null_mut(), sigstack_size + page_size, PROT_READ | PROT_WRITE, flags, -1, 0)
     };
     if stackp == MAP_FAILED {
-        panic!("failed to allocate an alternative stack: {}", io::Error::last_os_error());
+        #[allow(
+            ferrocene::unvalidated,
+            reason = "false-positive: validated function possibly calls an unvalidated method"
+        )]
+        {
+            panic!("failed to allocate an alternative stack: {}", io::Error::last_os_error());
+        }
     }
     // SAFETY: this only affects the memory we just allocated.
     let guard_result = unsafe { libc::mprotect(stackp, page_size, PROT_NONE) };

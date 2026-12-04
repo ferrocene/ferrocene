@@ -1088,9 +1088,22 @@ pub use self::unsafe_pinned::UnsafePinned;
 #[fundamental]
 #[repr(transparent)]
 #[rustc_pub_transparent]
-#[derive(Copy, Clone)]
+// Ferrocene modification: Remove Clone and implement it manually.
+#[derive(Copy)]
 pub struct Pin<Ptr> {
     pointer: Ptr,
+}
+
+// Ferrocene addition: Do not derive Clone because this triggers a
+// ferrocene::unvalidated lint bug.
+#[ferrocene::prevalidated]
+#[stable(feature = "allocator_api", since = "1.100.0")]
+#[rustc_const_unstable(feature = "const_clone", issue = "142757")]
+impl<Ptr: Clone> ::core::clone::Clone for Pin<Ptr> {
+    #[inline]
+    fn clone(&self) -> Self {
+        Pin { pointer: Clone::clone(&self.pointer) }
+    }
 }
 
 // The following implementations aren't derived in order to avoid soundness

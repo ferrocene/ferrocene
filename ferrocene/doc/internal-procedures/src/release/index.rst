@@ -66,8 +66,8 @@ This checklist is targeted towards release managers who are running a release.
 Do in order:
 
 #. [release/1.NN] :ref:`Feature freeze and backports <handling-backports>`.
-  If there are any remaining ``backport:manual`` PRs, backport them now.
-  After this point, the ``release/1.NN`` branch is in **feature freeze**: no new PRs can be backported unless approved by a release manager.
+   If there are any remaining ``backport:manual`` PRs, backport them now.
+   After this point, the ``release/1.NN`` branch is in **feature freeze**: no new PRs can be backported unless approved by a release manager.
 #. [release/1.NN] :ref:`Branch beta <branch-beta>`.
 #. [KPs repo] :ref:`Add the new version to the Known Problems database <add-known-problems>`.
 #. :ref:`Validate the documentation <documentation-validation>`.
@@ -166,9 +166,10 @@ When the technical reports are received from the assessor, do these in order:
 #. :ref:`Upload the technical reports <release-technical-reports>`
 #. [release/1.NN] :ref:`Publish a stable release on the dev environment <promote-stable>`.
 #. :ref:`Perform release validation <release-validation>`.
-* :ref:`Publish a manual release <manual-release>` in the ``prod`` environment.
-* Tag the release using the format ``release/stable-<version>``.
-* [release/1.NN] :ref:`prepare-patch-release`.
-* [main] :ref:`remove-upcoming`.
-* [main] :ref:`forward-ports`.
-* [main] Update the release docs to reflect current reality.
+#. :ref:`Publish a manual release <manual-release>` in the ``prod`` environment.
+#. Tag the release using the format ``release/stable-<version>``.
+#. [release/1.NN] :ref:`prepare-patch-release`.
+#. [main] :ref:`remove-upcoming`.
+#. [main] :ref:`forward-ports`.
+#. [main] Update the release docs to reflect current reality.
+

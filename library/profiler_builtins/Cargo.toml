@@ -9,6 +9,9 @@ bench = false
 doc = false
 
 [dependencies]
+# Ferrocene modification: Remove dependencies on core and compiler_builtins from upstream, as we
+# need core to depend on profiler_builtins and not the other way around.
+# See comment in library/profiler_builtins/src/lib.rs for details.
 
 [build-dependencies]
 # Pinned so `cargo update` bumps don't cause breakage

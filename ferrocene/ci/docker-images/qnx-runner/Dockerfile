@@ -302,23 +302,8 @@ EOF
 # build graph, but ninja would try to rebuild artifacts due to dependency path
 # changes (eg /usr/lib64/libz.so on centos, but /usr/lib/x86_64-linux-gnu/libz.so
 # in ubuntu).
-RUN <<-EOF
-    # link everything in /usr/lib/<gnu-triple> that's not present in /usr/lib64
-
-    if [ "$TARGETPLATFORM" = "linux/amd64" ]; then
-        GNU_TARGET=x86_64-linux-gnu
-    elif [ "$TARGETPLATFORM" = "linux/arm64" ]; then
-        GNU_TARGET=aarch64-linux-gnu
-    else
-        echo "Unsupported platform"
-        exit 1
-    fi
-
-    mkdir -p /usr/lib64
-    for p in /usr/lib/$GNU_TRIPLE/*; do
-        [ -x "$p" ] || ln -s "$p" "/usr/lib64/$(basename "$p")"
-    done
-EOF
+COPY ./ferrocene/ci/docker-images/qnx-runner/link-lib64.sh ./link-lib64.sh
+RUN ./link-lib64.sh $TARGETPLATFORM
 
 USER ci
 WORKDIR /home/ci

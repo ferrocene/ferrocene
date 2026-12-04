@@ -554,6 +554,7 @@ impl<T> OnceLock<T> {
         self.once.is_completed()
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     fn initialized_mut(&mut self) -> bool {
         // `state()` does not perform an atomic load, so prefer it over `is_complete()`.
@@ -764,6 +765,7 @@ impl<T: PartialEq> PartialEq for OnceLock<T> {
 #[stable(feature = "once_cell", since = "1.70.0")]
 impl<T: Eq> Eq for OnceLock<T> {}
 
+#[ferrocene::prevalidated]
 #[stable(feature = "once_cell", since = "1.70.0")]
 unsafe impl<#[may_dangle] T> Drop for OnceLock<T> {
     #[inline]

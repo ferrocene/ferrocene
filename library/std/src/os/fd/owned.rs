@@ -183,6 +183,7 @@ impl AsRawFd for BorrowedFd<'_> {
     }
 }
 
+#[ferrocene::prevalidated]
 #[stable(feature = "io_safety", since = "1.63.0")]
 impl AsRawFd for OwnedFd {
     #[inline]
@@ -213,6 +214,7 @@ impl FromRawFd for OwnedFd {
     /// # Panics
     ///
     /// Panics if the raw file descriptor has the value `-1`.
+    #[ferrocene::prevalidated]
     #[inline]
     #[track_caller]
     unsafe fn from_raw_fd(fd: RawFd) -> Self {

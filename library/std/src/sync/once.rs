@@ -332,6 +332,7 @@ impl Once {
     /// Since this takes a mutable reference, no initialization can currently
     /// be running, so the state must be either "incomplete", "poisoned" or
     /// "complete".
+    #[ferrocene::prevalidated]
     #[inline]
     pub(crate) fn state(&mut self) -> OnceExclusiveState {
         self.inner.state()

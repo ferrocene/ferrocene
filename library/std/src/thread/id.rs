@@ -109,7 +109,13 @@ impl ThreadId {
     #[ferrocene::prevalidated]
     #[cfg(any(not(target_thread_local), target_has_atomic = "64"))]
     pub(super) fn from_u64(v: u64) -> Option<ThreadId> {
-        NonZero::new(v).map(ThreadId)
+        // NonZero::new(v).map(ThreadId)
+        //
+        // Ferrocene modification: Rewrite to not use `.map` to work around unvalidated lint bug
+        match NonZero::new(v) {
+            None => None,
+            Some(nz) => Some(ThreadId(nz)),
+        }
     }
 
     /// This returns a numeric identifier for the thread identified by this

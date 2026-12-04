@@ -1430,12 +1430,14 @@
 <T as core::array::iter::iter_inner::SpecPolymorphicIterClone<N>>::spec_clone::clone_into_new
 <T as core::borrow::Borrow<T>>::borrow
 <T as core::borrow::BorrowMut<T>>::borrow_mut
+<T as core::clone::uninit::CopySpec>::clone_slice
 <T as core::convert::From<T>>::from
 <T as core::convert::Into<U>>::into
 <T as core::convert::TryFrom<U>>::try_from
 <T as core::convert::TryInto<U>>::try_into
 <T as core::iter::adapters::step_by::SpecRangeSetup<T>>::setup
 <T as core::slice::cmp::SliceContains>::slice_contains
+<[T] as core::clone::CloneToUninit>::clone_to_uninit
 <[T] as core::convert::AsMut<[T]>>::as_mut
 <[T] as core::convert::AsRef<[T]>>::as_ref
 <[T] as core::fmt::Debug>::fmt
@@ -1465,6 +1467,7 @@
 <alloc::boxed::Box<F, A> as core::ops::function::FnOnce<Args>>::call_once
 <alloc::boxed::Box<T, A> as core::ops::deref::DerefMut>::deref_mut
 <alloc::boxed::Box<T, A> as core::ops::drop::Drop>::drop
+<alloc::boxed::Box<T, A>::try_clone_from_ref_in::DeallocDropGuard<'a, A> as core::ops::drop::Drop>::drop
 <alloc::collections::TryReserveError as core::convert::From<alloc::collections::TryReserveErrorKind>>::from
 <alloc::collections::TryReserveErrorKind as core::clone::Clone>::clone
 <alloc::collections::btree::mem::replace::PanicGuard as core::ops::drop::Drop>::drop
@@ -1671,7 +1674,14 @@
 <core::intrinsics::AtomicOrdering as core::cmp::PartialEq>::eq
 <core::intrinsics::AtomicOrdering as core::fmt::Debug>::fmt
 <core::io::error::CustomOwner as core::ops::drop::Drop>::drop
+<core::io::error::ErrorKind as core::clone::Clone>::clone
+<core::io::error::ErrorKind as core::cmp::Ord>::cmp
+<core::io::error::ErrorKind as core::cmp::PartialEq>::eq
+<core::io::error::ErrorKind as core::cmp::PartialOrd>::partial_cmp
+<core::io::error::ErrorKind as core::fmt::Debug>::fmt
+<core::io::error::ErrorKind as core::hash::Hash>::hash
 <core::io::error::repr::Repr as core::ops::drop::Drop>::drop
+<core::io::write::default_write_fmt::Adapter<'_, T> as core::fmt::Write>::write_str
 <core::iter::adapters::GenericShunt<'_, I, R> as core::iter::traits::iterator::Iterator>::fold
 <core::iter::adapters::GenericShunt<'_, I, R> as core::iter::traits::iterator::Iterator>::try_fold
 <core::iter::adapters::array_chunks::ArrayChunks<I, N> as core::iter::traits::double_ended::DoubleEndedIterator>::rfold
@@ -1856,6 +1866,7 @@
 <core::mem::alignment::AlignmentEnum as core::clone::Clone>::clone
 <core::mem::alignment::AlignmentEnum as core::cmp::PartialEq>::eq
 <core::mem::drop_guard::DropGuard<T, F> as core::ops::deref::Deref>::deref
+<core::mem::drop_guard::DropGuard<T, F> as core::ops::drop::Drop>::drop
 <core::mem::manually_drop::ManuallyDrop<T> as core::clone::Clone>::clone
 <core::mem::manually_drop::ManuallyDrop<T> as core::cmp::Eq>::assert_fields_are_eq
 <core::mem::manually_drop::ManuallyDrop<T> as core::cmp::Ord>::cmp
@@ -4267,6 +4278,7 @@
 <i16 as core::ops::bit::ShrAssign<usize>>::shr_assign
 <i16 as core::ops::bit::ShrAssign>::shr_assign
 <i16 as core::pat::RangePattern>::sub_one
+<i16 as std::sys::pal::unix::IsMinusOne>::is_minus_one
 <i32 as core::default::Default>::default
 <i32 as core::intrinsics::fallback::CarryingMulAdd>::carrying_mul_add
 <i32 as core::intrinsics::fallback::DisjointBitOr>::disjoint_bitor
@@ -4410,6 +4422,7 @@
 <i32 as core::ops::bit::ShrAssign<usize>>::shr_assign
 <i32 as core::ops::bit::ShrAssign>::shr_assign
 <i32 as core::pat::RangePattern>::sub_one
+<i32 as std::sys::pal::unix::IsMinusOne>::is_minus_one
 <i64 as core::default::Default>::default
 <i64 as core::intrinsics::fallback::CarryingMulAdd>::carrying_mul_add
 <i64 as core::intrinsics::fallback::DisjointBitOr>::disjoint_bitor
@@ -4553,6 +4566,7 @@
 <i64 as core::ops::bit::ShrAssign<usize>>::shr_assign
 <i64 as core::ops::bit::ShrAssign>::shr_assign
 <i64 as core::pat::RangePattern>::sub_one
+<i64 as std::sys::pal::unix::IsMinusOne>::is_minus_one
 <i8 as core::default::Default>::default
 <i8 as core::intrinsics::fallback::CarryingMulAdd>::carrying_mul_add
 <i8 as core::intrinsics::fallback::DisjointBitOr>::disjoint_bitor
@@ -4696,6 +4710,7 @@
 <i8 as core::ops::bit::ShrAssign<usize>>::shr_assign
 <i8 as core::ops::bit::ShrAssign>::shr_assign
 <i8 as core::pat::RangePattern>::sub_one
+<i8 as std::sys::pal::unix::IsMinusOne>::is_minus_one
 <isize as core::default::Default>::default
 <isize as core::intrinsics::fallback::CarryingMulAdd>::carrying_mul_add
 <isize as core::intrinsics::fallback::DisjointBitOr>::disjoint_bitor
@@ -4839,10 +4854,23 @@
 <isize as core::ops::bit::ShrAssign<usize>>::shr_assign
 <isize as core::ops::bit::ShrAssign>::shr_assign
 <isize as core::pat::RangePattern>::sub_one
+<isize as std::sys::pal::unix::IsMinusOne>::is_minus_one
 <std::alloc::System as core::alloc::Allocator>::allocate
 <std::alloc::System as core::alloc::Allocator>::deallocate
+<std::alloc::System as core::clone::Clone>::clone
+<std::alloc::System as core::default::Default>::default
+<std::alloc::System as core::fmt::Debug>::fmt
 <std::ffi::os_str::OsString as core::ops::deref::Deref>::deref
 <std::ffi::os_str::OsString as core::ops::index::Index<core::ops::range::RangeFull>>::index
+<std::os::fd::owned::OwnedFd as std::os::fd::raw::AsRawFd>::as_raw_fd
+<std::os::fd::owned::OwnedFd as std::os::fd::raw::FromRawFd>::from_raw_fd
+<std::sync::once_lock::OnceLock<T> as core::ops::drop::Drop>::drop
+<std::sync::poison::mutex::MutexGuard<'_, T> as core::ops::drop::Drop>::drop
+<std::sys::fd::unix::FileDesc as std::os::fd::raw::AsRawFd>::as_raw_fd
+<std::sys::fd::unix::FileDesc as std::os::fd::raw::FromRawFd>::from_raw_fd
+<std::sys::pal::unix::stack_overflow::Handler as core::ops::drop::Drop>::drop
+<std::sys::stdio::unix::Stderr as core::io::write::Write>::write
+<std::sys::sync::once::futex::CompletionGuard<'a> as core::ops::drop::Drop>::drop
 <std::thread::id::ThreadId as core::clone::Clone>::clone
 <std::thread::id::ThreadId as core::cmp::Eq>::assert_fields_are_eq
 <std::thread::id::ThreadId as core::cmp::PartialEq>::eq
@@ -4855,6 +4883,7 @@
 <std::thread::spawnhook::SpawnHooks as core::ops::drop::Drop>::drop
 <std::thread::thread::Thread as core::clone::Clone>::clone
 <std::thread::thread::thread_name_string::ThreadNameString as core::convert::From<alloc::string::String>>::from
+<str as core::clone::CloneToUninit>::clone_to_uninit
 <str as core::convert::AsMut<str>>::as_mut
 <str as core::fmt::Debug>::fmt
 <str as core::fmt::Debug>::fmt::needs_escape
@@ -5774,12 +5803,15 @@ alloc::alloc::handle_alloc_error::rt_error
 alloc::alloc::realloc
 alloc::alloc::realloc_nonnull
 alloc::boxed::<impl core::convert::From<alloc::boxed::BoxRaw<T>> for core::ptr::non_null::NonNull<T>>::from
+alloc::boxed::Box::<T, A>::clone_from_ref_in
 alloc::boxed::Box::<T, A>::from_raw_in
 alloc::boxed::Box::<T, A>::into_non_null_with_allocator
 alloc::boxed::Box::<T, A>::into_pin
 alloc::boxed::Box::<T, A>::into_raw_with_allocator
 alloc::boxed::Box::<T, A>::new_uninit_in
+alloc::boxed::Box::<T, A>::try_clone_from_ref_in
 alloc::boxed::Box::<T, A>::try_new_uninit_in
+alloc::boxed::Box::<T>::clone_from_ref
 alloc::boxed::Box::<T>::from_raw
 alloc::boxed::Box::<T>::into_non_null
 alloc::boxed::Box::<T>::into_raw
@@ -5792,28 +5824,64 @@ alloc::boxed::BoxRaw::<T>::as_ptr
 alloc::boxed::BoxRaw::<T>::cast
 alloc::boxed::BoxRaw::<T>::new_unchecked
 alloc::boxed::box_new_uninit
+alloc::boxed::convert::<impl core::convert::From<&str> for alloc::boxed::Box<str>>::from
 alloc::boxed::convert::<impl core::convert::From<alloc::boxed::Box<T, A>> for core::pin::Pin<alloc::boxed::Box<T, A>>>::from
 alloc::collections::TryReserveError::kind
+alloc::collections::btree::borrow::DormantMutRef::<'a, T>::awaken
 alloc::collections::btree::borrow::DormantMutRef::<'a, T>::new
 alloc::collections::btree::borrow::DormantMutRef::<'a, T>::reborrow
+alloc::collections::btree::fix::<impl alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::LeafOrInternal>>::fix_node_and_affected_ancestors
+alloc::collections::btree::fix::<impl alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::LeafOrInternal>>::fix_node_through_parent
 alloc::collections::btree::map::BTreeMap::<K, V, A>::entry
 alloc::collections::btree::map::BTreeMap::<K, V, A>::insert
+alloc::collections::btree::map::BTreeMap::<K, V, A>::remove
+alloc::collections::btree::map::BTreeMap::<K, V, A>::remove_entry
 alloc::collections::btree::map::entry::OccupiedEntry::<'a, K, V, A>::get_mut
 alloc::collections::btree::map::entry::OccupiedEntry::<'a, K, V, A>::insert
 alloc::collections::btree::map::entry::OccupiedEntry::<'a, K, V, A>::into_mut
+alloc::collections::btree::map::entry::OccupiedEntry::<'a, K, V, A>::remove_entry
+alloc::collections::btree::map::entry::OccupiedEntry::<'a, K, V, A>::remove_kv
 alloc::collections::btree::map::entry::VacantEntry::<'a, K, V, A>::insert
 alloc::collections::btree::map::entry::VacantEntry::<'a, K, V, A>::insert_entry
 alloc::collections::btree::mem::replace
 alloc::collections::btree::mem::take_mut
+alloc::collections::btree::navigate::<impl alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<BorrowType, K, V, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::Edge>>::next_kv
+alloc::collections::btree::navigate::<impl alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<BorrowType, K, V, alloc::collections::btree::node::marker::LeafOrInternal>, alloc::collections::btree::node::marker::KV>>::next_leaf_edge
+alloc::collections::btree::navigate::<impl alloc::collections::btree::node::NodeRef<BorrowType, K, V, alloc::collections::btree::node::marker::LeafOrInternal>>::first_leaf_edge
+alloc::collections::btree::navigate::<impl alloc::collections::btree::node::NodeRef<BorrowType, K, V, alloc::collections::btree::node::marker::LeafOrInternal>>::last_leaf_edge
+alloc::collections::btree::node::BalancingContext::<'a, K, V>::bulk_steal_left
+alloc::collections::btree::node::BalancingContext::<'a, K, V>::bulk_steal_right
+alloc::collections::btree::node::BalancingContext::<'a, K, V>::can_merge
+alloc::collections::btree::node::BalancingContext::<'a, K, V>::do_merge
+alloc::collections::btree::node::BalancingContext::<'a, K, V>::into_left_child
+alloc::collections::btree::node::BalancingContext::<'a, K, V>::into_right_child
+alloc::collections::btree::node::BalancingContext::<'a, K, V>::left_child_len
+alloc::collections::btree::node::BalancingContext::<'a, K, V>::merge_tracking_child
+alloc::collections::btree::node::BalancingContext::<'a, K, V>::merge_tracking_child_edge
+alloc::collections::btree::node::BalancingContext::<'a, K, V>::merge_tracking_parent
+alloc::collections::btree::node::BalancingContext::<'a, K, V>::right_child_len
+alloc::collections::btree::node::BalancingContext::<'a, K, V>::steal_left
+alloc::collections::btree::node::BalancingContext::<'a, K, V>::steal_right
+alloc::collections::btree::node::Handle::<Node, Type>::idx
+alloc::collections::btree::node::Handle::<Node, Type>::into_node
+alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<BorrowType, K, V, NodeType>, HandleType>::reborrow
+alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<BorrowType, K, V, NodeType>, alloc::collections::btree::node::marker::Edge>::left_kv
 alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<BorrowType, K, V, NodeType>, alloc::collections::btree::node::marker::Edge>::new_edge
+alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<BorrowType, K, V, NodeType>, alloc::collections::btree::node::marker::Edge>::right_kv
+alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<BorrowType, K, V, NodeType>, alloc::collections::btree::node::marker::KV>::left_edge
 alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<BorrowType, K, V, NodeType>, alloc::collections::btree::node::marker::KV>::new_kv
+alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<BorrowType, K, V, NodeType>, alloc::collections::btree::node::marker::KV>::right_edge
 alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<BorrowType, K, V, alloc::collections::btree::node::marker::Internal>, alloc::collections::btree::node::marker::Edge>::descend
+alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<BorrowType, K, V, alloc::collections::btree::node::marker::Internal>, alloc::collections::btree::node::marker::Edge>::forget_node_type
+alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<BorrowType, K, V, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::Edge>::forget_node_type
 alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<BorrowType, K, V, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::KV>::forget_node_type
 alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<BorrowType, K, V, alloc::collections::btree::node::marker::LeafOrInternal>, Type>::force
 alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::DormantMut, K, V, NodeType>, HandleType>::awaken
 alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, NodeType>, HandleType>::dormant
+alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, NodeType>, HandleType>::reborrow_mut
 alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, NodeType>, alloc::collections::btree::node::marker::KV>::into_val_mut
 alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, NodeType>, alloc::collections::btree::node::marker::KV>::kv_mut
+alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, NodeType>, alloc::collections::btree::node::marker::KV>::replace_kv
 alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, NodeType>, alloc::collections::btree::node::marker::KV>::split_leaf_data
 alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::Internal>, alloc::collections::btree::node::marker::Edge>::correct_parent_link
 alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::Internal>, alloc::collections::btree::node::marker::Edge>::insert
@@ -5822,12 +5890,16 @@ alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeR
 alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::Edge>::insert
 alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::Edge>::insert_fit
 alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::Edge>::insert_recursing
+alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::KV>::remove
 alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::KV>::split
+alloc::collections::btree::node::Handle::<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::LeafOrInternal>, Type>::cast_to_leaf_unchecked
 alloc::collections::btree::node::InternalNode::<K, V>::new
 alloc::collections::btree::node::LeafNode::<K, V>::init
 alloc::collections::btree::node::LeafNode::<K, V>::new
 alloc::collections::btree::node::NodeRef::<BorrowType, K, V, Type>::as_leaf_ptr
 alloc::collections::btree::node::NodeRef::<BorrowType, K, V, Type>::ascend
+alloc::collections::btree::node::NodeRef::<BorrowType, K, V, Type>::first_edge
+alloc::collections::btree::node::NodeRef::<BorrowType, K, V, Type>::last_edge
 alloc::collections::btree::node::NodeRef::<BorrowType, K, V, Type>::len
 alloc::collections::btree::node::NodeRef::<BorrowType, K, V, Type>::reborrow
 alloc::collections::btree::node::NodeRef::<BorrowType, K, V, alloc::collections::btree::node::marker::Internal>::as_internal_ptr
@@ -5851,19 +5923,29 @@ alloc::collections::btree::node::NodeRef::<alloc::collections::btree::node::mark
 alloc::collections::btree::node::NodeRef::<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::Internal>::edge_area_mut
 alloc::collections::btree::node::NodeRef::<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::Internal>::push
 alloc::collections::btree::node::NodeRef::<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::Leaf>::push_with_handle
+alloc::collections::btree::node::NodeRef::<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::LeafOrInternal>::cast_to_internal_unchecked
 alloc::collections::btree::node::NodeRef::<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::LeafOrInternal>::cast_to_leaf_unchecked
+alloc::collections::btree::node::NodeRef::<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::LeafOrInternal>::choose_parent_kv
 alloc::collections::btree::node::NodeRef::<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::LeafOrInternal>::set_parent_link
 alloc::collections::btree::node::NodeRef::<alloc::collections::btree::node::marker::Owned, K, V, Type>::borrow_mut
 alloc::collections::btree::node::NodeRef::<alloc::collections::btree::node::marker::Owned, K, V, alloc::collections::btree::node::marker::Internal>::from_new_internal
 alloc::collections::btree::node::NodeRef::<alloc::collections::btree::node::marker::Owned, K, V, alloc::collections::btree::node::marker::Internal>::new_internal
 alloc::collections::btree::node::NodeRef::<alloc::collections::btree::node::marker::Owned, K, V, alloc::collections::btree::node::marker::Leaf>::from_new_leaf
 alloc::collections::btree::node::NodeRef::<alloc::collections::btree::node::marker::Owned, K, V, alloc::collections::btree::node::marker::Leaf>::new_leaf
+alloc::collections::btree::node::NodeRef::<alloc::collections::btree::node::marker::Owned, K, V, alloc::collections::btree::node::marker::LeafOrInternal>::clear_parent_link
+alloc::collections::btree::node::NodeRef::<alloc::collections::btree::node::marker::Owned, K, V, alloc::collections::btree::node::marker::LeafOrInternal>::pop_internal_level
 alloc::collections::btree::node::NodeRef::<alloc::collections::btree::node::marker::Owned, K, V, alloc::collections::btree::node::marker::LeafOrInternal>::push_internal_level
 alloc::collections::btree::node::SplitResult::<'a, K, V, alloc::collections::btree::node::marker::Internal>::forget_node_type
 alloc::collections::btree::node::SplitResult::<'a, K, V, alloc::collections::btree::node::marker::Leaf>::forget_node_type
 alloc::collections::btree::node::move_to_slice
 alloc::collections::btree::node::slice_insert
+alloc::collections::btree::node::slice_remove
+alloc::collections::btree::node::slice_shl
+alloc::collections::btree::node::slice_shr
 alloc::collections::btree::node::splitpoint
+alloc::collections::btree::remove::<impl alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::Internal>, alloc::collections::btree::node::marker::KV>>::remove_internal_kv
+alloc::collections::btree::remove::<impl alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::KV>>::remove_leaf_kv
+alloc::collections::btree::remove::<impl alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut<'a>, K, V, alloc::collections::btree::node::marker::LeafOrInternal>, alloc::collections::btree::node::marker::KV>>::remove_kv_tracking
 alloc::collections::btree::search::<impl alloc::collections::btree::node::NodeRef<BorrowType, K, V, Type>>::find_key_index
 alloc::collections::btree::search::<impl alloc::collections::btree::node::NodeRef<BorrowType, K, V, Type>>::search_node
 alloc::collections::btree::search::<impl alloc::collections::btree::node::NodeRef<BorrowType, K, V, alloc::collections::btree::node::marker::LeafOrInternal>>::search_tree
@@ -6002,6 +6084,7 @@ core::alloc::layout::Layout::align
 core::alloc::layout::Layout::alignment
 core::alloc::layout::Layout::dangling_ptr
 core::alloc::layout::Layout::extend
+core::alloc::layout::Layout::for_value
 core::alloc::layout::Layout::for_value_raw
 core::alloc::layout::Layout::from_size_align_unchecked
 core::alloc::layout::Layout::from_size_align_unchecked::precondition_check
@@ -7114,13 +7197,19 @@ core::intrinsics::unlikely
 core::io::error::CustomOwner::from_raw
 core::io::error::Error::from_raw_os_error_with_functions
 core::io::error::Error::from_static_message
+core::io::error::Error::is_interrupted
 core::io::error::ErrorKind::from_prim
+core::io::error::os_functions::get_os_functions
+core::io::error::os_functions::is_interrupted
 core::io::error::os_functions::set_functions
 core::io::error::os_functions::set_functions::set_functions_inner
 core::io::error::repr::Repr::data
 core::io::error::repr::Repr::new_os
 core::io::error::repr::Repr::new_simple_message
 core::io::error::repr::decode_repr
+core::io::write::Write::write_all
+core::io::write::Write::write_fmt
+core::io::write::default_write_fmt
 core::iter::adapters::array_chunks::ArrayChunks::<I, N>::next_back_remainder
 core::iter::adapters::chain::Chain::<A, B>::new
 core::iter::adapters::chain::and_then_or_clear
@@ -7314,6 +7403,7 @@ core::mem::alignment::Alignment::new
 core::mem::alignment::Alignment::new_unchecked
 core::mem::alignment::Alignment::new_unchecked::precondition_check
 core::mem::alignment::Alignment::of
+core::mem::alignment::Alignment::of_val
 core::mem::alignment::Alignment::of_val_raw
 core::mem::conjure_zst
 core::mem::conjure_zst::do_panic
@@ -9414,12 +9504,17 @@ std::panicking::catch_unwind
 std::panicking::catch_unwind::cleanup
 std::panicking::catch_unwind::do_call
 std::panicking::catch_unwind::do_catch
+std::panicking::panic_count::count_is_zero
 std::panicking::panic_count::decrease
+std::panicking::panic_count::is_zero_slow_path
+std::panicking::panicking
 std::process::abort
+std::rt::handle_rt_panic
 std::rt::thread_cleanup
 std::sync::once::Once::call_once_force
 std::sync::once::Once::is_completed
 std::sync::once::Once::new
+std::sync::once::Once::state
 std::sync::once::OnceState::poison
 std::sync::once_lock::OnceLock::<T>::get
 std::sync::once_lock::OnceLock::<T>::get_or_init
@@ -9427,9 +9522,11 @@ std::sync::once_lock::OnceLock::<T>::get_or_try_init
 std::sync::once_lock::OnceLock::<T>::get_unchecked
 std::sync::once_lock::OnceLock::<T>::initialize
 std::sync::once_lock::OnceLock::<T>::initialized
+std::sync::once_lock::OnceLock::<T>::initialized_mut
 std::sync::once_lock::OnceLock::<T>::new
 std::sync::once_lock::OnceLock::<T>::set
 std::sync::once_lock::OnceLock::<T>::try_insert
+std::sync::poison::Flag::done
 std::sync::poison::Flag::get
 std::sync::poison::Flag::guard
 std::sync::poison::PoisonError::<T>::new
@@ -9442,6 +9539,7 @@ std::sys::alloc::unix::alloc
 std::sys::alloc::unix::alloc_zeroed
 std::sys::alloc::unix::dealloc
 std::sys::backtrace::__rust_begin_short_backtrace
+std::sys::fd::unix::FileDesc::write
 std::sys::helpers::c_opaque::COpaque::<T>::get
 std::sys::helpers::c_opaque::COpaque::<T>::new
 std::sys::helpers::c_opaque::COpaque::<T>::uninit
@@ -9463,6 +9561,7 @@ std::sys::pal::unix::stack_overflow::handler_signal::current_guard
 std::sys::pal::unix::stack_overflow::handler_signal::get_stack
 std::sys::pal::unix::stack_overflow::handler_signal::make_handler
 std::sys::pal::unix::stack_overflow::handler_signal::sigstack_size
+std::sys::pal::unix::stack_overflow::thread_info::delete_current_info
 std::sys::pal::unix::stack_overflow::thread_info::set_current_info
 std::sys::pal::unix::stack_overflow::thread_info::spin_lock_in_setup
 std::sys::pal::unix::time::Timespec::checked_add_duration
@@ -9480,12 +9579,16 @@ std::sys::stdio::unix::panic_output
 std::sys::sync::condvar::futex::Condvar::notify_one
 std::sys::sync::futex::unix::futex_wait
 std::sys::sync::futex::unix::futex_wake
+std::sys::sync::futex::unix::futex_wake_all
 std::sys::sync::mutex::futex::Mutex::lock
 std::sys::sync::mutex::futex::Mutex::lock_contended
 std::sys::sync::mutex::futex::Mutex::spin
+std::sys::sync::mutex::futex::Mutex::unlock
+std::sys::sync::mutex::futex::Mutex::wake
 std::sys::sync::once::futex::Once::call
 std::sys::sync::once::futex::Once::is_completed
 std::sys::sync::once::futex::Once::new
+std::sys::sync::once::futex::Once::state
 std::sys::sync::once::futex::OnceState::poison
 std::sys::sync::once_box::OnceBox::<T>::get_or_init
 std::sys::sync::once_box::OnceBox::<T>::initialize
@@ -9523,6 +9626,7 @@ std::thread::current::id::set
 std::thread::current::set_current
 std::thread::current::try_with_current
 std::thread::current::with_current_name
+std::thread::functions::panicking
 std::thread::functions::spawn
 std::thread::functions::yield_now
 std::thread::id::ThreadId::as_u64

@@ -480,6 +480,7 @@ impl Error {
         }
     }
 
+    #[ferrocene::prevalidated]
     #[unstable(feature = "core_io_internals", reason = "exposed only for libstd", issue = "none")]
     #[doc(hidden)]
     #[inline]
@@ -488,6 +489,10 @@ impl Error {
             ErrorData::Os(code) => is_interrupted(code),
             ErrorData::Custom(c) => c.kind == ErrorKind::Interrupted,
             ErrorData::Simple(kind) => kind == ErrorKind::Interrupted,
+            #[allow(
+                ferrocene::unvalidated,
+                reason = "false-positive: `<ErrorKind as core::cmp::PartialEq>::eq` is unvalidated"
+            )]
             ErrorData::SimpleMessage(m) => m.kind == ErrorKind::Interrupted,
         }
     }
@@ -681,6 +686,7 @@ unsafe impl Sync for CustomOwner {}
 #[ferrocene::prevalidated]
 #[unstable(feature = "core_io_internals", reason = "exposed only for libstd", issue = "none")]
 impl Drop for CustomOwner {
+    #[ferrocene::prevalidated]
     fn drop(&mut self) {
         // SAFETY: by `CustomOwner` invariants, this is a drop call on a valid pointer.
         unsafe {
@@ -765,6 +771,7 @@ pub type RawOsError = cfg_select! {
 /// tests more robust. In particular, if you want to verify that your code does
 /// produce an unrecognized error kind, the robust solution is to check for all
 /// the recognized error kinds and fail in those cases.
+#[ferrocene::prevalidated]
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[stable(feature = "rust1", since = "1.0.0")]
 #[cfg_attr(not(test), rustc_diagnostic_item = "io_errorkind")]

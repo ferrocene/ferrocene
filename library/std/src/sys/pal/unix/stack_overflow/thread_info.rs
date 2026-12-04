@@ -124,6 +124,7 @@ pub fn set_current_info(guard_page_range: Range<usize>) {
     thread_info.insert(this, ThreadInfo { tid, name, guard_page_range });
 }
 
+#[ferrocene::prevalidated]
 pub fn delete_current_info() {
     let this = errno_location().addr();
     let _lock_guard = LOCK.lock();

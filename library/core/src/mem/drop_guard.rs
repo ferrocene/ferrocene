@@ -129,6 +129,7 @@ where
     }
 }
 
+#[ferrocene::prevalidated]
 #[stable(feature = "drop_guard", since = "1.100.0")]
 #[rustc_const_unstable(feature = "const_drop_guard", issue = "none")]
 const impl<T, F> Drop for DropGuard<T, F>

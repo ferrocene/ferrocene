@@ -362,11 +362,13 @@ impl<BorrowType: marker::BorrowType, K, V, Type> NodeRef<BorrowType, K, V, Type>
             .ok_or(self)
     }
 
+    #[ferrocene::prevalidated]
     pub(super) fn first_edge(self) -> Handle<Self, marker::Edge> {
         // ignore-tidy-undocumented-unsafe
         unsafe { Handle::new_edge(self, 0) }
     }
 
+    #[ferrocene::prevalidated]
     pub(super) fn last_edge(self) -> Handle<Self, marker::Edge> {
         let len = self.len();
         // ignore-tidy-undocumented-unsafe
@@ -663,6 +665,7 @@ impl<'a, K: 'a, V: 'a> NodeRef<marker::Mut<'a>, K, V, marker::LeafOrInternal> {
 
 impl<K, V> NodeRef<marker::Owned, K, V, marker::LeafOrInternal> {
     /// Clears the root's link to its parent edge.
+    #[ferrocene::prevalidated]
     fn clear_parent_link(&mut self) {
         let mut root_node = self.borrow_mut();
         let leaf = root_node.as_leaf_mut();
@@ -699,6 +702,7 @@ impl<K, V> NodeRef<marker::Owned, K, V, marker::LeafOrInternal> {
     /// rooted at the first child of `self`.
     ///
     /// Panics if there is no internal level, i.e., if the root node is a leaf.
+    #[ferrocene::prevalidated]
     pub(super) fn pop_internal_level<A: AllocatorClone>(&mut self, alloc: A) {
         assert!(self.height > 0);
 
@@ -849,6 +853,7 @@ impl<'a, K, V> NodeRef<marker::Mut<'a>, K, V, marker::LeafOrInternal> {
     }
 
     /// Unsafely asserts to the compiler the static information that this node is an `Internal`.
+    #[ferrocene::prevalidated]
     unsafe fn cast_to_internal_unchecked(self) -> NodeRef<marker::Mut<'a>, K, V, marker::Internal> {
         debug_assert!(self.height > 0);
         NodeRef { height: self.height, node: self.node, _marker: PhantomData }
@@ -878,6 +883,7 @@ impl<Node: Copy, Type> Clone for Handle<Node, Type> {
     }
 }
 
+#[ferrocene::prevalidated]
 impl<Node, Type> Handle<Node, Type> {
     /// Retrieves the node that contains the edge or key-value pair this handle points to.
     pub(super) fn into_node(self) -> Node {
@@ -900,11 +906,13 @@ impl<BorrowType, K, V, NodeType> Handle<NodeRef<BorrowType, K, V, NodeType>, mar
         Handle { node, idx, _marker: PhantomData }
     }
 
+    #[ferrocene::prevalidated]
     pub(super) fn left_edge(self) -> Handle<NodeRef<BorrowType, K, V, NodeType>, marker::Edge> {
         // ignore-tidy-undocumented-unsafe
         unsafe { Handle::new_edge(self.node, self.idx) }
     }
 
+    #[ferrocene::prevalidated]
     pub(super) fn right_edge(self) -> Handle<NodeRef<BorrowType, K, V, NodeType>, marker::Edge> {
         // ignore-tidy-undocumented-unsafe
         unsafe { Handle::new_edge(self.node, self.idx + 1) }
@@ -920,6 +928,7 @@ impl<BorrowType, K, V, NodeType, HandleType> PartialEq
     }
 }
 
+#[ferrocene::prevalidated]
 impl<BorrowType, K, V, NodeType, HandleType>
     Handle<NodeRef<BorrowType, K, V, NodeType>, HandleType>
 {
@@ -932,6 +941,7 @@ impl<BorrowType, K, V, NodeType, HandleType>
     }
 }
 
+#[ferrocene::prevalidated]
 impl<'a, K, V, NodeType, HandleType> Handle<NodeRef<marker::Mut<'a>, K, V, NodeType>, HandleType> {
     /// Temporarily takes out another mutable handle on the same location. Beware, as
     /// this method is very dangerous, doubly so since it might not immediately appear
@@ -949,7 +959,6 @@ impl<'a, K, V, NodeType, HandleType> Handle<NodeRef<marker::Mut<'a>, K, V, NodeT
     /// Returns a dormant copy of this handle which can be reawakened later.
     ///
     /// See `DormantMutRef` for more details.
-    #[ferrocene::prevalidated]
     pub(super) fn dormant(
         &self,
     ) -> Handle<NodeRef<marker::DormantMut, K, V, NodeType>, HandleType> {
@@ -973,10 +982,10 @@ impl<K, V, NodeType, HandleType> Handle<NodeRef<marker::DormantMut, K, V, NodeTy
     }
 }
 
+#[ferrocene::prevalidated]
 impl<BorrowType, K, V, NodeType> Handle<NodeRef<BorrowType, K, V, NodeType>, marker::Edge> {
     /// Creates a new handle to an edge in `node`.
     /// Unsafe because the caller must ensure that `idx <= node.len()`.
-    #[ferrocene::prevalidated]
     pub(super) unsafe fn new_edge(node: NodeRef<BorrowType, K, V, NodeType>, idx: usize) -> Self {
         debug_assert!(idx <= node.len());
 
@@ -1300,6 +1309,7 @@ impl<'a, K: 'a, V: 'a, NodeType> Handle<NodeRef<marker::Mut<'a>, K, V, NodeType>
     }
 
     /// Replaces the key and value that the KV handle refers to.
+    #[ferrocene::prevalidated]
     pub(super) fn replace_kv(&mut self, k: K, v: V) -> (K, V) {
         let (key, val) = self.kv_mut();
         (mem::replace(key, k), mem::replace(val, v))
@@ -1403,6 +1413,7 @@ impl<'a, K: 'a, V: 'a> Handle<NodeRef<marker::Mut<'a>, K, V, marker::Leaf>, mark
 
     /// Removes the key-value pair pointed to by this handle and returns it, along with the edge
     /// that the key-value pair collapsed into.
+    #[ferrocene::prevalidated]
     pub(super) fn remove(
         mut self,
     ) -> ((K, V), Handle<NodeRef<marker::Mut<'a>, K, V, marker::Leaf>, marker::Edge>) {
@@ -1472,6 +1483,7 @@ impl<'a, K, V> Handle<NodeRef<marker::Mut<'a>, K, V, marker::Internal>, marker::
     }
 }
 
+#[ferrocene::prevalidated]
 impl<'a, K, V> NodeRef<marker::Mut<'a>, K, V, marker::LeafOrInternal> {
     /// Chooses a balancing context involving the node as a child, thus between
     /// the KV immediately to the left or to the right in the parent node.
@@ -1512,6 +1524,7 @@ impl<'a, K, V> NodeRef<marker::Mut<'a>, K, V, marker::LeafOrInternal> {
     }
 }
 
+#[ferrocene::prevalidated]
 impl<'a, K, V> BalancingContext<'a, K, V> {
     pub(super) fn left_child_len(&self) -> usize {
         self.left_child.len()
@@ -1536,6 +1549,7 @@ impl<'a, K, V> BalancingContext<'a, K, V> {
     }
 }
 
+#[ferrocene::prevalidated]
 impl<'a, K: 'a, V: 'a> BalancingContext<'a, K, V> {
     /// Performs a merge and lets a closure decide what to return.
     fn do_merge<
@@ -1805,6 +1819,7 @@ impl<'a, K: 'a, V: 'a> BalancingContext<'a, K, V> {
     }
 }
 
+#[ferrocene::prevalidated]
 impl<BorrowType, K, V> Handle<NodeRef<BorrowType, K, V, marker::Leaf>, marker::Edge> {
     pub(super) fn forget_node_type(
         self,
@@ -1814,6 +1829,7 @@ impl<BorrowType, K, V> Handle<NodeRef<BorrowType, K, V, marker::Leaf>, marker::E
     }
 }
 
+#[ferrocene::prevalidated]
 impl<BorrowType, K, V> Handle<NodeRef<BorrowType, K, V, marker::Internal>, marker::Edge> {
     pub(super) fn forget_node_type(
         self,
@@ -1853,6 +1869,7 @@ impl<BorrowType, K, V, Type> Handle<NodeRef<BorrowType, K, V, marker::LeafOrInte
     }
 }
 
+#[ferrocene::prevalidated]
 impl<'a, K, V, Type> Handle<NodeRef<marker::Mut<'a>, K, V, marker::LeafOrInternal>, Type> {
     /// Unsafely asserts to the compiler the static information that the handle's node is a `Leaf`.
     pub(super) unsafe fn cast_to_leaf_unchecked(
@@ -2000,6 +2017,7 @@ unsafe fn slice_insert<T>(slice: &mut [MaybeUninit<T>], idx: usize, val: T) {
 ///
 /// # Safety
 /// The slice has more than `idx` elements.
+#[ferrocene::prevalidated]
 unsafe fn slice_remove<T>(slice: &mut [MaybeUninit<T>], idx: usize) -> T {
     let len = slice.len();
     debug_assert!(idx < len);
@@ -2016,6 +2034,7 @@ unsafe fn slice_remove<T>(slice: &mut [MaybeUninit<T>], idx: usize) -> T {
 ///
 /// # Safety
 /// The slice has at least `distance` elements.
+#[ferrocene::prevalidated]
 unsafe fn slice_shl<T>(slice: &mut [MaybeUninit<T>], distance: usize) {
     let slice_ptr = slice.as_mut_ptr();
     // ignore-tidy-undocumented-unsafe
@@ -2028,6 +2047,7 @@ unsafe fn slice_shl<T>(slice: &mut [MaybeUninit<T>], distance: usize) {
 ///
 /// # Safety
 /// The slice has at least `distance` elements.
+#[ferrocene::prevalidated]
 unsafe fn slice_shr<T>(slice: &mut [MaybeUninit<T>], distance: usize) {
     let slice_ptr = slice.as_mut_ptr();
     // ignore-tidy-undocumented-unsafe

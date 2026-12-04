@@ -112,6 +112,7 @@ pub fn futex_wake(futex: &Atomic<u32>) -> bool {
 }
 
 /// Wakes up all threads that are waiting on `futex_wait` on this futex.
+#[ferrocene::prevalidated]
 #[cfg(any(target_os = "linux", target_os = "android"))]
 pub fn futex_wake_all(futex: &Atomic<u32>) {
     let ptr = futex as *const Atomic<u32> as *const u32;

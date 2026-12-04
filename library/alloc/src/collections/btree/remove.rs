@@ -10,6 +10,7 @@ impl<'a, K: 'a, V: 'a> Handle<NodeRef<marker::Mut<'a>, K, V, marker::LeafOrInter
     /// the leaf edge corresponding to that former pair. It's possible this empties
     /// a root node that is internal, which the caller should pop from the map
     /// holding the tree. The caller should also decrement the map's length.
+    #[ferrocene::prevalidated]
     pub(super) fn remove_kv_tracking<F: FnOnce(), A: AllocatorClone>(
         self,
         handle_emptied_internal_root: F,
@@ -23,6 +24,7 @@ impl<'a, K: 'a, V: 'a> Handle<NodeRef<marker::Mut<'a>, K, V, marker::LeafOrInter
 }
 
 impl<'a, K: 'a, V: 'a> Handle<NodeRef<marker::Mut<'a>, K, V, marker::Leaf>, marker::KV> {
+    #[ferrocene::prevalidated]
     fn remove_leaf_kv<F: FnOnce(), A: AllocatorClone>(
         self,
         handle_emptied_internal_root: F,
@@ -77,6 +79,7 @@ impl<'a, K: 'a, V: 'a> Handle<NodeRef<marker::Mut<'a>, K, V, marker::Leaf>, mark
 }
 
 impl<'a, K: 'a, V: 'a> Handle<NodeRef<marker::Mut<'a>, K, V, marker::Internal>, marker::KV> {
+    #[ferrocene::prevalidated]
     fn remove_internal_kv<F: FnOnce(), A: AllocatorClone>(
         self,
         handle_emptied_internal_root: F,

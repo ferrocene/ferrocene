@@ -363,6 +363,7 @@ impl FileDesc {
         }
     }
 
+    #[ferrocene::prevalidated]
     pub fn write(&self, buf: &[u8]) -> io::Result<usize> {
         let ret = cvt(unsafe {
             libc::write(
@@ -692,6 +693,7 @@ impl AsFd for FileDesc {
     }
 }
 
+#[ferrocene::prevalidated]
 impl AsRawFd for FileDesc {
     #[inline]
     fn as_raw_fd(&self) -> RawFd {
@@ -705,6 +707,7 @@ impl IntoRawFd for FileDesc {
     }
 }
 
+#[ferrocene::prevalidated]
 impl FromRawFd for FileDesc {
     unsafe fn from_raw_fd(raw_fd: RawFd) -> Self {
         Self(unsafe { FromRawFd::from_raw_fd(raw_fd) })

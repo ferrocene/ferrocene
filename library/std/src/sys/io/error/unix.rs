@@ -203,6 +203,7 @@ pub fn decode_error_kind(errno: i32) -> io::ErrorKind {
 pub fn format_error(errno: i32, f: &mut fmt::Formatter<'_>) -> fmt::Result {
     const TMPBUF_SZ: usize = if cfg!(target_os = "wasi") { 1024 } else { 128 };
 
+    #[allow(ferrocene::unvalidated, reason = "false-positive")]
     unsafe extern "C" {
         #[ferrocene::prevalidated]
         #[cfg_attr(

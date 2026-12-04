@@ -115,13 +115,13 @@ impl Flag {
     #[inline]
     pub(crate) fn guard(&self) -> LockResult<Guard> {
         let ret = Guard {
-            #[expect(ferrocene::unvalidated, reason = "only panic=abort is certified")]
             #[cfg(panic = "unwind")]
             panicking: thread::panicking(),
         };
         if self.get() { Err(PoisonError::new(ret)) } else { Ok(ret) }
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     #[cfg(panic = "unwind")]
     pub(crate) fn done(&self, guard: &Guard) {
@@ -130,6 +130,7 @@ impl Flag {
         }
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     #[cfg(not(panic = "unwind"))]
     pub(crate) fn done(&self, _guard: &Guard) {}

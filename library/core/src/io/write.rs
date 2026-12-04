@@ -210,6 +210,7 @@ pub trait Write {
     ///     Ok(())
     /// }
     /// ```
+    #[ferrocene::prevalidated]
     #[stable(feature = "rust1", since = "1.0.0")]
     fn write_all(&mut self, mut buf: &[u8]) -> Result<()> {
         while !buf.is_empty() {
@@ -327,6 +328,7 @@ pub trait Write {
     ///     Ok(())
     /// }
     /// ```
+    #[ferrocene::prevalidated]
     #[stable(feature = "rust1", since = "1.0.0")]
     fn write_fmt(&mut self, args: fmt::Arguments<'_>) -> Result<()> {
         if let Some(s) = args.as_statically_known_str() {
@@ -378,6 +380,7 @@ where
     write(buf)
 }
 
+#[ferrocene::prevalidated]
 fn default_write_fmt<W: Write + ?Sized>(this: &mut W, args: fmt::Arguments<'_>) -> Result<()> {
     // Create a shim which translates a `Write` to a `fmt::Write` and saves off
     // I/O errors, instead of discarding them.

@@ -231,6 +231,7 @@ pub trait IsMinusOne {
 
 macro_rules! impl_is_minus_one {
     ($($t:ident)*) => ($(impl IsMinusOne for $t {
+        #[ferrocene::prevalidated]
         fn is_minus_one(&self) -> bool {
             *self == -1
         }

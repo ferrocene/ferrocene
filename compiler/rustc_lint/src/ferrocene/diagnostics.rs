@@ -297,7 +297,6 @@ impl<'tcx> Use<'tcx> {
 /// An item is possible to annotate if it is:
 /// 1. Called explicitly
 /// 2. A function or associated function (not e.g. function pointer)
-/// 3. Not from a macro
 fn try_emit_prevalidate_suggestion(
     use_: Use<'_>,
     tcx: TyCtxt<'_>,
@@ -307,11 +306,8 @@ fn try_emit_prevalidate_suggestion(
     let is_called = matches!(use_.kind, UseKind::Called(..));
     let is_fn = matches!(tcx.def_kind(callee), DefKind::Fn | DefKind::AssocFn);
 
-    let span = tcx.def_span(callee);
-    let is_from_macro = span.from_expansion();
-
-    if is_called && is_fn && !is_from_macro {
-        let (span, replacement) = prevalidated_suggestion(tcx, span);
+    if is_called && is_fn {
+        let (span, replacement) = prevalidated_suggestion(tcx, callee);
         diag.span_suggestion(
             span,
             "add `#[ferrocene::prevalidated]` to this definition",
@@ -321,7 +317,8 @@ fn try_emit_prevalidate_suggestion(
     }
 }
 
-fn prevalidated_suggestion(tcx: TyCtxt<'_>, span: Span) -> (Span, String) {
+fn prevalidated_suggestion(tcx: TyCtxt<'_>, def_id: DefId) -> (Span, String) {
+    let span = tcx.def_span(def_id);
     let indent = tcx.sess.source_map().indentation_before(span).unwrap_or_default();
     (span.shrink_to_lo(), format!("#[ferrocene::prevalidated]\n{indent}"))
 }

@@ -15,9 +15,9 @@ mod assembly;
 mod effect_goals;
 mod eval_ctxt;
 pub mod inspect;
-mod normalizes_to;
 mod project_goals;
 mod search_graph;
+mod select_assoc_candidate;
 mod trait_goals;
 
 use derive_where::derive_where;
@@ -131,7 +131,7 @@ where
             };
 
             let constraint =
-                RegionConstraint::new_leaf(LeafRegionConstraint::RegionOutlives(a, b, NoSpan));
+                RegionConstraint::new_leaf(LeafRegionConstraint::RegionOutlives(a, b), NoSpan);
             self.register_solver_region_constraint(constraint);
         } else {
             self.register_region_outlives(a, b, VisibleForLeakCheck::Yes);

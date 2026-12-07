@@ -431,7 +431,7 @@ pub trait Predicate<I: Interner<Predicate = Self>>:
     + UpcastFrom<I, ty::ClauseKind<I>>
     + UpcastFrom<I, ty::Binder<I, ty::ClauseKind<I>>>
     + UpcastFrom<I, I::Clause>
-    + UpcastFrom<I, ty::NormalizesTo<I>>
+    + UpcastFrom<I, ty::SelectAssocCandidate<I>>
     + UpcastFrom<I, ty::TraitRef<I>>
     + UpcastFrom<I, ty::Binder<I, ty::TraitRef<I>>>
     + UpcastFrom<I, ty::TraitClause<I>>
@@ -458,7 +458,7 @@ pub trait Predicate<I: Interner<Predicate = Self>>:
             | PredicateKind::Coerce(_)
             | PredicateKind::Clause(ClauseKind::ConstEvaluatable(_))
             | PredicateKind::ConstEquate(_, _)
-            | PredicateKind::NormalizesTo(..)
+            | PredicateKind::SelectAssocCandidate(..)
             | PredicateKind::Ambiguous => true,
             PredicateKind::Clause(ClauseKind::CompressedTrait(_)) => unreachable!(),
         }
@@ -767,5 +767,5 @@ pub trait ScalarInt<I: Interner>: Copy + Debug + Hash + Eq {
 pub trait TypingEnv<I: Interner>: Copy + Clone + Debug + PartialEq + Eq + Hash {
     fn fully_monomorphized() -> Self;
     fn layout_size(self, interner: I, ty: I::Ty) -> Size;
-    fn post_analysis(interner: I, def_id: I::DefId) -> Self;
+    fn post_analysis_no_rigid_aliases(interner: I, def_id: I::DefId) -> Self;
 }

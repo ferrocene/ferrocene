@@ -69,6 +69,7 @@ fn test_to_exact_fixed_str() {
     to_exact_fixed_str_test(format_exact);
 }
 
+// Ferrocene addition
 #[test]
 /// This test tries to detect incorrect rounding in `format_shortest`.
 /// It tests:

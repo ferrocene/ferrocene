@@ -1,8 +1,6 @@
 #![feature(const_convert)]
 #![feature(const_trait_impl)]
 
-use core::convert::AsMut;
-
 #[test]
 fn convert() {
     const fn from(x: i32) -> i32 {
@@ -19,9 +17,11 @@ fn convert() {
     const BAR: Vec<String> = into(Vec::new());
     assert_eq!(BAR, Vec::<String>::new());
 
+    // Ferrocene addition
     assert_eq!(FOO, core::convert::identity(FOO));
 }
 
+// Ferrocene addition
 #[test]
 fn as_mut_impls() {
     let mut s = String::from("hello");

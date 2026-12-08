@@ -316,6 +316,7 @@ fn atomic_compare_exchange() {
     use Ordering::*;
 
     static ATOMIC: AtomicIsize = AtomicIsize::new(0);
+    // Ferrocene modification
     let _ = ATOMIC.compare_exchange(0, 0, Relaxed, Relaxed);
     let _ = ATOMIC.compare_exchange(1, 1, Relaxed, Relaxed);
     let _ = ATOMIC.compare_exchange(0, 0, Relaxed, Acquire);
@@ -602,6 +603,7 @@ fn atomic_const_from() {
 }
 */
 
+// Ferrocene addition
 #[test]
 fn atomic_default() {
     use Ordering::*;

@@ -194,12 +194,14 @@ fn test_or_else() {
     */
 }
 
+// Ferrocene addition
 #[test]
 fn test_ok_or_else() {
     assert_eq!(Some(1).ok_or_else(|| panic!()), Ok(1));
     assert_eq!(None::<i32>.ok_or_else(|| 1), Err(1));
 }
 
+// Ferrocene addition
 #[test]
 fn test_filter() {
     assert_eq!(Some(1).filter(|&x| x > 1), None);
@@ -264,6 +266,7 @@ fn test_unwrap_or_else() {
     */
 }
 
+// Ferrocene addition
 #[test]
 fn test_unwrap_or_default() {
     assert_eq!(Some(666u32).unwrap_or_default(), 666);
@@ -398,6 +401,7 @@ fn test_cloned() {
     assert_eq!(opt_ref_ref.cloned().cloned(), Some(1));
 }
 
+// Ferrocene addition
 #[test]
 fn test_clone_from() {
     let mut placeholder: Option<i32> = Some(0);
@@ -409,6 +413,7 @@ fn test_clone_from() {
     assert_eq!(placeholder, None);
 }
 
+// Ferrocene addition
 #[test]
 fn test_from() {
     let mut opt = Option::from(1);

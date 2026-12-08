@@ -29,6 +29,7 @@ fn control_flow_continue_ok() {
     assert_eq!(ControlFlow::<char, i32>::Continue(3).continue_ok(), Ok(3));
 }
 
+// Ferrocene addition
 #[test]
 fn map_continue() {
     assert_eq!(

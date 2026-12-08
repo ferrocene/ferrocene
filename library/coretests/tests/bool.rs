@@ -70,6 +70,7 @@ fn test_bool() {
     assert_eq!(true.cmp(&false), Greater);
     assert_eq!(false.cmp(&true), Less);
 
+    // Ferrocene addition
     assert_eq!(true.partial_cmp(&true), Some(Equal));
     assert_eq!(false.partial_cmp(&false), Some(Equal));
     assert_eq!(true.partial_cmp(&false), Some(Greater));
@@ -93,6 +94,7 @@ fn test_bool() {
     assert!(!(false.clamp(false, true)));
 }
 
+// Ferrocene addition
 #[test]
 #[should_panic]
 fn test_invalid_clamp() {

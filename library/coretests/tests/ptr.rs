@@ -1,4 +1,5 @@
 #![feature(array_ptr_get)]
+// Ferrocene addition
 #![feature(const_raw_ptr_comparison)]
 #![feature(extern_types)]
 #![feature(freeze)]
@@ -1056,6 +1057,7 @@ fn test_ptr_default() {
     assert!(default.ptr.is_null());
 }
 
+// Ferrocene addition
 #[test]
 fn test_guaranteed_eq() {
     let arr = [0, 1, 2];
@@ -1071,6 +1073,7 @@ fn test_guaranteed_eq() {
     assert_ne!(ptr, ptr3);
 }
 
+// Ferrocene addition
 #[test]
 fn test_clone() {
     let mut arr = [0, 1, 2];
@@ -1084,6 +1087,7 @@ fn test_clone() {
     assert_eq!(Clone::clone(&non_null), non_null);
 }
 
+// Ferrocene addition
 #[test]
 fn test_as_array() {
     let mut arr = u32::MAX.to_ne_bytes();
@@ -1097,6 +1101,7 @@ fn test_as_array() {
     assert!(mut_ptr.as_mut_array::<{ core::mem::size_of::<u64>() }>().is_none());
 }
 
+// Ferrocene addition
 #[test]
 fn test_is_empty() {
     let arr: [u8; 0] = [];

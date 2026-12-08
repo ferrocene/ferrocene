@@ -268,6 +268,7 @@ fn cmp_default() {
     assert_eq!(Fool(false), Fool(true));
 }
 
+// Ferrocene addition
 #[test]
 fn clamp() {
     assert_eq!((-3).clamp(-2, 1), -2);

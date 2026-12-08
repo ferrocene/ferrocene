@@ -219,6 +219,7 @@ fn test_type_id_vtable() {
     assert!(B_VTABLE.is_none());
 }
 
+// Ferrocene addition
 #[test]
 fn disjoint_bitor_fallback_u32() {
     use std::intrinsics::fallback::DisjointBitOr;

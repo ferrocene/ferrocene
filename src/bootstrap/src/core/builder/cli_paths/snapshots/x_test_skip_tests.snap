@@ -175,16 +175,6 @@ expression: test --skip=tests
 [Test] test::CompilerBuiltins
     targets: [aarch64-unknown-linux-gnu]
     - Set({compiler-builtins})
-<<<<<<< ferrocene/main
 [Test] test::FerroceneCrateLibc
     targets: [aarch64-unknown-linux-gnu]
     - Set({ferrocene/library/libc})
-||||||| 058c701055c
-[Test] test::IntrinsicTest
-    targets: [x86_64-unknown-linux-gnu]
-    - Set({intrinsic-test})
-=======
-[Test] test::IntrinsicTest
-    targets: [x86_64-unknown-linux-gnu]
-    - Set({stdarch-intrinsic-test})
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

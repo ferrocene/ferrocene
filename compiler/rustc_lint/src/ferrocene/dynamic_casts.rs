@@ -497,7 +497,9 @@ impl<'tcx> LintState<'tcx> {
                             if let Some(t) = trait_ {
                                 let t = t.with_self_ty(self.0, self.1);
                                 traits.push(t);
-                                traits.extend(supertraits(self.0, t));
+                                traits.extend(
+                                    supertraits(self.0, t).map(Unnormalized::skip_norm_wip),
+                                );
                             }
                         }
                         // FIXME: is it possible to have multiple Dynamic types in a single top-level

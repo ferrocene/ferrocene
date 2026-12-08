@@ -1,3 +1,4 @@
+#![feature(bound_as_ref)]
 #![feature(core_intrinsics)]
 #![feature(one_sided_range)]
 #![feature(range_intersect)]

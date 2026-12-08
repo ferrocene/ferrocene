@@ -1018,34 +1018,9 @@ pub(crate) fn make_test_description(
                 };
             }
 
-<<<<<<< ferrocene/main
-                // Ferrocene addition
-                decision!(ignore_qemu(config, ln));
+            // Ferrocene addition
+            decision!(ignore_qemu(config, ln));
 
-                decision!(cfg::handle_ignore(&cache.cfg_conditions, ln));
-                decision!(cfg::handle_only(&cache.cfg_conditions, ln));
-                decision!(needs::handle_needs(&cache.needs, config, ln));
-                decision!(ignore_llvm(config, ln));
-                decision!(ignore_backends(config, ln));
-                decision!(needs_backends(config, ln));
-                decision!(ignore_unsupported_backend_target(config, ln));
-                decision!(ignore_cdb(config, variant, ln));
-                decision!(ignore_gdb(config, variant, ln));
-                decision!(ignore_lldb(config, variant, ln));
-                decision!(ignore_parallel_frontend(config, ln));
-||||||| 058c701055c
-                decision!(cfg::handle_ignore(&cache.cfg_conditions, ln));
-                decision!(cfg::handle_only(&cache.cfg_conditions, ln));
-                decision!(needs::handle_needs(&cache.needs, config, ln));
-                decision!(ignore_llvm(config, ln));
-                decision!(ignore_backends(config, ln));
-                decision!(needs_backends(config, ln));
-                decision!(ignore_unsupported_backend_target(config, ln));
-                decision!(ignore_cdb(config, variant, ln));
-                decision!(ignore_gdb(config, variant, ln));
-                decision!(ignore_lldb(config, variant, ln));
-                decision!(ignore_parallel_frontend(config, ln));
-=======
             decision!(cfg::handle_ignore(&cache.cfg_conditions, ln));
             decision!(cfg::handle_only(&cache.cfg_conditions, ln));
             decision!(needs::handle_needs(&cache.needs, config, ln));
@@ -1057,7 +1032,6 @@ pub(crate) fn make_test_description(
             decision!(ignore_gdb(config, variant, ln));
             decision!(ignore_lldb(config, variant, ln));
             decision!(ignore_parallel_frontend(config, ln));
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
 
             if config.target == "wasm32-unknown-unknown"
                 && config.parse_name_directive(ln, directives::CHECK_RUN_RESULTS)

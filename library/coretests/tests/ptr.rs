@@ -1,4 +1,5 @@
 #![feature(array_ptr_get)]
+#![feature(const_raw_ptr_comparison)]
 #![feature(extern_types)]
 #![feature(freeze)]
 #![feature(pointer_is_aligned_to)]

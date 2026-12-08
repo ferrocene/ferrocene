@@ -1,12 +1,8 @@
-<<<<<<< ferrocene/main
-use core::convert::AsMut;
-
-||||||| 058c701055c
-=======
 #![feature(const_convert)]
 #![feature(const_trait_impl)]
 
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
+use core::convert::AsMut;
+
 #[test]
 fn convert() {
     const fn from(x: i32) -> i32 {

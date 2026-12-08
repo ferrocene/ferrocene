@@ -255,50 +255,30 @@ use crate::{fmt, intrinsics};
     issue = "none"
 )]
 mod private {
+    #[ferrocene::prevalidated]
     #[cfg(target_has_atomic_load_store = "8")]
     #[repr(C, align(1))]
-<<<<<<< ferrocene/main
-    #[ferrocene::prevalidated]
-||||||| 058c701055c
-=======
     #[expect(missing_debug_implementations)]
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
     pub struct Align1<T>(T);
+    #[ferrocene::prevalidated]
     #[cfg(target_has_atomic_load_store = "16")]
     #[repr(C, align(2))]
-<<<<<<< ferrocene/main
-    #[ferrocene::prevalidated]
-||||||| 058c701055c
-=======
     #[expect(missing_debug_implementations)]
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
     pub struct Align2<T>(T);
+    #[ferrocene::prevalidated]
     #[cfg(target_has_atomic_load_store = "32")]
     #[repr(C, align(4))]
-<<<<<<< ferrocene/main
-    #[ferrocene::prevalidated]
-||||||| 058c701055c
-=======
     #[expect(missing_debug_implementations)]
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
     pub struct Align4<T>(T);
+    #[ferrocene::prevalidated]
     #[cfg(target_has_atomic_load_store = "64")]
     #[repr(C, align(8))]
-<<<<<<< ferrocene/main
-    #[ferrocene::prevalidated]
-||||||| 058c701055c
-=======
     #[expect(missing_debug_implementations)]
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
     pub struct Align8<T>(T);
+    #[ferrocene::prevalidated]
     #[cfg(any(target_has_atomic_load_store = "128", doc))]
     #[repr(C, align(16))]
-<<<<<<< ferrocene/main
-    #[ferrocene::prevalidated]
-||||||| 058c701055c
-=======
     #[expect(missing_debug_implementations)]
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
     pub struct Align16<T>(T);
 }
 
@@ -407,18 +387,14 @@ impl_atomic_primitive!([T] *mut T as Align8<*mut T>, size("ptr"));
 /// and stores of `T`.
 ///
 /// [module-level documentation]: crate::sync::atomic
+#[ferrocene::prevalidated]
 #[unstable(feature = "generic_atomic", issue = "130539")]
 #[repr(C)]
 #[rustc_diagnostic_item = "Atomic"]
-<<<<<<< ferrocene/main
-#[ferrocene::prevalidated]
-||||||| 058c701055c
-=======
 #[allow(
     missing_debug_implementations,
     reason = "for targets without atomics, this triggers due to no concrete debug impls"
 )]
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
 pub struct Atomic<T: AtomicPrimitive> {
     v: UnsafeCell<T::Storage>,
 }

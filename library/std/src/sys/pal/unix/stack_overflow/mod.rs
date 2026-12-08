@@ -52,6 +52,7 @@ pub struct Handler {
     data: *mut libc::c_void,
 }
 
+#[ferrocene::prevalidated]
 impl Handler {
     pub unsafe fn new() -> Handler {
         // The stack overflow detection logic, even if disabled, has some

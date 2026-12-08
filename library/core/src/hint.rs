@@ -612,6 +612,7 @@ pub const fn black_box<T>(dummy: T) -> T {
 ///   #     assert_send(f());
 ///   # }
 ///   ```
+#[ferrocene::prevalidated]
 #[unstable(feature = "hint_must_use", issue = "94745")]
 #[must_use] // <-- :)
 #[inline(always)]

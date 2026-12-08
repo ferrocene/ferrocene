@@ -49,6 +49,7 @@ unsafe impl Sync for Thread {}
 
 impl Thread {
     // unsafe: see thread::Builder::spawn_unchecked for safety requirements
+    #[ferrocene::prevalidated]
     #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
     pub unsafe fn new(stack: usize, init: Box<ThreadInit>) -> io::Result<Thread> {
         let data = init;
@@ -347,6 +348,7 @@ pub fn available_parallelism() -> io::Result<NonZero<usize>> {
     }
 }
 
+#[ferrocene::prevalidated]
 pub fn current_os_id() -> Option<u64> {
     // Most Unix platforms have a way to query an integer ID of the current thread, all with
     // slightly different spellings.
@@ -406,6 +408,7 @@ pub fn current_os_id() -> Option<u64> {
     }
 }
 
+#[ferrocene::prevalidated]
 #[cfg(any(
     target_os = "linux",
     target_os = "nto",
@@ -441,6 +444,7 @@ pub fn set_name(name: &CStr) {
     }
 }
 
+#[ferrocene::prevalidated]
 #[cfg(any(
     target_os = "linux",
     target_os = "freebsd",
@@ -1058,6 +1062,7 @@ mod cgroups {
     }
 }
 
+#[ferrocene::prevalidated]
 // glibc >= 2.15 has a __pthread_get_minstack() function that returns
 // PTHREAD_STACK_MIN plus bytes needed for thread-local storage.
 // We need that information to avoid blowing up when a small stack

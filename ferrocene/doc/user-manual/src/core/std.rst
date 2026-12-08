@@ -48,7 +48,7 @@ No unwinding
 As the program will be compiled with ``-C panic=abort``, all panics will result in an abort.
 The implication is that on panics, destructors will *not* run.
 In general, destructors must not be relied on for memory safety as they are not guaranteed to run, even when unwinding is available.
-Naturally, the libstd API does not rely on destructors running for safety.
+Naturally, the libstd API does not rely on destructors running for memory safety.
 However, destructors are usually relied on to clean up program external resources like temporary files.
 Depending on the usage pattern of the program, it could be useful to perform some cleanup at the start of the program to clean up external resources that the last execution of the program could not clean up.
 

@@ -45,6 +45,7 @@ unsafe extern "C" {
 }
 
 /// Returns the platform-specific value of errno
+#[ferrocene::prevalidated]
 #[cfg(not(any(
     target_os = "dragonfly",
     target_os = "vxworks",

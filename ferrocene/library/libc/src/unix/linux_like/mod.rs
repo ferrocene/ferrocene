@@ -1915,6 +1915,7 @@ extern "C" {
         any(gnu_time_bits64, musl_redir_time64),
         link_name = "__clock_gettime64"
     )]
+    #[ferrocene::prevalidated]
     pub fn clock_gettime(clk_id: crate::clockid_t, tp: *mut crate::timespec) -> c_int;
     #[cfg_attr(
         any(gnu_time_bits64, musl_redir_time64),
@@ -2142,6 +2143,7 @@ cfg_if! {
             #[cfg(not(target_os = "l4re"))]
             // FIXME(1.0,deprecate): lfs binding to be removed
             pub fn lstat64(path: *const c_char, buf: *mut stat64) -> c_int;
+            #[ferrocene::prevalidated]
             // FIXME(1.0,deprecate): lfs binding to be removed
             #[cfg_attr(
                 all(target_os = "l4re", target_pointer_width = "64"),

@@ -19,6 +19,7 @@ pub(crate) struct ExternWeak<F: Copy> {
     weak_ptr: Option<F>,
 }
 
+#[ferrocene::prevalidated]
 impl<F: Copy> ExternWeak<F> {
     #[inline]
     pub fn new(weak_ptr: Option<F>) -> Self {

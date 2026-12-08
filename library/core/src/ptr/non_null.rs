@@ -125,6 +125,7 @@ impl<T: Sized> NonNull<T> {
     /// // Important: don't try to access the value of `ptr` without
     /// // initializing it first! The pointer is not null but isn't valid either!
     /// ```
+    #[ferrocene::prevalidated]
     #[stable(feature = "nonnull", since = "1.25.0")]
     #[rustc_const_stable(feature = "const_nonnull_dangling", since = "1.36.0")]
     #[must_use]

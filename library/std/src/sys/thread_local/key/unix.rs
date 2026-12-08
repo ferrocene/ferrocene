@@ -22,6 +22,7 @@ mod libc {
 
 pub type Key = libc::pthread_key_t;
 
+#[ferrocene::prevalidated]
 #[inline]
 pub fn create(dtor: Option<unsafe extern "C" fn(*mut u8)>) -> Key {
     let mut key = 0;
@@ -31,11 +32,13 @@ pub fn create(dtor: Option<unsafe extern "C" fn(*mut u8)>) -> Key {
     key
 }
 
+#[ferrocene::prevalidated]
 #[cold]
 fn fail() -> ! {
     rtabort!("Unexpected TLS failure")
 }
 
+#[ferrocene::prevalidated]
 #[inline]
 pub unsafe fn set(key: Key, value: *mut u8) {
     let r = unsafe { libc::pthread_setspecific(key, value as *mut _) };
@@ -51,6 +54,7 @@ pub unsafe fn get(key: Key) -> *mut u8 {
     unsafe { libc::pthread_getspecific(key) as *mut u8 }
 }
 
+#[ferrocene::prevalidated]
 #[inline]
 pub unsafe fn destroy(key: Key) {
     let r = unsafe { libc::pthread_key_delete(key) };

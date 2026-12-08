@@ -45,7 +45,7 @@ A minimal ``#![no_main]`` program showcasing a ``main`` function is shown below:
 No unwinding
 ------------
 
-As the program will be compiled with ``-C panic=abort``, all panics will result in an immediate abort.
+As the program will be compiled with ``-C panic=abort``, all panics will result in an abort.
 The implication is that on panics, destructors will *not* run.
 In general, destructors must not be relied on for memory safety as they are not guaranteed to run, even when unwinding is available.
 Naturally, the libstd API does not rely on destructors running for safety.
@@ -69,7 +69,7 @@ Additionally, when ``-C panic=abort`` is used, the ``std::panic::catch_unwind`` 
 Global allocator
 ----------------
 
-libstd comes with a default global allocator that internally calls ``malloc`` and ``free``.
+libstd comes with a default global allocator that internally calls ``malloc`` and ``free`` from the platforms ``libc``.
 This global allocator will abort on an out of memory (OOM) condition.
 When using collections, it is recommend to use the ``try_reserve`` API to handle a potential OOM condition via a ``Result`` API.
 

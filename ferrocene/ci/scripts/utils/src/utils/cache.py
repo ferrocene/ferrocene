@@ -26,24 +26,27 @@ def retrieve(path, out_dir):
 
     if path.startswith("s3://"):
         [bucket, key] = parse_s3_url(path)
+        temporary_file = tempfile.NamedTemporaryFile(delete=False)
+
+        logging.info(f"Downloading `{path}` to `{temporary_file.name}`...")
 
         s3 = boto3.client("s3")
-        response = s3.get_object(Bucket=bucket, Key=key)
-        stream = response["Body"]
-        logging.info(f"Got s3 object at `{path}`...")
-    else:
-        stream = open(path, "rb")
-        logging.info(f"Got archive at `{path}`...")
+        s3.download_fileobj(Bucket=bucket, Key=key, Fileobj=temporary_file)
 
+        logging.info(f"Downloaded `{path}` to `{temporary_file.name}`.")
+
+        temporary_file.close()
+        path = temporary_file.name
+
+    stream = open(path, "rb")
     zstd_decompressor = zstandard.ZstdDecompressor()
 
+    logging.info(f"Decompressing `{path}` to `{out_dir}`...")
     with zstd_decompressor.stream_reader(stream) as zstd_stream:
-        logging.info("Began decompression...")
         # It is important for Windows that the tarball was created with `--dereference`
         with tarfile.open(mode="r|", fileobj=zstd_stream) as tarball:
-            logging.info("Began unarchiving...")
             tarball.extractall(path=out_dir, filter="data")
-    logging.info(f"Done decompression and unarchiving of `{path}` to `{out_dir}`.")
+    logging.info(f"Finished decompressing `{path}` to `{out_dir}`.")
 
     return
 

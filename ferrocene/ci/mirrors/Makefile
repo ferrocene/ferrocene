@@ -14,8 +14,8 @@ cmake-version:=3.31.12
 clang-version:=22.1.8
 arm-gnu-toolchain:=15.3.rel1
 git-version:=2.55.0
-commit := $(git rev-parse HEAD | cut -c 1-8)
-host-arch := $(uname -m)
+commit := $(shell git rev-parse HEAD | cut -c 1-8)
+host-arch := $(shell uname -m)
 
 # if you want the bootstrap gcc from a previous commit set this
 ifdef BOOTSTRAP_GCC_FROM
@@ -37,7 +37,7 @@ endif
 ifdef GCC_BUILD_PARALLELISM
 gcc-build-parallelism := ${GCC_BUILD_PARALLELISM}
 else
-gcc-build-parallelism := $(nproc)
+gcc-build-parallelism := $(shell nproc)
 endif
 
 prepare: base-image
@@ -98,8 +98,8 @@ download-gcc-src:
 	mkdir -p build/gcc
 	aws s3 cp s3://ferrocene-ci-artifacts/manual/binutils/binutils-$(binutils-version).tar.xz build/gcc/binutils-src.tar.xz
 	aws s3 cp s3://ferrocene-ci-artifacts/manual/gcc/gcc-$(gcc-version)-with-dependencies.tar.xz build/gcc/gcc-with-dependencies.tar.xz
-	
-gcc: bootstrap-gcc
+
+gcc: bootstrap-gcc download-gcc-src
 	cp output/gcc-$(bootstrap-gcc-version)-$(host-arch)-$(bootstrap-gcc-from).tar.xz build/gcc/bootstrap-gcc.tar.xz
 	docker build --tag gcc:$(gcc-version) --build-arg=GCC_BUILD_PARALELLISM=$(gcc-build-parallelism) --file gcc.dockerfile build/gcc/
 	{ \
@@ -127,7 +127,7 @@ download-buildroot-src:
 	mkdir -p build/ferrocene-buildroot
 	aws s3 cp s3://ferrocene-ci-artifacts/manual/llvm/llvm-project-$(clang-version).src.tar.xz build/ferrocene-buildroot/llvm-project.src.tar.xz
 	aws s3 cp s3://ferrocene-ci-mirrors/manual/cmake/cmake-$(cmake-version)-linux-$(host-arch).tar.gz build/ferrocene-buildroot/cmake.tar.gz
-	
+
 buildroot: utils builder-python-image
 	cp output/zstd-$(zstd-version)-$(host-arch)-$(commit).tar.xz  build/ferrocene-buildroot/zstd-gcc.tar.xz
 	docker build --tag buildroot:clang-$(clang-version)-gcc-$(gcc-version) --build-arg=GCC_BUILD_PARALELLISM=$(gcc-build-parallelism) --file gcc.dockerfile build/gcc/
@@ -146,7 +146,7 @@ download-utils-src:
 	mkdir -p build/utils
 	aws s3 cp s3://ferrocene-ci-artifacts/manual/coreutils/coreutils-$(coreutils-version).tar.xz build/utils/coreutils-src.tar.xz
 	aws s3 cp s3://ferrocene-ci-artifacts/manual/zstd/zstd-$(zstd-version).tar.gz build/utils/zstd-src.tar.gz
-	
+
 utils: gcc
 	cp output/gcc-$(gcc-version)-$(host-arch)-$(gcc-from).tar.xz build/utils/gcc.tar.xz
 	docker build --tag utils:$(zstd-version)-$(coreutils-version) --file utils.dockerfile build/utils
@@ -162,8 +162,8 @@ utils: gcc
 download-musl-cross-src:
 	mkdir -p build/musl-cross
 	aws s3 cp s3://ferrocene-ci-artifacts/manual/musl-cross-make/musl-cross-make-$(musl-cross-target-version)-with-source.tar.xz build/musl-cross/musl-cross-make.tar.xz
-	
-musl-cross: musl.dockerfile builder-image prepare
+
+musl-cross: musl.dockerfile builder-image prepare download-musl-cross-src
 	docker build -t musl-tarballs:$(musl-cross-target-version) --target tarballs --build-arg TARGETVERSION=$(musl-cross-target-version) -f musl.dockerfile build/musl-cross
 	{ \
 		set -xe ; \

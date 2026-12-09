@@ -6,7 +6,6 @@ FROM --platform=$TARGETPLATFORM centos7-base AS build
 RUN yum -y install perl-core
 
 ADD gcc.tar.xz /opt/local/gcc
-ADD binutils.tar.xz /opt/local/
 
 ENV PATH=/opt/local/gcc/bin:/opt/local/bin:$PATH
 

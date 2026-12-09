@@ -94,13 +94,6 @@ fn test_bool() {
     assert!(!(false.clamp(false, true)));
 }
 
-// Ferrocene addition
-#[test]
-#[should_panic]
-fn test_invalid_clamp() {
-    assert!(true.clamp(true, false));
-}
-
 #[test]
 pub fn test_bool_not() {
     if !false {

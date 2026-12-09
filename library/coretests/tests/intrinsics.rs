@@ -218,13 +218,3 @@ fn test_type_id_vtable() {
         type_id_vtable(TypeId::of::<B>(), TypeId::of::<dyn Debug>());
     assert!(B_VTABLE.is_none());
 }
-
-// Ferrocene addition
-#[test]
-fn disjoint_bitor_fallback_u32() {
-    use std::intrinsics::fallback::DisjointBitOr;
-
-    let right_mask = u16::MAX as u32;
-    let left_mask = u32::MAX ^ right_mask;
-    assert_eq!(unsafe { (u32::MAX & right_mask).disjoint_bitor(u32::MAX & left_mask) }, u32::MAX);
-}

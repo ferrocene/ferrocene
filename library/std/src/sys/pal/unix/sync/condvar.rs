@@ -45,6 +45,7 @@ impl Condvar {
     /// * `init` must have been called on this instance.
     /// * `mutex` must be locked by the current thread.
     /// * This condition variable may only be used with the same mutex.
+    #[ferrocene::prevalidated]
     #[inline]
     pub unsafe fn wait(self: Pin<&Self>, mutex: Pin<&Mutex>) {
         let r = unsafe { libc::pthread_cond_wait(self.raw(), mutex.raw()) };

@@ -8735,6 +8735,7 @@ core::ptr::const_ptr::<impl *const T>::to_raw_parts
 core::ptr::const_ptr::<impl *const T>::try_cast_aligned
 core::ptr::const_ptr::<impl *const T>::with_metadata_of
 core::ptr::const_ptr::<impl *const T>::wrapping_add
+core::ptr::const_ptr::<impl *const T>::wrapping_byte_add
 core::ptr::const_ptr::<impl *const T>::wrapping_byte_sub
 core::ptr::const_ptr::<impl *const T>::wrapping_offset
 core::ptr::const_ptr::<impl *const T>::wrapping_sub
@@ -8774,6 +8775,7 @@ core::ptr::mut_ptr::<impl *mut T>::cast_const
 core::ptr::mut_ptr::<impl *mut T>::cast_slice
 core::ptr::mut_ptr::<impl *mut T>::drop_in_place
 core::ptr::mut_ptr::<impl *mut T>::is_null
+core::ptr::mut_ptr::<impl *mut T>::mask
 core::ptr::mut_ptr::<impl *mut T>::offset
 core::ptr::mut_ptr::<impl *mut T>::offset::precondition_check
 core::ptr::mut_ptr::<impl *mut T>::offset::runtime_offset_nowrap
@@ -9156,6 +9158,8 @@ core::str::validations::utf8_first_byte
 core::str::validations::utf8_is_cont_byte
 core::sync::atomic::Atomic::<*mut T>::as_ptr
 core::sync::atomic::Atomic::<*mut T>::compare_exchange
+core::sync::atomic::Atomic::<*mut T>::compare_exchange_weak
+core::sync::atomic::Atomic::<*mut T>::get_mut
 core::sync::atomic::Atomic::<*mut T>::load
 core::sync::atomic::Atomic::<*mut T>::new
 core::sync::atomic::Atomic::<*mut T>::store
@@ -9562,6 +9566,7 @@ std::sys::os_str::bytes::Slice::to_str
 std::sys::pal::unix::abort_internal
 std::sys::pal::unix::conf::page_size
 std::sys::pal::unix::cvt
+std::sys::pal::unix::cvt_nz
 std::sys::pal::unix::stack_overflow::Handler::new
 std::sys::pal::unix::stack_overflow::Handler::null
 std::sys::pal::unix::stack_overflow::handler_signal::current_guard
@@ -9599,8 +9604,10 @@ std::sys::sync::once::futex::Once::new
 std::sys::sync::once::futex::Once::state
 std::sys::sync::once::futex::OnceState::poison
 std::sys::sync::once_box::OnceBox::<T>::get_or_init
+std::sys::sync::once_box::OnceBox::<T>::get_unchecked
 std::sys::sync::once_box::OnceBox::<T>::initialize
 std::sys::sync::thread_parking::futex::Parker::new_in_place
+std::sys::sync::thread_parking::futex::Parker::park
 std::sys::sync::thread_parking::futex::Parker::unpark
 std::sys::thread::unix::Thread::new
 std::sys::thread::unix::Thread::new::thread_start
@@ -9626,11 +9633,13 @@ std::thread::builder::Builder::new
 std::thread::builder::Builder::spawn
 std::thread::builder::Builder::spawn_unchecked
 std::thread::current::current_id
+std::thread::current::current_or_unnamed
 std::thread::current::current_os_id
 std::thread::current::drop_current
 std::thread::current::id::get
 std::thread::current::id::get_or_init
 std::thread::current::id::set
+std::thread::current::init_current
 std::thread::current::set_current
 std::thread::current::try_with_current
 std::thread::current::with_current_name
@@ -9661,6 +9670,8 @@ std::thread::thread::Thread::id
 std::thread::thread::Thread::into_raw
 std::thread::thread::Thread::name
 std::thread::thread::Thread::new
+std::thread::thread::Thread::new_current
+std::thread::thread::Thread::park
 std::thread::thread::Thread::set_os_id_to_current
 std::thread::thread::Thread::unpark
 std::thread::thread::thread_name_string::ThreadNameString::as_cstr

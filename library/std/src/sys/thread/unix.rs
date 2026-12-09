@@ -506,6 +506,7 @@ pub fn set_name(name: &CStr) {
     }
 }
 
+#[ferrocene::prevalidated]
 #[cfg(any(target_os = "solaris", target_os = "illumos", target_os = "nto", target_os = "qnx"))]
 pub fn set_name(name: &CStr) {
     weak!(
@@ -1083,6 +1084,7 @@ unsafe fn min_stack_size(attr: *const libc::pthread_attr_t) -> usize {
     }
 }
 
+#[ferrocene::prevalidated]
 // No point in looking up __pthread_get_minstack() on non-glibc platforms.
 #[cfg(all(
     not(all(target_os = "linux", target_env = "gnu")),

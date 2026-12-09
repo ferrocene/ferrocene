@@ -21,6 +21,7 @@ impl Mutex {
 
     /// # Safety
     /// May only be called once per instance of `Self`.
+    #[ferrocene::prevalidated]
     pub unsafe fn init(self: Pin<&mut Self>) {
         // Issue #33770
         //

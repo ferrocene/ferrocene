@@ -69,7 +69,10 @@ impl Mutex {
         #[inline(never)]
         fn fail(r: i32) -> ! {
             let error = Error::from_raw_os_error(r);
-            panic!("failed to lock mutex: {error}");
+            #[allow(ferrocene::unvalidated, reason = "false-positive on QNX")]
+            {
+                panic!("failed to lock mutex: {error}");
+            }
         }
 
         let r = unsafe { libc::pthread_mutex_lock(self.raw()) };

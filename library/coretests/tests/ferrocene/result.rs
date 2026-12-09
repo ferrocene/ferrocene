@@ -86,3 +86,18 @@ fn unwrap_err() {
     let err = Result::<i32, &str>::Err("this is an error!");
     err.unwrap();
 }
+
+#[test]
+fn test_map_or() {
+    let ok: Result<isize, &str> = Ok(666);
+    let err: Result<isize, &str> = Err("sadface");
+
+    assert_eq!(ok.map_or(667, |x| x), 666);
+    assert_eq!(err.map_or(666, |_| panic!()), 666);
+}
+
+#[test]
+fn test_copied() {
+    assert!(Ok::<&isize, isize>(&1).copied() == Ok(1));
+    assert!(Err::<&isize, isize>(1).copied() == Err(1));
+}

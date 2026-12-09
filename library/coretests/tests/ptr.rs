@@ -1,3 +1,12 @@
+#![feature(array_ptr_get)]
+#![feature(extern_types)]
+#![feature(freeze)]
+#![feature(pointer_is_aligned_to)]
+#![feature(ptr_metadata)]
+#![feature(strict_provenance_lints)]
+#![feature(unsize)]
+#![deny(implicit_provenance_casts)]
+
 use core::cell::RefCell;
 use core::marker::Freeze;
 use core::mem::MaybeUninit;
@@ -1044,53 +1053,4 @@ fn test_ptr_default() {
     }
     let default = PtrMutDefaultTest::default();
     assert!(default.ptr.is_null());
-}
-
-#[test]
-fn test_guaranteed_eq() {
-    let arr = [0, 1, 2];
-    let ptr = arr.as_ptr();
-    assert_eq!(ptr.guaranteed_eq(ptr), Some(true));
-    assert_eq!(ptr, ptr);
-
-    let ptr2 = arr.get(0).unwrap();
-    assert_eq!(ptr, ptr2);
-
-    let ptr3 = arr.get(1).unwrap();
-    assert_eq!(ptr.guaranteed_eq(ptr3), Some(false));
-    assert_ne!(ptr, ptr3);
-}
-
-#[test]
-fn test_clone() {
-    let mut arr = [0, 1, 2];
-
-    let ptr = arr.as_ptr();
-    let mut_ptr = arr.as_mut_ptr();
-    let non_null = NonNull::new(mut_ptr).unwrap();
-
-    assert_eq!(Clone::clone(&ptr), ptr);
-    assert_eq!(Clone::clone(&mut_ptr), mut_ptr);
-    assert_eq!(Clone::clone(&non_null), non_null);
-}
-
-#[test]
-fn test_as_array() {
-    let mut arr = u32::MAX.to_ne_bytes();
-
-    let ptr = &arr as *const [u8];
-    assert!(ptr.as_array::<{ core::mem::size_of::<u32>() }>().is_some());
-    assert!(ptr.as_array::<{ core::mem::size_of::<u64>() }>().is_none());
-
-    let mut_ptr = &mut arr as *mut [u8];
-    assert!(mut_ptr.as_mut_array::<{ core::mem::size_of::<u32>() }>().is_some());
-    assert!(mut_ptr.as_mut_array::<{ core::mem::size_of::<u64>() }>().is_none());
-}
-
-#[test]
-fn test_is_empty() {
-    let arr: [u8; 0] = [];
-
-    let ptr = &arr as *const [u8];
-    assert!(ptr.is_empty());
 }

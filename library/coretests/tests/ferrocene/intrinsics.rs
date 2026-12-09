@@ -158,3 +158,12 @@ fn test_fabs() {
     let input = core::hint::black_box(-0.0_f32);
     assert_eq!(input.abs().to_bits(), 0.0_f32.to_bits());
 }
+
+#[test]
+fn disjoint_bitor_fallback_u32() {
+    use std::intrinsics::fallback::DisjointBitOr;
+
+    let right_mask = u16::MAX as u32;
+    let left_mask = u32::MAX ^ right_mask;
+    assert_eq!(unsafe { (u32::MAX & right_mask).disjoint_bitor(u32::MAX & left_mask) }, u32::MAX);
+}

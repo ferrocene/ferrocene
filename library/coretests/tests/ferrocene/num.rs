@@ -931,6 +931,38 @@ fn test_check_() {
     assert_eq!(i16::checked_sub_unsigned(i16::MIN, 10), None, "i16 sub",);
 }
 
+#[test]
+/// This test tries to detect incorrect rounding in `format_shortest`.
+/// It tests:
+/// - for each `0.1`, `0.01`, `0.001`, ..., for offset = 1..=20 digits:
+/// - for each p = `10.pow(1)`, `10.pow(2)`, from k = -300..=300:
+/// - Run `format_shortest` on `f = p - .0000....1`.
+///
+/// If the algorithm is incorrect, the annotated block will be hit, generating a coverage line, and
+/// `blanket` will error that we have an unused annotation.
+fn test_dragon_rounding_edge_cases() {
+    use core::num::imp::flt2dec::strategy::dragon::format_shortest;
+    use core::num::imp::flt2dec::{FullDecoded, MAX_SIG_DIGITS, decode};
+
+    let mut buf = Vec::with_capacity(MAX_SIG_DIGITS);
+    let slice = buf.spare_capacity_mut();
+
+    for k in -300..=300 {
+        let p = 10f64.powi(k);
+        if p.is_infinite() {
+            continue;
+        }
+        let bits = p.to_bits();
+        for offset in 1..=20u64 {
+            let f = f64::from_bits(bits - offset);
+            let (_negative, full_decoded) = decode(f);
+            if let FullDecoded::Finite(decoded) = full_decoded {
+                format_shortest(&decoded, slice);
+            }
+        }
+    }
+}
+
 // Cover `core::num::imp::flt2dec::digits_to_exp_str`'s false branches
 #[test]
 fn test_float_exp_single_digit_with_precision() {

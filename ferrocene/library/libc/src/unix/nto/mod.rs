@@ -2514,6 +2514,7 @@ extern "C" {
         attr: *const pthread_condattr_t,
         clock_id: *mut clockid_t,
     ) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_condattr_setclock(
         attr: *mut pthread_condattr_t,
         clock_id: crate::clockid_t,

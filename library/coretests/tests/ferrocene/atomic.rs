@@ -194,3 +194,11 @@ test_atomic_debug_fmt!(
     atomic_usize_debug_fmt => atomic::AtomicUsize: 5 == "5",
     atomic_bool_debug_fmt => atomic::AtomicBool: true == "true",
 );
+
+#[test]
+fn atomic_default() {
+    use atomic::AtomicU32;
+    use atomic::Ordering::Relaxed;
+
+    assert_eq!(AtomicU32::default().load(Relaxed), AtomicU32::from(0).load(Relaxed));
+}

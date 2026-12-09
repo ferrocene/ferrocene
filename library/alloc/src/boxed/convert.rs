@@ -34,6 +34,7 @@ impl<T> From<T> for Box<T> {
     }
 }
 
+#[ferrocene::prevalidated]
 #[stable(feature = "pin", since = "1.33.0")]
 impl<T: ?Sized, A: Allocator> From<Box<T, A>> for Pin<Box<T, A>>
 where

@@ -1,3 +1,7 @@
+#![feature(const_result_trait_fn)]
+#![feature(const_trait_impl)]
+#![feature(try_trait_v2)]
+
 use core::ops::DerefMut;
 use core::option::*;
 
@@ -42,18 +46,6 @@ fn test_or_else() {
 
     assert_eq!(op2().or_else(|_| Ok::<isize, &'static str>(667)).unwrap(), 667);
     assert_eq!(op2().or_else(|e| Err::<isize, &'static str>(e)).unwrap_err(), "sadface");
-}
-
-#[test]
-fn test_map_or() {
-    assert_eq!(op1().map_or(667, |x| x), 666);
-    assert_eq!(op2().map_or(666, |_| panic!()), 666);
-}
-
-#[test]
-fn test_copied() {
-    assert!(Ok::<&isize, isize>(&1).copied() == Ok(1));
-    assert!(Err::<&isize, isize>(1).copied() == Err(1));
 }
 
 #[test]

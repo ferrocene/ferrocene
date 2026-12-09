@@ -1,3 +1,6 @@
+#![feature(const_option_ops)]
+#![feature(const_trait_impl)]
+
 use core::cell::Cell;
 use core::mem;
 use core::ops::DerefMut;
@@ -192,19 +195,6 @@ fn test_or_else() {
 }
 
 #[test]
-fn test_ok_or_else() {
-    assert_eq!(Some(1).ok_or_else(|| panic!()), Ok(1));
-    assert_eq!(None::<i32>.ok_or_else(|| 1), Err(1));
-}
-
-#[test]
-fn test_filter() {
-    assert_eq!(Some(1).filter(|&x| x > 1), None);
-    assert_eq!(Some(1).filter(|&x| x <= 1), Some(1));
-    assert_eq!(None::<i32>.filter(|_| panic!()), None);
-}
-
-#[test]
 fn test_unwrap() {
     assert_eq!(Some(1).unwrap(), 1);
     let s = Some("hello".to_string()).unwrap();
@@ -259,12 +249,6 @@ fn test_unwrap_or_else() {
     assert_eq!(A, 1);
     assert_eq!(B, 2);
     */
-}
-
-#[test]
-fn test_unwrap_or_default() {
-    assert_eq!(Some(666u32).unwrap_or_default(), 666);
-    assert_eq!(None::<u32>.unwrap_or_default(), 0);
 }
 
 #[test]
@@ -393,29 +377,6 @@ fn test_cloned() {
     assert_eq!(opt_ref_ref.clone(), Some(&val_ref));
     assert_eq!(opt_ref_ref.clone().cloned(), Some(&val));
     assert_eq!(opt_ref_ref.cloned().cloned(), Some(1));
-}
-
-#[test]
-fn test_clone_from() {
-    let mut placeholder: Option<i32> = Some(0);
-
-    placeholder.clone_from(&Some(1));
-    assert_eq!(placeholder, Some(1));
-
-    placeholder.clone_from(&None);
-    assert_eq!(placeholder, None);
-}
-
-#[test]
-fn test_from() {
-    let mut opt = Option::from(1);
-    assert_eq!(opt, Some(1));
-
-    let opt_ref = Option::<&i32>::from(&opt);
-    assert_eq!(opt_ref, Some(&1));
-
-    let opt_ref_mut = Option::<&mut i32>::from(&mut opt);
-    assert_eq!(opt_ref_mut, Some(&mut 1));
 }
 
 #[test]

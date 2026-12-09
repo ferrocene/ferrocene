@@ -70,6 +70,7 @@ pub struct Once {
 }
 
 impl Once {
+    #[ferrocene::prevalidated]
     #[inline]
     pub const fn new() -> Once {
         Once { state_and_queued: Futex::new(INCOMPLETE) }

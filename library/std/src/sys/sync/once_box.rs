@@ -43,6 +43,7 @@ impl<T> OnceBox<T> {
         unsafe { Pin::new_unchecked(&*self.ptr.load(Relaxed)) }
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     pub fn get_or_init(&self, f: impl FnOnce() -> Pin<Box<T>>) -> Pin<&T> {
         let ptr = self.ptr.load(Acquire);
@@ -58,6 +59,7 @@ impl<T> OnceBox<T> {
         if !ptr.is_null() { Some(unsafe { Pin::new_unchecked(Box::from_raw(ptr)) }) } else { None }
     }
 
+    #[ferrocene::prevalidated]
     #[cold]
     fn initialize(&self, f: impl FnOnce() -> Pin<Box<T>>) -> Pin<&T> {
         let new_ptr = Box::into_raw(unsafe { Pin::into_inner_unchecked(f()) });

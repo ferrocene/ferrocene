@@ -1,5 +1,3 @@
-#![allow(ferrocene::unvalidated, reason = "defer validating platform specifics")]
-
 use super::{MIN_ALIGN, realloc_fallback};
 use crate::alloc::Layout;
 use crate::ptr;
@@ -23,6 +21,7 @@ mod runtime_symbols {
     }
 }
 
+#[ferrocene::prevalidated]
 #[inline]
 pub unsafe fn alloc(layout: Layout) -> *mut u8 {
     // jemalloc provides alignment less than MIN_ALIGN for small allocations.
@@ -48,6 +47,7 @@ pub unsafe fn alloc(layout: Layout) -> *mut u8 {
     }
 }
 
+#[ferrocene::prevalidated]
 #[inline]
 pub unsafe fn alloc_zeroed(layout: Layout) -> *mut u8 {
     // See the comment above in `alloc` for why this check looks the way it does.
@@ -62,6 +62,7 @@ pub unsafe fn alloc_zeroed(layout: Layout) -> *mut u8 {
     }
 }
 
+#[ferrocene::prevalidated]
 #[inline]
 pub unsafe fn dealloc(ptr: *mut u8, _layout: Layout) {
     unsafe { libc::free(ptr as *mut libc::c_void) }
@@ -86,6 +87,7 @@ cfg_select! {
         }
     }
     _ => {
+        #[ferrocene::prevalidated]
         #[inline]
         #[cfg_attr(target_os = "vxworks", allow(unused_unsafe))]
         unsafe fn aligned_malloc(layout: &Layout) -> *mut u8 {

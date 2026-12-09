@@ -71,3 +71,45 @@ fn test_item_exact_size_iterator_some() {
 fn test_item_exact_size_iterator_none() {
     core::option::ferrocene_test::test_item_exact_size_iterator_none();
 }
+
+#[test]
+fn test_ok_or_else() {
+    assert_eq!(Some(1).ok_or_else(|| panic!()), Ok(1));
+    assert_eq!(None::<i32>.ok_or_else(|| 1), Err(1));
+}
+
+#[test]
+fn test_filter() {
+    assert_eq!(Some(1).filter(|&x| x > 1), None);
+    assert_eq!(Some(1).filter(|&x| x <= 1), Some(1));
+    assert_eq!(None::<i32>.filter(|_| panic!()), None);
+}
+
+#[test]
+fn test_unwrap_or_default() {
+    assert_eq!(Some(666u32).unwrap_or_default(), 666);
+    assert_eq!(None::<u32>.unwrap_or_default(), 0);
+}
+
+#[test]
+fn test_clone_from() {
+    let mut placeholder: Option<i32> = Some(0);
+
+    placeholder.clone_from(&Some(1));
+    assert_eq!(placeholder, Some(1));
+
+    placeholder.clone_from(&None);
+    assert_eq!(placeholder, None);
+}
+
+#[test]
+fn test_from() {
+    let mut opt = Option::from(1);
+    assert_eq!(opt, Some(1));
+
+    let opt_ref = Option::<&i32>::from(&opt);
+    assert_eq!(opt_ref, Some(&1));
+
+    let opt_ref_mut = Option::<&mut i32>::from(&mut opt);
+    assert_eq!(opt_ref_mut, Some(&mut 1));
+}

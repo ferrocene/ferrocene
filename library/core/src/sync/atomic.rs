@@ -254,27 +254,31 @@ use crate::{fmt, intrinsics};
     reason = "implementation detail which may disappear or be replaced at any time",
     issue = "none"
 )]
-#[expect(missing_debug_implementations)]
 mod private {
+    #[ferrocene::prevalidated]
     #[cfg(target_has_atomic_load_store = "8")]
     #[repr(C, align(1))]
-    #[ferrocene::prevalidated]
+    #[expect(missing_debug_implementations)]
     pub struct Align1<T>(T);
+    #[ferrocene::prevalidated]
     #[cfg(target_has_atomic_load_store = "16")]
     #[repr(C, align(2))]
-    #[ferrocene::prevalidated]
+    #[expect(missing_debug_implementations)]
     pub struct Align2<T>(T);
+    #[ferrocene::prevalidated]
     #[cfg(target_has_atomic_load_store = "32")]
     #[repr(C, align(4))]
-    #[ferrocene::prevalidated]
+    #[expect(missing_debug_implementations)]
     pub struct Align4<T>(T);
+    #[ferrocene::prevalidated]
     #[cfg(target_has_atomic_load_store = "64")]
     #[repr(C, align(8))]
-    #[ferrocene::prevalidated]
+    #[expect(missing_debug_implementations)]
     pub struct Align8<T>(T);
+    #[ferrocene::prevalidated]
     #[cfg(any(target_has_atomic_load_store = "128", doc))]
     #[repr(C, align(16))]
-    #[ferrocene::prevalidated]
+    #[expect(missing_debug_implementations)]
     pub struct Align16<T>(T);
 }
 
@@ -383,10 +387,14 @@ impl_atomic_primitive!([T] *mut T as Align8<*mut T>, size("ptr"));
 /// and stores of `T`.
 ///
 /// [module-level documentation]: crate::sync::atomic
+#[ferrocene::prevalidated]
 #[unstable(feature = "generic_atomic", issue = "130539")]
 #[repr(C)]
 #[rustc_diagnostic_item = "Atomic"]
-#[ferrocene::prevalidated]
+#[allow(
+    missing_debug_implementations,
+    reason = "for targets without atomics, this triggers due to no concrete debug impls"
+)]
 pub struct Atomic<T: AtomicPrimitive> {
     v: UnsafeCell<T::Storage>,
 }
@@ -1609,6 +1617,7 @@ impl<T> AtomicPtr<T> {
     /// let ptr = &mut 5;
     /// let atomic_ptr = AtomicPtr::new(ptr);
     /// ```
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[rustc_const_stable(feature = "const_atomic_new", since = "1.24.0")]
@@ -2180,6 +2189,7 @@ impl<T> AtomicPtr<T> {
     ///
     /// [ABA Problem]: https://en.wikipedia.org/wiki/ABA_problem
     /// [compare-and-swap operation]: https://en.wikipedia.org/wiki/Compare-and-swap
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "extended_compare_and_swap", since = "1.10.0")]
     #[cfg(target_has_atomic = "ptr")]

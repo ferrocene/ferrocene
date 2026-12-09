@@ -16,6 +16,7 @@ use crate::{
 /// loops.
 ///
 /// [Intel's documentation](https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html#text=_mm_pause)
+#[ferrocene::prevalidated]
 #[inline]
 #[cfg_attr(all(test, target_feature = "sse2"), assert_instr(pause))]
 #[stable(feature = "simd_x86", since = "1.27.0")]
@@ -3172,6 +3173,7 @@ pub const fn _mm_unpacklo_pd(a: __m128d, b: __m128d) -> __m128d {
 
 #[allow(improper_ctypes)]
 unsafe extern "llvm-intrinsic" {
+    #[ferrocene::prevalidated]
     #[link_name = "llvm.x86.sse2.pause"]
     fn pause();
     #[link_name = "llvm.x86.sse2.clflush"]

@@ -1,3 +1,6 @@
+#![cfg_attr(target_has_atomic = "128", feature(integer_atomics))]
+#![feature(atomic_volatile)]
+
 use core::sync::atomic::Ordering::SeqCst;
 use core::sync::atomic::*;
 
@@ -313,6 +316,7 @@ fn atomic_compare_exchange() {
     use Ordering::*;
 
     static ATOMIC: AtomicIsize = AtomicIsize::new(0);
+    // Ferrocene modification
     let _ = ATOMIC.compare_exchange(0, 0, Relaxed, Relaxed);
     let _ = ATOMIC.compare_exchange(1, 1, Relaxed, Relaxed);
     let _ = ATOMIC.compare_exchange(0, 0, Relaxed, Acquire);
@@ -598,10 +602,3 @@ fn atomic_const_from() {
     const _ATOMIC_PTR: AtomicPtr<u32> = AtomicPtr::from(core::ptr::null_mut());
 }
 */
-
-#[test]
-fn atomic_default() {
-    use Ordering::*;
-
-    assert_eq!(AtomicU32::default().load(Relaxed), AtomicU32::from(0).load(Relaxed));
-}

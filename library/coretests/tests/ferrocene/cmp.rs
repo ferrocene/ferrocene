@@ -38,3 +38,10 @@ fn default_clamp_impl() {
     assert_eq!(wrapped_clamp(11, 1, 10), 10);
     assert_eq!(wrapped_clamp(5, 1, 10), 5);
 }
+
+#[test]
+fn clamp() {
+    assert_eq!((-3).clamp(-2, 1), -2);
+    assert_eq!(0.clamp(-2, 1), 0);
+    assert_eq!(2.clamp(-2, 1), 1);
+}

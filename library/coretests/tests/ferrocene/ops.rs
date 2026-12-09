@@ -1,4 +1,4 @@
-use core::ops::{Bound, ControlFlow};
+use core::ops::{Bound, ControlFlow, RangeBounds};
 
 #[test]
 fn control_flow_is_methods() {
@@ -125,4 +125,94 @@ fn test_range_spec_nth() {
 #[test]
 fn test_range_spec_nth_back() {
     assert_eq!((0..5_u16).nth_back(u32::MAX as usize), None);
+}
+
+#[test]
+fn test_range_into_bounds() {
+    use core::ops::IntoBounds;
+
+    assert_eq!((0..5).into_bounds(), (Bound::Included(0), Bound::Excluded(5)));
+    assert_eq!((0..=5).into_bounds(), (Bound::Included(0), Bound::Included(5)));
+    assert_eq!((0..).into_bounds(), (Bound::Included(0), Bound::Unbounded));
+    assert_eq!((..5).into_bounds(), (Bound::Unbounded, Bound::Excluded(5)));
+    assert_eq!((..=5).into_bounds(), (Bound::Unbounded, Bound::Included(5)));
+    assert_eq!((..).into_bounds(), (Bound::<i32>::Unbounded, Bound::<i32>::Unbounded));
+
+    let mut range = 0..=0;
+    assert_eq!(range.clone().into_bounds(), (Bound::Included(0), Bound::Included(0)));
+    range.next().unwrap();
+    assert_eq!(range.into_bounds(), (Bound::Included(1), Bound::Included(0)));
+
+    let r = (Bound::Included(0), Bound::Excluded(5));
+    assert_eq!(r.into_bounds(), r);
+}
+
+#[test]
+fn test_range_start_bound() {
+    assert_eq!((0..5).start_bound(), Bound::Included(&0));
+    assert_eq!((0..=5).start_bound(), Bound::Included(&0));
+    assert_eq!((0..).start_bound(), Bound::Included(&0));
+    assert_eq!((..5).start_bound(), Bound::<&i32>::Unbounded);
+    assert_eq!((..=5).start_bound(), Bound::<&i32>::Unbounded);
+    assert_eq!((..).start_bound(), Bound::<&i32>::Unbounded);
+
+    assert_eq!((&0..&5).start_bound(), Bound::Included(&0));
+    assert_eq!((&0..=&5).start_bound(), Bound::Included(&0));
+    assert_eq!((&0..).start_bound(), Bound::Included(&0));
+    assert_eq!((..&5).start_bound(), Bound::<&i32>::Unbounded);
+    assert_eq!((..=&5).start_bound(), Bound::<&i32>::Unbounded);
+    assert_eq!((..).start_bound(), Bound::<&i32>::Unbounded);
+}
+
+#[test]
+fn test_range_end_bound() {
+    assert_eq!((0..5).end_bound(), (Bound::Excluded(&5)));
+    assert_eq!((0..=5).end_bound(), (Bound::Included(&5)));
+    assert_eq!((0..).end_bound(), (Bound::<&i32>::Unbounded));
+    assert_eq!((..5).end_bound(), (Bound::Excluded(&5)));
+    assert_eq!((..=5).end_bound(), (Bound::Included(&5)));
+    assert_eq!((..).end_bound(), (Bound::<&i32>::Unbounded));
+
+    assert_eq!((&0..&5).end_bound(), (Bound::Excluded(&5)));
+    assert_eq!((&0..=&5).end_bound(), (Bound::Included(&5)));
+    assert_eq!((&0..).end_bound(), (Bound::<&i32>::Unbounded));
+    assert_eq!((..&5).end_bound(), (Bound::Excluded(&5)));
+    assert_eq!((..=&5).end_bound(), (Bound::Included(&5)));
+    assert_eq!((..).end_bound(), (Bound::<&i32>::Unbounded));
+}
+
+#[test]
+fn test_bound_as_ref() {
+    assert_eq!(Bound::Included(3).as_ref(), Bound::Included(&3));
+    assert_eq!(Bound::Excluded(3).as_ref(), Bound::Excluded(&3));
+    assert_eq!(Bound::<i32>::Unbounded.as_ref(), Bound::<&i32>::Unbounded);
+}
+
+#[test]
+fn test_bound_as_mut() {
+    assert_eq!(Bound::Included(3).as_mut(), Bound::Included(&mut 3));
+    assert_eq!(Bound::Excluded(3).as_mut(), Bound::Excluded(&mut 3));
+    assert_eq!(Bound::<i32>::Unbounded.as_mut(), Bound::<&mut i32>::Unbounded);
+}
+
+#[test]
+fn test_closure_impl_for_refs() {
+    fn calls_closure<T, F: Fn(T) -> T>(f: F, t: T) -> T {
+        f(t)
+    }
+
+    calls_closure(&(|x: i32| x), 0);
+    calls_closure(&core::convert::identity::<i32>, 0);
+}
+
+#[test]
+fn map_continue() {
+    assert_eq!(
+        ControlFlow::<char, i32>::Continue(3).map_continue(|n| n.is_positive()),
+        ControlFlow::<char, bool>::Continue(true)
+    );
+    assert_eq!(
+        ControlFlow::<char, i32>::Break('b').map_continue(|n| n.is_positive()),
+        ControlFlow::<char, bool>::Break('b')
+    );
 }

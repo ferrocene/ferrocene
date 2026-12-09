@@ -2332,13 +2332,8 @@ impl<T: ?Sized> Arc<T> {
     ) -> *mut ArcInner<T> {
         let inner = mem_to_arcinner(ptr.as_non_null_ptr().as_ptr());
 
-        // <Layout as Clone>::clone not being validated it a false-positive. It
-        // is validated, since the Layout struct is marked as prevalidated.
-        #[allow(ferrocene::unvalidated)]
-        {
-            // SAFETY: Upheld by caller.
-            debug_assert_eq!(unsafe { Layout::for_value_raw(inner) }, layout);
-        }
+        // SAFETY: Upheld by caller.
+        debug_assert_eq!(unsafe { Layout::for_value_raw(inner) }, layout);
 
         // ignore-tidy-undocumented-unsafe
         unsafe {
@@ -2900,6 +2895,8 @@ impl<T: ?Sized, A: Allocator> Arc<T, A> {
     /// # Examples
     ///
     /// ```
+    /// #![feature(arc_is_unique)]
+    ///
     /// use std::sync::Arc;
     ///
     /// let x = Arc::new(3);
@@ -2922,6 +2919,8 @@ impl<T: ?Sized, A: Allocator> Arc<T, A> {
     /// following code is valid:
     ///
     /// ```
+    /// #![feature(arc_is_unique)]
+    ///
     /// use std::sync::Arc;
     ///
     /// let arc = Arc::new(5);
@@ -2947,7 +2946,7 @@ impl<T: ?Sized, A: Allocator> Arc<T, A> {
     ///
     /// [`get_mut_unchecked`]: Self::get_mut_unchecked
     #[inline]
-    #[stable(feature = "arc_is_unique", since = "1.101.0")]
+    #[unstable(feature = "arc_is_unique", issue = "138938")]
     pub fn is_unique(this: &Self) -> bool {
         // lock the weak pointer count if we appear to be the sole weak pointer
         // holder.
@@ -3078,7 +3077,7 @@ impl<A: Allocator> Arc<dyn Any + Send + Sync, A> {
     #[stable(feature = "rc_downcast", since = "1.29.0")]
     pub fn downcast<T>(self) -> Result<Arc<T, A>, Self>
     where
-        T: Any + Send + Sync,
+        T: Any,
     {
         if (*self).is::<T>() {
             // SAFETY: Check ensures the typecast is okay.
@@ -3121,7 +3120,7 @@ impl<A: Allocator> Arc<dyn Any + Send + Sync, A> {
     #[unstable(feature = "downcast_unchecked", issue = "90850")]
     pub unsafe fn downcast_unchecked<T>(self) -> Arc<T, A>
     where
-        T: Any + Send + Sync,
+        T: Any,
     {
         // SAFETY: Upheld by caller.
         unsafe {

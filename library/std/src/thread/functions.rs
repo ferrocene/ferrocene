@@ -164,9 +164,9 @@ where
 /// [`join`]: JoinHandle::join
 /// [`Condvar`]: crate::sync::Condvar
 /// [`Mutex`]: crate::sync::Mutex
+#[ferrocene::prevalidated]
 #[stable(feature = "rust1", since = "1.0.0")]
 pub fn yield_now() {
-    #[allow(ferrocene::unvalidated, reason = "defer validating platform-specifics")]
     imp::yield_now()
 }
 

@@ -1,3 +1,8 @@
+#![feature(core_intrinsics)]
+#![feature(core_intrinsics_fallbacks)]
+#![feature(ptr_metadata)]
+#![expect(internal_features)]
+
 use core::any::TypeId;
 use core::intrinsics::assume;
 use std::fmt::Debug;
@@ -212,13 +217,4 @@ fn test_type_id_vtable() {
     const B_VTABLE: Option<DynMetadata<*const ()>> =
         type_id_vtable(TypeId::of::<B>(), TypeId::of::<dyn Debug>());
     assert!(B_VTABLE.is_none());
-}
-
-#[test]
-fn disjoint_bitor_fallback_u32() {
-    use std::intrinsics::fallback::DisjointBitOr;
-
-    let right_mask = u16::MAX as u32;
-    let left_mask = u32::MAX ^ right_mask;
-    assert_eq!(unsafe { (u32::MAX & right_mask).disjoint_bitor(u32::MAX & left_mask) }, u32::MAX);
 }

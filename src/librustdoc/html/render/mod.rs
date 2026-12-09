@@ -972,7 +972,8 @@ fn short_item_info(
     }
 
     if show_validated(cx, item) {
-        let message = "This item is <strong>validated</strong> for <em>IEC 61508 (SIL 2)</em> and <em>ISO 26262 (ASIL B)</em>.";
+        let message = "This item is <strong>validated</strong> for <em>IEC 61508 (SIL 2)</em>, \
+                       <em>EN 50716 (SIL 2)</em> and <em>ISO 26262 (ASIL B)</em>.";
         extra_info.push(ShortItemInfo::Validation { message });
     }
 
@@ -3110,7 +3111,7 @@ fn repr_attribute<'tcx>(
 
             // Side note: There can only ever be one or zero non-1-ZST fields.
             let non_1zst_field = var.fields.iter().find(|field| {
-                let ty = ty::TypingEnv::post_analysis(tcx, field.did)
+                let ty = ty::TypingEnv::post_analysis_no_rigid_aliases(tcx, field.did)
                     .as_query_input(tcx.type_of(field.did).instantiate_identity().skip_norm_wip());
                 tcx.layout_of(ty).is_ok_and(|layout| !layout.is_1zst())
             });

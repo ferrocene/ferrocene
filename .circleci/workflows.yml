@@ -462,10 +462,6 @@ jobs:
           condition: << pipeline.parameters.llvm-rebuild--aarch64-apple-darwin >>
           steps:
             - ferrocene-checkout
-            # Darwin does not come with awscli, setup it before aws steps
-            - run:
-                name: Install AWSCLIv2
-                command: brew install awscli
             - aws-oidc-auth
             - ferrocene-setup-darwin # Darwin does not come with awscli, setup it before aws steps
             - setup-uv
@@ -530,10 +526,6 @@ jobs:
     steps:
       - ferrocene-git-shallow-clone:
           depth: 1
-      # Darwin does not come with awscli, setup it before aws steps
-      - run:
-          name: Install AWSCLIv2
-          command: brew install awscli
       - aws-oidc-auth
       - ferrocene-setup-darwin
       - setup-uv
@@ -1340,13 +1332,6 @@ commands:
     steps:
       - ferrocene-checkout:
           llvm-subset: true
-      - when:
-          condition:
-            equal: [<<parameters.os>>, "darwin"]
-          steps:
-            - run:
-                name: Install AWSCLIv2
-                command: brew install awscli
       - aws-oidc-auth
       - when:
           condition:
@@ -1388,13 +1373,6 @@ commands:
     steps:
       - ferrocene-checkout:
           llvm-subset: << parameters.llvm-subset >>
-      - when:
-          condition:
-            equal: [<<parameters.os>>, "darwin"]
-          steps:
-            - run:
-                name: Install AWSCLIv2
-                command: brew install awscli
       - aws-oidc-auth
       - when:
           condition:
@@ -1431,13 +1409,6 @@ commands:
     steps:
       - ferrocene-checkout:
           llvm-subset: true
-      - when:
-          condition:
-            equal: [<<parameters.os>>, "darwin"]
-          steps:
-            - run:
-                name: Install AWSCLIv2
-                command: brew install awscli
       - setup-uv
       - aws-oidc-auth
       - when:

@@ -1,5 +1,6 @@
 pub unsafe fn init() {}
 
+#[ferrocene::prevalidated]
 pub fn make_handler() -> super::Handler {
     super::Handler::null()
 }

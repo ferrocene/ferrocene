@@ -93,11 +93,13 @@ pub(super) mod id {
 
             pub(super) const CHEAP: bool = true;
 
+            #[ferrocene::prevalidated]
             pub(crate) fn get() -> Option<ThreadId> {
                 let id = ID.get().addr() as u64;
                 ThreadId::from_u64(id)
             }
 
+            #[ferrocene::prevalidated]
             pub(super) fn set(id: ThreadId) {
                 let val = id.as_u64().get();
                 ID.set(ptr::without_provenance_mut(val as usize));
@@ -246,6 +248,7 @@ where
 /// Gets a handle to the thread that invokes it. If the handle stored in thread-
 /// local storage was already destroyed, this creates a new unnamed temporary
 /// handle to allow thread parking in nearly all situations.
+#[ferrocene::prevalidated]
 pub(crate) fn current_or_unnamed() -> Thread {
     let current = CURRENT.get();
     if current > DESTROYED {
@@ -294,6 +297,7 @@ pub fn current() -> Thread {
     }
 }
 
+#[ferrocene::prevalidated]
 #[cold]
 fn init_current(current: *mut ()) -> Thread {
     if current == NONE {

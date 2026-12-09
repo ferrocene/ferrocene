@@ -285,10 +285,12 @@ impl LocalPointer {
         LocalPointer { key: LazyKey::new(dtor) }
     }
 
+    #[ferrocene::prevalidated]
     pub fn get(&'static self) -> *mut () {
         unsafe { get(self.key.force()) as *mut () }
     }
 
+    #[ferrocene::prevalidated]
     pub fn set(&'static self, p: *mut ()) {
         unsafe { set(self.key.force(), p as *mut u8) }
     }

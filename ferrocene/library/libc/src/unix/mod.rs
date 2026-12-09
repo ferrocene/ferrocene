@@ -1414,9 +1414,11 @@ extern "C" {
     ) -> c_int;
     #[ferrocene::prevalidated]
     pub fn pthread_key_delete(key: crate::pthread_key_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_getspecific(key: crate::pthread_key_t) -> *mut c_void;
     #[ferrocene::prevalidated]
     pub fn pthread_setspecific(key: crate::pthread_key_t, value: *const c_void) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_mutex_init(
         lock: *mut crate::pthread_mutex_t,
         attr: *const crate::pthread_mutexattr_t,
@@ -1428,12 +1430,14 @@ extern "C" {
     #[ferrocene::prevalidated]
     pub fn pthread_mutex_unlock(lock: *mut crate::pthread_mutex_t) -> c_int;
 
+    #[ferrocene::prevalidated]
     pub fn pthread_mutexattr_init(attr: *mut crate::pthread_mutexattr_t) -> c_int;
     #[cfg_attr(
         all(target_os = "macos", target_arch = "x86"),
         link_name = "pthread_mutexattr_destroy$UNIX2003"
     )]
     pub fn pthread_mutexattr_destroy(attr: *mut crate::pthread_mutexattr_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_mutexattr_settype(attr: *mut crate::pthread_mutexattr_t, _type: c_int) -> c_int;
 
     #[cfg_attr(
@@ -1445,6 +1449,7 @@ extern "C" {
         cond: *mut crate::pthread_cond_t,
         attr: *const crate::pthread_condattr_t,
     ) -> c_int;
+    #[ferrocene::prevalidated]
     #[cfg_attr(
         all(target_os = "macos", target_arch = "x86"),
         link_name = "pthread_cond_wait$UNIX2003"

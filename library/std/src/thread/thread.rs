@@ -131,6 +131,7 @@ impl Thread {
     ///
     /// Takes no name because passing one into `Thread::new` allocates with the
     /// global allocator, which `thread::current` is documented never to use.
+    #[ferrocene::prevalidated]
     pub(crate) fn new_current(id: ThreadId) -> Thread {
         let thread = Thread::new(id, None);
         thread.set_os_id_to_current();
@@ -162,6 +163,7 @@ impl Thread {
     /// May only be called from the thread to which this handle belongs.
     ///
     /// [`park`]: super::park
+    #[ferrocene::prevalidated]
     pub(crate) unsafe fn park(&self) {
         unsafe { self.inner.as_ref().parker().park() }
     }

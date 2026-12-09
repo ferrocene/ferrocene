@@ -49,6 +49,7 @@ mod key_based {
     /// called, however. And we should make sure that it is called *last*, after dropping all
     /// regular Rust thread-locals. This is done by deferring the execution of a TLS destructor to
     /// the next round of destruction inside the TLS destructors.
+    #[ferrocene::prevalidated]
     pub fn enable() {
         unsafe { set(CLEANUP.force(), DEFER) }
     }

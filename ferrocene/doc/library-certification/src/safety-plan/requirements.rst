@@ -58,7 +58,6 @@ For requirements we will rely on the doc-comments plus the signature of the func
 Doc-comments used as requirements must:
 
 - Describe what the function does.
-- Include one or more examples, which will be executed as doctests.
 - Where applicable, include safety information.
 - Where applicable, include panic information.
 

@@ -162,6 +162,25 @@ pub unsafe fn alloc(layout: Layout) -> *mut u8 {
 /// # Safety
 ///
 /// See [`GlobalAlloc::dealloc`].
+///
+/// # Examples
+///
+/// ```
+/// use std::alloc::{alloc, dealloc, handle_alloc_error, Layout};
+///
+/// unsafe {
+///     let layout = Layout::new::<u16>();
+///     let ptr = alloc(layout);
+///     if ptr.is_null() {
+///         handle_alloc_error(layout);
+///     }
+///
+///     *(ptr as *mut u16) = 42;
+///     assert_eq!(*(ptr as *mut u16), 42);
+///
+///     dealloc(ptr, layout);
+/// }
+/// ```
 #[stable(feature = "global_alloc", since = "1.28.0")]
 #[inline]
 #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
@@ -216,6 +235,36 @@ unsafe fn dealloc_nonnull(ptr: NonNull<u8>, layout: Layout) {
 /// # Safety
 ///
 /// See [`GlobalAlloc::realloc`].
+///
+/// # Examples
+///
+/// ```
+/// use std::alloc::{Layout, alloc, dealloc, handle_alloc_error, realloc};
+///
+/// unsafe {
+///     // Allocate memory for a u16
+///     let layout = Layout::new::<u16>();
+///     let ptr = alloc(layout);
+///     if ptr.is_null() {
+///         handle_alloc_error(layout);
+///     }
+///
+///     // Write the value 42 to that memory
+///     *(ptr as *mut u16) = 42;
+///     assert_eq!(*(ptr as *mut u16), 42);
+///
+///     // Reallocate the memory to be twice as big
+///     let new_size = layout.size() * 2;
+///     let new_ptr = realloc(ptr, layout, new_size);
+///     assert_eq!(*(new_ptr as *mut u16), 42);
+///
+///     // Deallocate the new memory
+///     dealloc(
+///         new_ptr,
+///         Layout::from_size_align(new_size, layout.align()).unwrap(),
+///     );
+/// }
+/// ```
 #[stable(feature = "global_alloc", since = "1.28.0")]
 #[must_use = "losing the pointer will leak memory"]
 #[inline]

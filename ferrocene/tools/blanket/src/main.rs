@@ -84,7 +84,9 @@ struct LineCoverage {
 
 #[derive(Debug, Clone)]
 struct ColumnRange {
+    /// 1-based byte column of the first byte in the region.
     start_col: usize,
+    /// 1-based byte column just past the last byte in the region.
     /// `None` means the region continues past the end of this line.
     end_col: Option<usize>,
     tested: bool,

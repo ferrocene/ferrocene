@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use std::ops::Range;
 use std::path::Path;
 
 use maud::{DOCTYPE, PreEscaped};
@@ -305,13 +306,11 @@ fn tested_mask(line: &str, regions: &[ColumnRange]) -> Vec<bool> {
     // we show it as untested properly and not blindly assume that we cover it.
     let mut by_specificity: Vec<&ColumnRange> = regions.iter().collect();
     by_specificity.sort_by_key(|range| {
-        std::cmp::Reverse(range.end_col.unwrap_or(len).saturating_sub(range.start_col))
+        std::cmp::Reverse(range.end_col.unwrap_or(len + 1).saturating_sub(range.start_col))
     });
 
     for range in by_specificity {
-        let start = floor_char_boundary(line, range.start_col.saturating_sub(1).min(len));
-        let end = ceil_char_boundary(line, range.end_col.unwrap_or(len).min(len)).max(start);
-        tested[start..end].fill(range.tested);
+        tested[byte_range(line, range)].fill(range.tested);
     }
 
     tested
@@ -327,6 +326,17 @@ fn chunk_runs(mask: &[bool], line: &str, offset: usize) -> Vec<(String, bool)> {
             (line[start..offset + local_offset].to_string(), chunk[0])
         })
         .collect()
+}
+
+/// Converts the 1-based columns of `range` into 0-based byte offsets within `line`.
+///
+/// Both `start_col` and `end_col` need shifting by one: `end_col` is already exclusive, but it is
+/// also 1-based.
+fn byte_range(line: &str, range: &ColumnRange) -> Range<usize> {
+    let len = line.len();
+    let start = floor_char_boundary(line, range.start_col.saturating_sub(1).min(len));
+    let end = range.end_col.map_or(len, |end_col| end_col.saturating_sub(1).min(len));
+    start..ceil_char_boundary(line, end).max(start)
 }
 
 fn floor_char_boundary(line: &str, index: usize) -> usize {
@@ -353,13 +363,11 @@ struct BranchSpan {
 }
 
 fn branch_spans_for_line(line: &str, regions: &[ColumnRange]) -> Vec<BranchSpan> {
-    let len = line.len();
     let mut spans: Vec<BranchSpan> = regions
         .iter()
         .filter_map(|range| {
             let info = range.regions.iter().find(|info| info.false_count.is_some())?;
-            let start = floor_char_boundary(line, range.start_col.saturating_sub(1).min(len));
-            let end = ceil_char_boundary(line, range.end_col.unwrap_or(len).min(len)).max(start);
+            let Range { start, end } = byte_range(line, range);
             Some(BranchSpan {
                 start,
                 end,
@@ -511,9 +519,9 @@ mod tests {
         let line = "if cond { covered() } else { uncovered() }";
         let regions = vec![
             range(1, Some(9), true),    // `if cond `
-            range(10, Some(21), true),  // `{ covered() }`
-            range(22, Some(27), true),  // ` else `
-            range(28, Some(42), false), // `{ uncovered() }`
+            range(9, Some(22), true),   // `{ covered() }`
+            range(22, Some(28), true),  // ` else `
+            range(28, Some(43), false), // `{ uncovered() }`
         ];
         let segments = line_segments(line, Some(&regions));
         assert_eq!(
@@ -533,7 +541,7 @@ mod tests {
         let line = "    a && b";
         let regions = vec![
             range(1, None, false),   // whole line, untested
-            range(5, Some(5), true), // `a`
+            range(5, Some(6), true), // `a`
         ];
         let segments = line_segments(line, Some(&regions));
         assert_eq!(
@@ -569,9 +577,9 @@ mod tests {
             2,
             vec![
                 range(5, Some(13), true),   // `if cond `
-                range(14, Some(25), true),  // `{ covered() }`
-                range(26, Some(31), true),  // ` else `
-                range(32, Some(46), false), // `{ uncovered() }`
+                range(13, Some(26), true),  // `{ covered() }`
+                range(26, Some(32), true),  // ` else `
+                range(32, Some(47), false), // `{ uncovered() }`
             ],
         );
 
@@ -605,8 +613,8 @@ mod tests {
     fn branch_spans_cover_each_operand() {
         let line = "a && b";
         let regions = vec![
-            branch_range(1, Some(1), 5, 3), // `a`
-            branch_range(6, Some(6), 5, 0), // `b`
+            branch_range(1, Some(2), 5, 3), // `a`
+            branch_range(6, Some(7), 5, 0), // `b`
         ];
         let spans = branch_spans_for_line(line, &regions);
         let spans: Vec<_> =
@@ -625,8 +633,8 @@ mod tests {
         let line = "a && b";
         let regions = vec![
             range(1, None, true),           // whole line, tested (Code region)
-            branch_range(1, Some(1), 5, 3), // `a`
-            branch_range(6, Some(6), 5, 0), // `b`
+            branch_range(1, Some(2), 5, 3), // `a`
+            branch_range(6, Some(7), 5, 0), // `b`
         ];
         let segments = line_segments(line, Some(&regions));
         assert_eq!(
@@ -671,7 +679,7 @@ mod tests {
             2,
             vec![
                 range(1, None, true),           // whole line, tested
-                branch_range(5, Some(8), 3, 0), // `cond`, true arm hit, false arm never hit
+                branch_range(5, Some(9), 3, 0), // `cond`, true arm hit, false arm never hit
             ],
         );
 

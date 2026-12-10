@@ -47,14 +47,6 @@ Changes
   removed from the certified subset. There is no semantic change, so users can simply replace
   any calls to ``fetch_update`` with ``try_update``.
 
-* Cargo is no longer compiled against libssh2 in order to mitigate against past and future
-  vulnerabilities in libssh2. In order to prevent unexpected behavioral changes, the
-  ``net.git-fetch-with-cli`` Cargo configuration option always defaults to true.
-
-  * As a result, fetching ``git+ssh`` dependencies now requires a git binary in ``PATH``.
-    Discussions with the upstream Rust project suggest that this change aligns with
-    future plans for upstream Cargo releases.
-
 
 Bug fixes
 ---------
@@ -85,6 +77,22 @@ Ferrocene 26.11 Known Problems website. There are now separate pages for
 `rustc <https://problems.ferrocene.dev/product/dev.ferrocene.release.26.11.rustc.html>`_ and
 `core <https://problems.ferrocene.dev/product/dev.ferrocene.release.26.11.core.html>`_.
 
+
+Security fixes
+--------------
+
+* Cargo is no longer compiled against libssh2 in order to mitigate against past and future
+  vulnerabilities in libssh2. In order to prevent unexpected behavioral changes, the
+  ``net.git-fetch-with-cli`` Cargo configuration option always defaults to true.
+
+  * As a result, fetching ``git+ssh`` dependencies now requires a git binary in ``PATH``.
+    Discussions with the upstream Rust project suggest that this change aligns with
+    future plans for upstream Cargo releases.
+
+* The bundled musl libc distribution has been patched to address CVE-2026-6024,
+  CVE-2026-26519, CVE-2026-40200, and CVE-2026-107891. This bundled distribution
+  is linked into all code compiled for the `aarch64-unknown-linux-musl` and
+  `x86_64-unknown-linux-musl` supported targets.
 
 
 Rust changes

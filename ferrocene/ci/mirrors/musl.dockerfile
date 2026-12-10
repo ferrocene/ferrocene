@@ -16,6 +16,9 @@ RUN tar -xf /musl-cross-make.tar.xz -C /musl-cross-make --strip-components=1
 WORKDIR /musl-cross-make
 RUN git checkout fd6be58297ee21fcba89216ccd0d4aca1e3f1c5c # v0.9.11
 
+COPY cve-fixes.patch /cve-fixes.patch
+RUN git apply -v /cve-fixes.patch
+
 ENV LINUX_HEADERS_SITE="https://mirrors.2f30.org/sabotage/tarballs/"
 ENV GNU_SITE="https://gcc.gnu.org/"
 ENV MUSL_VER=1.2.5

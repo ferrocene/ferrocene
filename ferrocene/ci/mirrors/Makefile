@@ -164,6 +164,7 @@ download-musl-cross-src:
 	aws s3 cp s3://ferrocene-ci-artifacts/manual/musl-cross-make/musl-cross-make-$(musl-cross-target-version)-with-source.tar.xz build/musl-cross/musl-cross-make.tar.xz
 
 musl-cross: musl.dockerfile builder-image prepare download-musl-cross-src
+	cp ../../patches/musl/cve-fixes.patch build/musl-cross
 	docker build -t musl-tarballs:$(musl-cross-target-version) --target tarballs --build-arg TARGETVERSION=$(musl-cross-target-version) -f musl.dockerfile build/musl-cross
 	{ \
 		set -xe ; \

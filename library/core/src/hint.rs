@@ -780,6 +780,7 @@ pub const fn unlikely(b: bool) -> bool {
 ///     }
 /// }
 /// ```
+#[ferrocene::prevalidated]
 #[stable(feature = "cold_path", since = "1.95.0")]
 #[rustc_const_stable(feature = "cold_path", since = "1.95.0")]
 #[inline(always)]
@@ -922,7 +923,7 @@ pub enum Locality {
 }
 
 impl Locality {
-    /// Convert to the constant that LLVM associates with a locality.
+    /// Converts to the constant that LLVM associates with a locality.
     const fn to_llvm(self) -> i32 {
         match self {
             Self::L3 => 1,

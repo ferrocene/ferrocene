@@ -1,4 +1,4 @@
-//! Definitions of integer that is known not to equal zero.
+//! Definitions of integers that are known not to equal zero.
 
 use super::{IntErrorKind, ParseIntError, TryFromIntError};
 use crate::clone::{TrivialClone, UseCloned};
@@ -101,7 +101,7 @@ impl_zeroable_primitive!(
 ///
 /// `NonZero<T>` can only be used with some standard library primitive types
 /// (such as `u8`, `i32`, and etc.). The type parameter `T` must implement the
-/// internal trait [`ZeroablePrimitive`], which is currently permanently unstable
+/// internal trait [`ZeroablePrimitive`], which is currently planned to stay permanently unstable
 /// and cannot be implemented by users. Therefore, you cannot use `NonZero<T>`
 /// with your own types, nor can you implement traits for all `NonZero<T>`,
 /// only for concrete types.
@@ -743,7 +743,8 @@ macro_rules! nonzero_integer {
 
             /// Returns the number of leading zeros in the binary representation of `self`.
             ///
-            /// On many architectures, this function can perform better than `leading_zeros()` on the underlying integer type, as special handling of zero can be avoided.
+            /// On many architectures, this function can perform better than `leading_zeros()` on
+            /// the underlying integer type, as special handling of zero can be avoided.
             ///
             /// # Examples
             ///
@@ -774,7 +775,8 @@ macro_rules! nonzero_integer {
             /// Returns the number of trailing zeros in the binary representation
             /// of `self`.
             ///
-            /// On many architectures, this function can perform better than `trailing_zeros()` on the underlying integer type, as special handling of zero can be avoided.
+            /// On many architectures, this function can perform better than `trailing_zeros()` on
+            /// the underlying integer type, as special handling of zero can be avoided.
             ///
             /// # Examples
             ///
@@ -982,8 +984,7 @@ macro_rules! nonzero_integer {
             }
 
             /// Shifts the bits to the right by a specified amount, `n`,
-            /// wrapping the truncated bits to the beginning of the resulting
-            /// integer.
+            /// wrapping the truncated bits to the beginning of the resulting integer.
             ///
             /// Please note this isn't the same operation as the `>>` shifting operator!
             ///
@@ -1029,6 +1030,7 @@ macro_rules! nonzero_integer {
             /// # Some(())
             /// # }
             /// ```
+            #[doc(alias = "reverse_bytes")]
             #[unstable(feature = "nonzero_bitwise", issue = "128281")]
             #[must_use = "this returns the result of the operation, \
                         without modifying the original"]
@@ -1069,8 +1071,7 @@ macro_rules! nonzero_integer {
 
             /// Converts an integer from big endian to the target's endianness.
             ///
-            /// On big endian this is a no-op. On little endian the bytes are
-            /// swapped.
+            /// On big endian this is a no-op. On little endian the bytes are swapped.
             ///
             /// # Examples
             ///
@@ -1102,8 +1103,7 @@ macro_rules! nonzero_integer {
 
             /// Converts an integer from little endian to the target's endianness.
             ///
-            /// On little endian this is a no-op. On big endian the bytes are
-            /// swapped.
+            /// On little endian this is a no-op. On big endian the bytes are swapped.
             ///
             /// # Examples
             ///
@@ -1135,8 +1135,7 @@ macro_rules! nonzero_integer {
 
             /// Converts `self` to big endian from the target's endianness.
             ///
-            /// On big endian this is a no-op. On little endian the bytes are
-            /// swapped.
+            /// On big endian this is a no-op. On little endian the bytes are swapped.
             ///
             /// # Examples
             ///
@@ -1168,8 +1167,7 @@ macro_rules! nonzero_integer {
 
             /// Converts `self` to little endian from the target's endianness.
             ///
-            /// On little endian this is a no-op. On big endian the bytes are
-            /// swapped.
+            /// On little endian this is a no-op. On big endian the bytes are swapped.
             ///
             /// # Examples
             ///
@@ -1205,8 +1203,8 @@ macro_rules! nonzero_integer {
                 UnsignedPrimitive = $Uint,
             }
 
-            /// Multiplies two non-zero integers together.
-            /// Checks for overflow and returns [`None`] on overflow.
+            /// Multiplies two non-zero integers together and returns [`None`] on overflow.
+            ///
             /// As a consequence, the result cannot wrap to zero.
             ///
             /// # Examples
@@ -1245,8 +1243,7 @@ macro_rules! nonzero_integer {
                 }
             }
 
-            /// Multiplies two non-zero integers together, panicking if
-            /// overflow occurs.
+            /// Multiplies two non-zero integers together, panicking if overflow occurs.
             ///
             /// # Panics
             ///
@@ -1272,7 +1269,7 @@ macro_rules! nonzero_integer {
             /// # }
             /// ```
             ///
-            /// The following panics because of overflow:
+            /// The following example panics because of overflow:
             ///
             /// ```should_panic
             /// #![feature(nonzero_strict_ops)]
@@ -1306,7 +1303,8 @@ macro_rules! nonzero_integer {
             }
 
             /// Multiplies two non-zero integers together.
-            #[doc = concat!("Return [`NonZero::<", stringify!($Int), ">::MAX`] on overflow.")]
+            ///
+            #[doc = concat!("Returns [`NonZero::<", stringify!($Int), ">::MAX`] on overflow.")]
             ///
             /// # Examples
             ///
@@ -1343,6 +1341,7 @@ macro_rules! nonzero_integer {
 
             /// Multiplies two non-zero integers together,
             /// assuming overflow cannot occur.
+            ///
             /// Overflow is unchecked, and it is undefined behavior to overflow
             /// *even if the result would wrap to a non-zero value*.
             ///
@@ -1381,8 +1380,8 @@ macro_rules! nonzero_integer {
                 unsafe { Self::new_unchecked(self.get().unchecked_mul(other.get())) }
             }
 
-            /// Raises non-zero value to an integer power.
-            /// Checks for overflow and returns [`None`] on overflow.
+            /// Raises non-zero value to an integer power and returns [`None`] on overflow.
+            ///
             /// As a consequence, the result cannot wrap to zero.
             ///
             /// # Examples
@@ -1421,8 +1420,7 @@ macro_rules! nonzero_integer {
                 }
             }
 
-            /// Raises a non-zero value to an integer power, panicking if
-            /// overflow occurs.
+            /// Raises a non-zero value to an integer power, panicking if overflow occurs.
             ///
             /// # Panics
             ///
@@ -1480,7 +1478,7 @@ macro_rules! nonzero_integer {
                 unsafe { Self::new_unchecked(self.get().strict_pow(exp)) }
             }
 
-            /// Raise non-zero value to an integer power.
+            /// Raises a non-zero value to an integer power.
             #[doc = sign_dependent_expr!{
                 $signedness ?
                 if signed {
@@ -1886,8 +1884,7 @@ macro_rules! nonzero_integer_signedness_dependent_methods {
         SignedPrimitive = $Sint:ty,
         UnsignedPrimitive = $Uint:ty,
     ) => {
-        /// The smallest value that can be represented by this non-zero
-        /// integer type, 1.
+        /// The smallest value that can be represented by this non-zero integer type: 1.
         ///
         /// # Examples
         ///
@@ -1899,8 +1896,7 @@ macro_rules! nonzero_integer_signedness_dependent_methods {
         #[stable(feature = "nonzero_min_max", since = "1.70.0")]
         pub const MIN: Self = Self::new(1).unwrap();
 
-        /// The largest value that can be represented by this non-zero
-        /// integer type,
+        /// The largest value that can be represented by this non-zero integer type,
         #[doc = concat!("equal to [`", stringify!($Int), "::MAX`].")]
         ///
         /// # Examples
@@ -1913,8 +1909,8 @@ macro_rules! nonzero_integer_signedness_dependent_methods {
         #[stable(feature = "nonzero_min_max", since = "1.70.0")]
         pub const MAX: Self = Self::new(<$Int>::MAX).unwrap();
 
-        /// Adds an unsigned integer to a non-zero value.
-        /// Checks for overflow and returns [`None`] on overflow.
+        /// Adds an unsigned integer to a non-zero value and returns [`None`] on overflow.
+        ///
         /// As a consequence, the result cannot wrap to zero.
         ///
         ///
@@ -1954,8 +1950,7 @@ macro_rules! nonzero_integer_signedness_dependent_methods {
             }
         }
 
-        /// Adds an unsigned integer to a non-zero value, panicking
-        /// if overflow occurs.
+        /// Adds an unsigned integer to a non-zero value, panicking if overflow occurs.
         ///
         /// # Panics
         ///
@@ -2048,8 +2043,8 @@ macro_rules! nonzero_integer_signedness_dependent_methods {
             unsafe { Self::new_unchecked(self.get().saturating_add(other)) }
         }
 
-        /// Adds an unsigned integer to a non-zero value,
-        /// assuming overflow cannot occur.
+        /// Adds an unsigned integer to a non-zero value, assuming overflow cannot occur.
+        ///
         /// Overflow is unchecked, and it is undefined behavior to overflow
         /// *even if the result would wrap to a non-zero value*.
         ///
@@ -2119,6 +2114,7 @@ macro_rules! nonzero_integer_signedness_dependent_methods {
         }
 
         /// Returns the smallest power of two greater than or equal to `self`.
+        ///
         /// Checks for overflow and returns [`None`]
         /// if the next power of two is greater than the type’s maximum value.
         /// As a consequence, the result cannot wrap to zero.
@@ -2410,6 +2406,7 @@ macro_rules! nonzero_integer_signedness_dependent_methods {
         pub const MAX: Self = Self::new(<$Int>::MAX).unwrap();
 
         /// Computes the absolute value of self.
+        ///
         #[doc = concat!("See [`", stringify!($Int), "::abs`]")]
         /// for documentation on overflow behavior.
         ///
@@ -2438,9 +2435,9 @@ macro_rules! nonzero_integer_signedness_dependent_methods {
             unsafe { Self::new_unchecked(self.get().abs()) }
         }
 
-        /// Checked absolute value.
-        /// Checks for overflow and returns [`None`] if
+        /// Computes the absolute value of self or returns [`None`] if
         #[doc = concat!("`self == NonZero::<", stringify!($Int), ">::MIN`.")]
+        ///
         /// The result cannot be zero.
         ///
         /// # Example
@@ -2473,9 +2470,11 @@ macro_rules! nonzero_integer_signedness_dependent_methods {
             }
         }
 
-        /// Computes the absolute value of self,
-        /// with overflow information, see
+        /// Computes the absolute value of self, with overflow information.
+        ///
+        /// See
         #[doc = concat!("[`", stringify!($Int), "::overflowing_abs`].")]
+        /// for more information.
         ///
         /// # Example
         ///
@@ -2573,8 +2572,7 @@ macro_rules! nonzero_integer_signedness_dependent_methods {
             unsafe { Self::new_unchecked(self.get().wrapping_abs()) }
         }
 
-        /// Computes the absolute value of self
-        /// without any wrapping or panicking.
+        /// Computes the absolute value of self without any wrapping or panicking.
         ///
         /// # Example
         ///
@@ -2605,8 +2603,7 @@ macro_rules! nonzero_integer_signedness_dependent_methods {
             unsafe { NonZero::new_unchecked(self.get().unsigned_abs()) }
         }
 
-        /// Returns `true` if `self` is positive and `false` if the
-        /// number is negative.
+        /// Returns `true` if `self` is positive and `false` if the number is negative.
         ///
         /// # Example
         ///
@@ -2631,8 +2628,7 @@ macro_rules! nonzero_integer_signedness_dependent_methods {
             self.get().is_positive()
         }
 
-        /// Returns `true` if `self` is negative and `false` if the
-        /// number is positive.
+        /// Returns `true` if `self` is negative and `false` if the number is positive.
         ///
         /// # Example
         ///

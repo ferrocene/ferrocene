@@ -941,6 +941,10 @@ impl CommandLineStep for Priroda {
     fn run(self, builder: &Builder<'_>) {
         let host = builder.sess.host_target;
         let target = self.target;
+        if target != host {
+            builder.info(&format!("skipping Priroda tests for non-host target {target}"));
+            return;
+        }
         let stage = builder.top_stage;
 
         // Priroda tests run under Miri, so reuse the Miri binary and sysroot.
@@ -970,7 +974,8 @@ impl CommandLineStep for Priroda {
 
         cargo.env("MIRI_SYSROOT", &miri_sysroot);
         cargo.env("MIRI_HOST_SYSROOT", &host_sysroot);
-        cargo.env("MIRI_TEST_TARGET", target.rustc_target_arg());
+        // Keep `MIRI_TEST_TARGET` unset so the harness doesn't invoke `rustc` from `PATH`.
+        cargo.env_remove("MIRI_TEST_TARGET");
 
         {
             let _guard = builder.msg_test("priroda", target, target_compiler.stage);
@@ -1350,6 +1355,7 @@ impl CommandLineStep for StdarchGenCheck {
         run_gen("-p", "stdarch-gen-loongarch", &[OsStr::new("lsx")]);
         run_gen("-p", "stdarch-gen-loongarch", &[OsStr::new("lasx")]);
         run_gen("-p", "stdarch-gen-hexagon", &[]);
+        run_gen("-p", "stdarch-gen-riscv", &[]);
     }
 }
 
@@ -3490,7 +3496,7 @@ fn markdown_test(builder: &Builder<'_>, compiler: Compiler, markdown: &Path) -> 
     builder.do_if_verbose(|| println!("doc tests for: {}", markdown.display()));
     let mut cmd = builder.rustdoc_cmd(compiler);
     builder.add_rust_test_threads(&mut cmd);
-    // FIXME(#160895): While the new solver is enabled by default on nightly,
+    // FIXME(#160895): While the new solver is already enabled by default,
     // we don't want to use it in our tests for now.
     cmd.arg("-Znext-solver=coherence");
     // allow for unstable options such as new editions
@@ -3580,7 +3586,7 @@ pub(crate) fn run_cargo_test<'a>(
         _ => compiler.stage + 1,
     };
 
-    // FIXME(#160895): While the new solver is enabled by default on nightly,
+    // FIXME(#160895): While the new solver is already enabled by default,
     // we don't want to use it in our tests for now.
     cargo.rustdocflag("-Znext-solver=coherence");
 

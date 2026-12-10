@@ -4,7 +4,7 @@ fn main() {
     let x = true;
     let y = 1;
     let z = x + y;
-    //~^ ERROR cannot add `{integer}` to `bool`
+    //~^ ERROR: cannot add `{integer}` to `bool`
 }
 
 // ferrocene-annotations: fls_1k9mkv7rbezi

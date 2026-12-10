@@ -490,10 +490,6 @@ impl Error {
             ErrorData::Os(code) => is_interrupted(code),
             ErrorData::Custom(c) => c.kind == ErrorKind::Interrupted,
             ErrorData::Simple(kind) => kind == ErrorKind::Interrupted,
-            #[allow(
-                ferrocene::unvalidated,
-                reason = "false-positive: `<ErrorKind as core::cmp::PartialEq>::eq` is unvalidated"
-            )]
             ErrorData::SimpleMessage(m) => m.kind == ErrorKind::Interrupted,
         }
     }

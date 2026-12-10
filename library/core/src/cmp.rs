@@ -2428,13 +2428,9 @@ mod impls {
             self | other
         }
 
-        #[inline]
-<<<<<<< ferrocene/main
         #[ferrocene::prevalidated]
-||||||| 0d33ea90122
-=======
+        #[inline]
         #[track_caller]
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
         fn clamp(self, min: bool, max: bool) -> bool {
             const_assert!(
                 min <= max,

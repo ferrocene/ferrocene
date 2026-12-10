@@ -1947,6 +1947,7 @@ impl<'a> Formatter<'a> {
     }
 
     // Non-inlined part of `pad_integral`.
+    #[ferrocene::prevalidated]
     #[inline(never)]
     fn pad_integral_slow(&mut self, is_nonnegative: bool, prefix: &str, buf: &str) -> Result {
         let mut width = buf.len();

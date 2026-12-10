@@ -36,7 +36,10 @@ pub struct Finder {
 /// when the newly-bumped stage 0 compiler now knows about the formerly-missing targets.
 const STAGE0_MISSING_TARGETS: &[&str] = &[
     "aarch64-unknown-serenity",
-<<<<<<< ferrocene/main
+    "aarch64-vega-linux-gnu",
+    "arm64ec-pc-windows-gnullvm",
+    "armv7-vega-linux-gnueabihf",
+    "x86_64-vega-linux-gnu",
     // Ferrocene additions
     "aarch64-unknown-ferrocene.facade",
     "aarch64r82-unknown-ferrocene.facade",
@@ -49,15 +52,6 @@ const STAGE0_MISSING_TARGETS: &[&str] = &[
     "thumbv7em-ferrocene.facade-eabihf",
     "thumbv8m.main-ferrocene.facade-eabi",
     "thumbv8m.main-ferrocene.facade-eabihf",
-||||||| 0d33ea90122
-    // just a dummy comment so the list doesn't get onelined
-=======
-    // just a dummy comment so the list doesn't get onelined
-    "aarch64-vega-linux-gnu",
-    "arm64ec-pc-windows-gnullvm",
-    "armv7-vega-linux-gnueabihf",
-    "x86_64-vega-linux-gnu",
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
 ];
 
 /// Minimum version threshold for libstdc++ required when using prebuilt LLVM

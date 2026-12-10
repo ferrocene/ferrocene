@@ -58,12 +58,8 @@ pub(crate) struct TomlConfig {
     pub(super) rust: Option<Rust>,
     pub(super) target: Option<HashMap<String, TomlTarget>>,
     pub(super) dist: Option<Dist>,
-<<<<<<< ferrocene/main
     pub(super) ferrocene: Option<Ferrocene>,
-||||||| 0d33ea90122
-=======
     pub(super) perf: Option<Perf>,
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
     pub(super) pgo: Option<Pgo>,
     pub(super) profile: Option<String>,
     pub(super) include: Option<Vec<PathBuf>>,

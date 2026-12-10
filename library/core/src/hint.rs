@@ -780,6 +780,7 @@ pub const fn unlikely(b: bool) -> bool {
 ///     }
 /// }
 /// ```
+#[ferrocene::prevalidated]
 #[stable(feature = "cold_path", since = "1.95.0")]
 #[rustc_const_stable(feature = "cold_path", since = "1.95.0")]
 #[inline(always)]

@@ -29,11 +29,6 @@ fn main() {
     //~| ERROR mismatched types
     let _ = if true { true } else { false } && true; // ok
 }
-<<<<<<< ferrocene/main
-// ferrocene-annotations: fls_1pg5ig740tg1
-// Expression Statements
-||||||| 0d33ea90122
-=======
 
 mod assign_op {
     fn foo() -> i32 {
@@ -129,4 +124,6 @@ mod assign_op {
         //~| ERROR invalid left-hand side of assignment
     }
 }
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
+
+// ferrocene-annotations: fls_1pg5ig740tg1
+// Expression Statements

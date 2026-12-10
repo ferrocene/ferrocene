@@ -13,15 +13,8 @@ use clap::Parser;
 use crate::common::{CodegenBackend, CompareMode, Config, ForcePassMode, TestMode, TestSuite};
 use crate::edition::Edition;
 use crate::{
-<<<<<<< ferrocene/main
-    debuggers, directives, discovery, executor, ferrocene_annotations, help, panic_hook,
-    raise_fd_limit, warning,
-||||||| 0d33ea90122
-    debuggers, directives, discovery, executor, help, panic_hook, raise_fd_limit, warning,
-=======
-    debuggers, directives, disable_error_reporting, discovery, executor, fatal, help, panic_hook,
-    raise_fd_limit, warning,
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
+    debuggers, directives, disable_error_reporting, discovery, executor, fatal,
+    ferrocene_annotations, help, panic_hook, raise_fd_limit, warning,
 };
 
 pub fn main() {

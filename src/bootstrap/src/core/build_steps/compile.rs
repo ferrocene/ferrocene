@@ -566,7 +566,19 @@ fn copy_self_contained_objects(
             builder.copy_link(&src, &dst, FileType::NativeLibrary);
             target_deps.push((dst, DependencyType::TargetSelfContained));
         }
-<<<<<<< ferrocene/main
+    } else if target.ends_with("-qtee")
+        && let Some(srcdir) = builder.qtee_libdir(target)
+    {
+        for &obj in &["applib.lib", "common_applib.o", "libcmnlib.so"] {
+            copy_and_stamp(
+                builder,
+                &libdir_self_contained,
+                &srcdir,
+                obj,
+                &mut target_deps,
+                DependencyType::TargetSelfContained,
+            );
+        }
     } else if target.needs_secret_sauce() {
         // ferrocene addition
         let srcdir = builder.ensure(SecretSauceArtifacts { target });
@@ -581,22 +593,6 @@ fn copy_self_contained_objects(
                 DependencyType::TargetSelfContained,
             );
         }
-||||||| 0d33ea90122
-=======
-    } else if target.ends_with("-qtee")
-        && let Some(srcdir) = builder.qtee_libdir(target)
-    {
-        for &obj in &["applib.lib", "common_applib.o", "libcmnlib.so"] {
-            copy_and_stamp(
-                builder,
-                &libdir_self_contained,
-                &srcdir,
-                obj,
-                &mut target_deps,
-                DependencyType::TargetSelfContained,
-            );
-        }
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
     }
 
     target_deps

@@ -245,6 +245,7 @@ fn install_sigaltstack() -> Handler {
 /// # Safety
 /// Must only be called with a pointer returned by `make_handler`, and only
 /// once per `Handler`.
+#[ferrocene::prevalidated]
 pub unsafe fn drop_handler(data: *mut libc::c_void) {
     if cfg!(panic = "immediate-abort") || !NEED_ALTSTACK.load(Ordering::Relaxed) {
         debug_assert!(data.is_null());

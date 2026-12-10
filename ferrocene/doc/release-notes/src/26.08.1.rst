@@ -4,7 +4,7 @@
 Ferrocene 26.08.1
 =================
 
-This is a security releases that addresses security vulnerabilities in libssh2
+This is a security release that addresses security vulnerabilities in libssh2
 and musl libc, which are distributed with the Ferrocene toolchain.
 
 musl libc

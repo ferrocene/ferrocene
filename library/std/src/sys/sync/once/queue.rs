@@ -246,6 +246,7 @@ impl Once {
 /// A type to guard against the unwinds of stacks that nodes are located on due to panics.
 struct PanicGuard;
 
+#[ferrocene::prevalidated]
 impl Drop for PanicGuard {
     fn drop(&mut self) {
         rtabort!("tried to drop node in intrusive list.");
@@ -321,6 +322,7 @@ impl fmt::Debug for Once {
     }
 }
 
+#[ferrocene::prevalidated]
 impl Drop for WaiterQueue<'_> {
     fn drop(&mut self) {
         // Swap out our state with however we finished.

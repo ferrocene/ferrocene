@@ -1423,6 +1423,7 @@ extern "C" {
         lock: *mut crate::pthread_mutex_t,
         attr: *const crate::pthread_mutexattr_t,
     ) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_mutex_destroy(lock: *mut crate::pthread_mutex_t) -> c_int;
     #[ferrocene::prevalidated]
     pub fn pthread_mutex_lock(lock: *mut crate::pthread_mutex_t) -> c_int;
@@ -1432,6 +1433,7 @@ extern "C" {
 
     #[ferrocene::prevalidated]
     pub fn pthread_mutexattr_init(attr: *mut crate::pthread_mutexattr_t) -> c_int;
+    #[ferrocene::prevalidated]
     #[cfg_attr(
         all(target_os = "macos", target_arch = "x86"),
         link_name = "pthread_mutexattr_destroy$UNIX2003"

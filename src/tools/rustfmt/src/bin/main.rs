@@ -28,6 +28,9 @@ const BUG_REPORT_URL: &str = "https://github.com/ferrocene/ferrocene/issues/new"
 extern crate rustc_driver;
 extern crate rustc_session;
 
+// Override the C allocator in the same way that the `rustc` binary would do.
+rustc_driver::override_c_allocator_in_binary!();
+
 use rustc_session::EarlyDiagCtxt;
 use rustc_session::output::ErrorOutputType;
 

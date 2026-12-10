@@ -1938,6 +1938,12 @@
 <core::num::niche_types::Nanoseconds as core::default::Default>::default
 <core::num::niche_types::Nanoseconds as core::fmt::Debug>::fmt
 <core::num::niche_types::Nanoseconds as core::hash::Hash>::hash
+<core::num::niche_types::NonAsciiCodePoint as core::clone::Clone>::clone
+<core::num::niche_types::NonAsciiCodePoint as core::cmp::Ord>::cmp
+<core::num::niche_types::NonAsciiCodePoint as core::cmp::PartialEq>::eq
+<core::num::niche_types::NonAsciiCodePoint as core::cmp::PartialOrd>::partial_cmp
+<core::num::niche_types::NonAsciiCodePoint as core::fmt::Debug>::fmt
+<core::num::niche_types::NonAsciiCodePoint as core::hash::Hash>::hash
 <core::num::niche_types::NonZeroCharInner as core::clone::Clone>::clone
 <core::num::niche_types::NonZeroCharInner as core::cmp::Ord>::cmp
 <core::num::niche_types::NonZeroCharInner as core::cmp::PartialEq>::eq
@@ -6122,6 +6128,9 @@ core::cmp::impls::<impl core::cmp::Ord for !>::cmp
 core::cmp::impls::<impl core::cmp::Ord for &A>::cmp
 core::cmp::impls::<impl core::cmp::Ord for ()>::cmp
 core::cmp::impls::<impl core::cmp::Ord for bool>::clamp
+core::cmp::impls::<impl core::cmp::Ord for bool>::clamp::do_panic
+core::cmp::impls::<impl core::cmp::Ord for bool>::clamp::do_panic::compiletime
+core::cmp::impls::<impl core::cmp::Ord for bool>::clamp::do_panic::runtime
 core::cmp::impls::<impl core::cmp::Ord for bool>::cmp
 core::cmp::impls::<impl core::cmp::Ord for bool>::max
 core::cmp::impls::<impl core::cmp::Ord for bool>::min
@@ -6670,7 +6679,8 @@ core::fmt::Formatter::<'a>::options
 core::fmt::Formatter::<'a>::pad
 core::fmt::Formatter::<'a>::pad_formatted_parts
 core::fmt::Formatter::<'a>::pad_integral
-core::fmt::Formatter::<'a>::pad_integral::write_prefix
+core::fmt::Formatter::<'a>::pad_integral_slow
+core::fmt::Formatter::<'a>::pad_integral_slow::write_prefix
 core::fmt::Formatter::<'a>::padding
 core::fmt::Formatter::<'a>::precision
 core::fmt::Formatter::<'a>::sign
@@ -6974,6 +6984,7 @@ core::hash::impls::<impl core::hash::Hash for usize>::hash_slice
 core::hint::assert_unchecked
 core::hint::assert_unchecked::precondition_check
 core::hint::black_box
+core::hint::cold_path
 core::hint::select_unpredictable
 core::hint::spin_loop
 core::hint::unreachable_unchecked
@@ -8224,6 +8235,9 @@ core::num::niche_types::I64NotAllOnes::new_unchecked
 core::num::niche_types::Nanoseconds::as_inner
 core::num::niche_types::Nanoseconds::new
 core::num::niche_types::Nanoseconds::new_unchecked
+core::num::niche_types::NonAsciiCodePoint::as_inner
+core::num::niche_types::NonAsciiCodePoint::new
+core::num::niche_types::NonAsciiCodePoint::new_unchecked
 core::num::niche_types::NonZeroCharInner::as_inner
 core::num::niche_types::NonZeroCharInner::new
 core::num::niche_types::NonZeroCharInner::new_unchecked

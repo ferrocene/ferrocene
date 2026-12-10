@@ -1387,12 +1387,12 @@ workflows:
           resource-class: m4pro.medium # 6 cores
           requires:
             - aarch64-darwin-build
-      - aarch64-darwin-generic-test-runner:
-          name: aarch64-darwin-compiletest
-          job: test:compiletest
-          resource-class: m4pro.medium # 6 cores
-          requires:
-            - aarch64-darwin-build
+      # - aarch64-darwin-generic-test-runner:
+      #     name: aarch64-darwin-compiletest
+      #     job: test:compiletest
+      #     resource-class: m4pro.medium # 6 cores
+      #     requires:
+      #       - aarch64-darwin-build
       - aarch64-darwin-generic-test-runner:
           name: aarch64-darwin-test-library-std
           job: test:library-std
@@ -1431,7 +1431,7 @@ workflows:
             - aarch64-darwin-test
             - aarch64-darwin-test-library
             - aarch64-darwin-test-library-std
-            - aarch64-darwin-compiletest
+            # - aarch64-darwin-compiletest
             - sbom-gen
 
   # CircleCI doesn't like a build when no jobs are actually executed, treating

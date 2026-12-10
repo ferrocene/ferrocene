@@ -202,7 +202,6 @@ pub fn decode_error_kind(errno: i32) -> io::ErrorKind {
 pub fn format_error(errno: i32, f: &mut fmt::Formatter<'_>) -> fmt::Result {
     const TMPBUF_SZ: usize = if cfg!(target_os = "wasi") { 1024 } else { 128 };
 
-    #[allow(ferrocene::unvalidated, reason = "false-positive")]
     unsafe extern "C" {
         #[ferrocene::prevalidated]
         #[cfg_attr(
@@ -232,7 +231,10 @@ pub fn format_error(errno: i32, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let p = p as *const _;
         // We can't always expect a UTF-8 environment. When we don't get that luxury,
         // it's better to give a low-quality error message than none at all.
-        #[allow(ferrocene::unvalidated, reason = "false-positive")]
+        #[allow(
+            ferrocene::unvalidated,
+            reason = "false-positive: validated function possibly calls an unvalidated method"
+        )]
         {
             write!(f, "{}", CStr::from_ptr(p).display())
         }

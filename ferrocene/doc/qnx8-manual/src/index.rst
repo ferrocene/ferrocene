@@ -30,6 +30,13 @@ QNX 8 Manual
    rustc/aarch64-unknown-qnx
    rustc/x86_64-pc-qnx
 
+.. toctree::
+   :caption: Library coverage reports:
+   :numbered:
+   :maxdepth: 2
+
+   coverage/index
+
 Indices and tables
 ------------------
 

@@ -9571,6 +9571,7 @@ std::sys::pal::unix::cvt_nz
 std::sys::pal::unix::stack_overflow::Handler::new
 std::sys::pal::unix::stack_overflow::Handler::null
 std::sys::pal::unix::stack_overflow::handler_signal::current_guard
+std::sys::pal::unix::stack_overflow::handler_signal::drop_handler
 std::sys::pal::unix::stack_overflow::handler_signal::get_stack
 std::sys::pal::unix::stack_overflow::handler_signal::install_sigaltstack
 std::sys::pal::unix::stack_overflow::handler_signal::make_handler

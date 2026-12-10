@@ -78,9 +78,6 @@ impl Drop for Handler {
             return;
         }
 
-        #[allow(ferrocene::unvalidated, reason = "defer validating platform-specifics")]
-        unsafe {
-            imp::drop_handler(self.data)
-        };
+        unsafe { imp::drop_handler(self.data) };
     }
 }

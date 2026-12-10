@@ -9163,6 +9163,7 @@ core::sync::atomic::Atomic::<*mut T>::get_mut
 core::sync::atomic::Atomic::<*mut T>::load
 core::sync::atomic::Atomic::<*mut T>::new
 core::sync::atomic::Atomic::<*mut T>::store
+core::sync::atomic::Atomic::<*mut T>::swap
 core::sync::atomic::Atomic::<bool>::compare_exchange
 core::sync::atomic::Atomic::<bool>::fetch_and
 core::sync::atomic::Atomic::<bool>::fetch_or

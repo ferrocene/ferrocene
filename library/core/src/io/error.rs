@@ -716,6 +716,7 @@ impl CustomOwner {
     }
 
     #[allow(dead_code, reason = "only used for unpacked representation")]
+    #[ferrocene::prevalidated]
     fn custom_ref(&self) -> &Custom {
         // SAFETY:
         // `from_raw` ensures `0` is a valid pointer up to a static lifetime

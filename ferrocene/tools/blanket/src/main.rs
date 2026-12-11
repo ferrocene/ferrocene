@@ -261,8 +261,11 @@ impl FunctionCoverage {
 fn has_untested_branch(regions: &BTreeMap<usize, Vec<ColumnRange>>) -> bool {
     regions.values().flatten().any(|range| {
         range.regions.iter().any(|info| {
+            // In function where you hit `panic!` before a condition
+            // the initial counters for `Branch` region may be `-1`.
+            // So we check for negatives, too.
             matches!(info.kind, RegionKind::Branch | RegionKind::MCDCBranch)
-                && (info.true_count == 0 || info.false_count.unwrap_or(0) == 0)
+                && (info.true_count <= 0 || info.false_count.unwrap_or(0) <= 0)
         })
     })
 }
@@ -1005,6 +1008,19 @@ mod tests {
             // The branch still counts.
             assert_eq!(coverage.status, FunctionCoverageStatus::PartiallyTested);
             assert_eq!(coverage.branches, BranchCoverage { tested: 1, untested: 1, annotated: 0 });
+        }
+    }
+
+    #[test]
+    fn negative_branch_count_is_not_tested() {
+        for (true_count, false_count) in [(-1, 1), (1, -1)] {
+            let coverage = coverage_with_annotations(
+                "negative-count",
+                &[(1, 1), (4, 1)],
+                &[(4, true_count, false_count)],
+                &mut vec![],
+            );
+            assert_eq!(coverage.status, FunctionCoverageStatus::PartiallyTested);
         }
     }
 }

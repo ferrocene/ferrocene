@@ -48,6 +48,18 @@ function mergeByPath(sorted, toInsert) {
 let currentQuery = "";
 let annotatedIsTested = false;
 
+function formatCoverage(tested, untested, unit) {
+    const total = tested + untested;
+    // Search can have no results, or only find functions that don't have any branches.
+    // Don't show 100% in this case.
+    if (total === 0) {
+        return `n/a (0/0 ${unit})`;
+    }
+    // Round down, so that incomplete coverage is never shown as 100%.
+    const percentage = Math.floor((tested * 10000) / total) / 100;
+    return `${percentage.toFixed(2)}% (${tested}/${total} ${unit})`;
+}
+
 function onSearch() {
     const matcher = new RegExp(currentQuery);
     let numLinesTested = 0;
@@ -109,21 +121,16 @@ function onSearch() {
             .querySelector(".count").textContent = numFunctions.toString();
     }
 
-    const totalLines = numLinesTested + numLinesUntested;
-    let percentileLinesTested = 100.0;
-    if (totalLines > 0) {
-        percentileLinesTested = (numLinesTested / totalLines) * 100.0;
-    }
-    document.querySelector(".line-coverage").textContent =
-        `${percentileLinesTested.toFixed(2)}% (${numLinesTested}/${totalLines} lines)`;
-
-    const totalBranches = numBranchesTested + numBranchesUntested;
-    let percentileBranchesTested = 100.0;
-    if (totalBranches > 0) {
-        percentileBranchesTested = (numBranchesTested / totalBranches) * 100.0;
-    }
-    document.querySelector(".branch-coverage").textContent =
-        `${percentileBranchesTested.toFixed(2)}% (${numBranchesTested}/${totalBranches} branches)`;
+    document.querySelector(".line-coverage").textContent = formatCoverage(
+        numLinesTested,
+        numLinesUntested,
+        "lines",
+    );
+    document.querySelector(".branch-coverage").textContent = formatCoverage(
+        numBranchesTested,
+        numBranchesUntested,
+        "branches",
+    );
 }
 
 function main() {

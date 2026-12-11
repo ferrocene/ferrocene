@@ -15,15 +15,15 @@ const JS: &str = include_str!("../assets/html_report.js");
 pub(crate) fn generate(
     coverage: &[FunctionCoverage],
     sources: &Path,
-) -> std::io::Result<PreEscaped<std::string::String>> {
+) -> anyhow::Result<PreEscaped<std::string::String>> {
     let mut functions = Vec::with_capacity(coverage.len());
     for function in coverage {
         let fragment = generate_function(function, sources)?;
         functions.push(fragment);
     }
 
-    let mut num_lines_tested: f64 = 0.0;
-    let mut num_lines_untested: f64 = 0.0;
+    let mut num_lines_tested: usize = 0;
+    let mut num_lines_untested: usize = 0;
     let mut num_branches_tested: usize = 0;
     let mut num_branches_untested: usize = 0;
     let mut fully_tested = vec![];
@@ -40,9 +40,9 @@ pub(crate) fn generate(
 
         for (_, status) in &function.lines.lines {
             match status {
-                LineCoverageStatus::Tested => num_lines_tested += 1.0,
+                LineCoverageStatus::Tested => num_lines_tested += 1,
                 LineCoverageStatus::Untested | LineCoverageStatus::Annotated => {
-                    num_lines_untested += 1.0
+                    num_lines_untested += 1
                 }
                 LineCoverageStatus::Ignored => (),
             }
@@ -62,13 +62,14 @@ pub(crate) fn generate(
     let fully_ignored_class = FunctionCoverageStatus::FullyIgnored.to_css_class();
 
     let total_lines = num_lines_tested + num_lines_untested;
-    let percentile_lines_tested = (num_lines_tested / (total_lines)) * 100.0;
     let total_branches = num_branches_tested + num_branches_untested;
-    let percentile_branches_tested = if total_branches > 0 {
-        (num_branches_tested as f64 / total_branches as f64) * 100.0
-    } else {
-        100.0
-    };
+    // Don't generate a report if there's nothing to report on: this means that something went wrong
+    // when coverage was measured.
+    anyhow::ensure!(total_lines > 0, "coverage data has no lines");
+    anyhow::ensure!(
+        total_branches > 0,
+        "coverage data has no branches, were the binaries built with `-Zcoverage-options=condition`?"
+    );
     let summary = maud::html!(
         header {
             div class="header-title" {
@@ -83,10 +84,10 @@ pub(crate) fn generate(
         }
         div class="coverage-summary" {
             h1 class="line-coverage" {
-                (format!("{percentile_lines_tested:.2}% ({num_lines_tested}/{total_lines} lines)"))
+                (format_coverage(num_lines_tested, total_lines, "lines"))
             }
             h1 class="branch-coverage" {
-                (format!("{percentile_branches_tested:.2}% ({num_branches_tested}/{total_branches} branches)"))
+                (format_coverage(num_branches_tested, total_branches, "branches"))
             }
         }
         div class="instructions" {
@@ -143,6 +144,13 @@ pub(crate) fn generate(
         }
     );
     Ok(html)
+}
+
+/// `total` can't be zero.
+fn format_coverage(tested: usize, total: usize, unit: &str) -> String {
+    // Round down, so that incomplete coverage is never shown as 100%.
+    let hundredths = tested * 10_000 / total;
+    format!("{}.{:02}% ({tested}/{total} {unit})", hundredths / 100, hundredths % 100)
 }
 
 fn generate_section(
@@ -976,5 +984,53 @@ id(id(
         let regions = vec![branch_range(1, Some(7), 1, 2), branch_range(6, Some(8), 3, 4)];
         let html = render_line("split-space", "a && b  ", regions, LineCoverageStatus::Tested);
         assert_eq!(html.matches(r#"title="true: 3""#).count(), 1);
+    }
+
+    /// Generates a report with a single one-line function.
+    fn report(
+        test_name: &str,
+        status: LineCoverageStatus,
+        branches: BranchCoverage,
+    ) -> Result<String, String> {
+        let dir =
+            std::env::temp_dir().join(format!("blanket-test-{test_name}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("lib.rs"), "fn f() {}").unwrap();
+
+        let function = FunctionCoverage::new(
+            "f".to_string(),
+            "lib.rs".into(),
+            crate::LineCoverage { lines: vec![(1, status)] },
+            std::collections::BTreeMap::new(),
+            Annotated::Not,
+            branches,
+        );
+        let result = generate(&[function], &dir);
+        std::fs::remove_dir_all(&dir).ok();
+        result.map(|html| html.into_string()).map_err(|error| error.to_string())
+    }
+
+    #[test]
+    fn report_without_lines_is_an_error() {
+        let branches = BranchCoverage { tested: 1, untested: 0, annotated: 0 };
+        let error =
+            report("no-lines", LineCoverageStatus::Ignored, branches).map(drop).unwrap_err();
+        assert!(error.contains("no lines"), "{error}");
+    }
+
+    #[test]
+    fn report_without_branches_is_an_error() {
+        let branches = BranchCoverage::default();
+        let error =
+            report("no-branches", LineCoverageStatus::Tested, branches).map(drop).unwrap_err();
+        assert!(error.contains("no branches"), "{error}");
+    }
+
+    #[test]
+    fn incomplete_coverage_is_not_rounded_up_to_100_percent() {
+        let branches = BranchCoverage { tested: 99_999, untested: 1, annotated: 0 };
+        let html = report("rounding", LineCoverageStatus::Tested, branches).unwrap();
+        assert!(html.contains("99.99% (99999/100000 branches)"));
+        assert!(html.contains("100.00% (1/1 lines)"));
     }
 }

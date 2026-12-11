@@ -1,6 +1,6 @@
 // Derived from https://github.com/xd009642/llvm-profparser/blob/f12a20d33b371f62a3b63f3a19d2320c25aa48b9/src/bin/cov.rs
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 use std::path::{Path, PathBuf};
 
@@ -242,12 +242,12 @@ fn has_untested_branch(regions: &BTreeMap<usize, Vec<ColumnRange>>) -> bool {
 
 /// Counts branch arms (true/false, counted separately) within `lines`, split
 /// into `(tested, untested, annotated)`.
-/// An untested arm counts as `annotated` instead of `untested` when it sits
-/// on a line in `annotated_lines`.
+/// An untested arm counts as `annotated` instead of `untested` when the branch
+/// starts on an annotated line.
 fn count_branches(
     file_region_infos: &BTreeMap<SourceLocation, Vec<RegionInfo>>,
     lines: std::ops::RangeInclusive<usize>,
-    annotated_lines: &HashSet<usize>,
+    annotations: &mut [Annotation],
 ) -> BranchCoverage {
     let mut branches = BranchCoverage::default();
     for (loc, infos) in file_region_infos {
@@ -259,7 +259,7 @@ fn count_branches(
                 for arm_hit in [info.true_count > 0, info.false_count.unwrap_or(0) > 0] {
                     if arm_hit {
                         branches.tested += 1;
-                    } else if annotated_lines.contains(&loc.line_start) {
+                    } else if use_annotation(annotations, loc.line_start) {
                         branches.annotated += 1;
                     } else {
                         branches.untested += 1;
@@ -284,43 +284,50 @@ struct Annotation {
     unused: bool,
 }
 
+/// Checks if there's an annotation for `line`, and marks it as used.
+///
+/// Only call this for code that is not tested, otherwise we won't notice unused annotations.
+fn use_annotation(annotations: &mut [Annotation], line: usize) -> bool {
+    let annotation = annotations
+        .iter_mut()
+        .find(|annotation| (annotation.start..=annotation.end).contains(&line));
+    match annotation {
+        Some(annotation) => {
+            annotation.unused = false;
+            true
+        }
+        None => false,
+    }
+}
+
+/// Marks untested lines that have an annotation as annotated.
+fn annotate_lines(annotations: &mut [Annotation], lines: &mut [(usize, LineCoverageStatus)]) {
+    for (line, status) in lines {
+        if *status == LineCoverageStatus::Untested && use_annotation(annotations, *line) {
+            *status = LineCoverageStatus::Annotated;
+        }
+    }
+}
+
 fn get_annotation_status(
-    annotations: Option<&mut Vec<Annotation>>,
-    lines: &mut Vec<(usize, LineCoverageStatus)>,
+    lines: &[(usize, LineCoverageStatus)],
+    branches: &BranchCoverage,
 ) -> Annotated {
-    annotations.map_or(Annotated::Not, |annotations| {
-        let mut untested_count = 0;
-        let mut annotated_count = 0;
+    let count_lines = |expected| lines.iter().filter(|(_, status)| *status == expected).count();
+    let annotated = count_lines(LineCoverageStatus::Annotated) + branches.annotated;
+    let untested = count_lines(LineCoverageStatus::Untested) + branches.untested;
 
-        for (line, status) in lines {
-            if *status != LineCoverageStatus::Untested {
-                continue;
-            }
-            untested_count += 1;
-
-            for Annotation { start, end, unused } in annotations.iter_mut() {
-                if (*start..=*end).contains(line) {
-                    *unused = false;
-                    *status = LineCoverageStatus::Annotated;
-                    annotated_count += 1;
-
-                    break;
-                }
-            }
-        }
-
-        if annotated_count == 0 {
-            // If no lines are annotated, the function is not annotated.
-            Annotated::Not
-        } else if annotated_count < untested_count {
-            // If there are less annotated lines than untested lines, the function is partially
-            // annotated.
-            Annotated::Partially
-        } else {
-            // Otherwise the function is fully annotated
-            Annotated::Fully
-        }
-    })
+    if annotated == 0 {
+        // If no lines or branches are annotated, the function is not annotated.
+        Annotated::Not
+    } else if untested > 0 {
+        // If some lines or branches are neither tested nor annotated, the function is partially
+        // annotated.
+        Annotated::Partially
+    } else {
+        // Otherwise the function is fully annotated
+        Annotated::Fully
+    }
 }
 
 fn get_coverage(
@@ -332,6 +339,7 @@ fn get_coverage(
     region_infos: &BTreeMap<PathBuf, BTreeMap<SourceLocation, Vec<RegionInfo>>>,
 ) -> Result<FunctionCoverage> {
     let Span { filename, start_line, end_line } = span;
+    let annotations = annotations.map_or(&mut [][..], |annotations| annotations.as_mut_slice());
     let absolute_path = if filename.is_relative() {
         ferrocene
             .join(&filename)
@@ -355,7 +363,9 @@ fn get_coverage(
         );
 
         // All lines require annotations as we didn't get any hits from the tool.
-        let annotated = get_annotation_status(annotations, &mut no_coverage.lines);
+        annotate_lines(annotations, &mut no_coverage.lines);
+        let branches = BranchCoverage::default();
+        let annotated = get_annotation_status(&no_coverage.lines, &branches);
 
         return Ok(FunctionCoverage::new(
             source_name,
@@ -363,7 +373,7 @@ fn get_coverage(
             no_coverage,
             BTreeMap::new(),
             annotated,
-            BranchCoverage::default(),
+            branches,
         ));
     };
 
@@ -390,17 +400,11 @@ fn get_coverage(
         covered.push((line, status));
     }
 
-    let annotated = get_annotation_status(annotations, &mut covered);
-
-    let annotated_lines: HashSet<usize> = covered
-        .iter()
-        .filter(|(_, status)| *status == LineCoverageStatus::Annotated)
-        .map(|(line, _)| *line)
-        .collect();
-
+    annotate_lines(annotations, &mut covered);
     let branches = file_region_infos
-        .map(|infos| count_branches(infos, start_line..=end_line, &annotated_lines))
+        .map(|infos| count_branches(infos, start_line..=end_line, annotations))
         .unwrap_or_default();
+    let annotated = get_annotation_status(&covered, &branches);
 
     Ok(FunctionCoverage::new(
         source_name,
@@ -782,7 +786,7 @@ mod tests {
         );
 
         assert_eq!(
-            count_branches(&infos, 1..=5, &HashSet::new()),
+            count_branches(&infos, 1..=5, &mut []),
             BranchCoverage { tested: 1, untested: 1, annotated: 0 }
         );
     }
@@ -795,7 +799,7 @@ mod tests {
             vec![RegionInfo { kind: RegionKind::Branch, true_count: 1, false_count: Some(1) }],
         );
 
-        assert_eq!(count_branches(&infos, 1..=5, &HashSet::new()), BranchCoverage::default());
+        assert_eq!(count_branches(&infos, 1..=5, &mut []), BranchCoverage::default());
     }
 
     #[test]
@@ -809,7 +813,7 @@ mod tests {
         );
 
         assert_eq!(
-            count_branches(&infos, 1..=5, &HashSet::new()),
+            count_branches(&infos, 1..=5, &mut []),
             BranchCoverage { tested: 2, untested: 0, annotated: 0 }
         );
     }
@@ -821,11 +825,118 @@ mod tests {
             loc(2, 2),
             vec![RegionInfo { kind: RegionKind::Branch, true_count: 3, false_count: Some(0) }],
         );
-        let annotated_lines: HashSet<usize> = [2].into_iter().collect();
 
         assert_eq!(
-            count_branches(&infos, 1..=5, &annotated_lines),
+            count_branches(&infos, 1..=5, &mut [Annotation { start: 2, end: 2, unused: true }]),
             BranchCoverage { tested: 1, untested: 0, annotated: 1 }
         );
+    }
+
+    /// Computes coverage of a 5-line function.
+    ///
+    /// `lines` are `(line, count)`, and `branches` are `(line, true_count, false_count)`.
+    fn coverage_with_annotations(
+        test_name: &str,
+        lines: &[(usize, usize)],
+        branches: &[(usize, i64, i64)],
+        annotations: &mut Vec<Annotation>,
+    ) -> FunctionCoverage {
+        let dir =
+            std::env::temp_dir().join(format!("blanket-test-{test_name}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let dir = dir.canonicalize().unwrap();
+        let file = dir.join("lib.rs");
+        std::fs::write(&file, "").unwrap();
+
+        let mut infos = BTreeMap::new();
+        let mut hits = CoverageResult::default();
+        for &(line, count) in lines {
+            hits.insert(loc(line, line), count);
+        }
+        for &(line, true_count, false_count) in branches {
+            let loc =
+                SourceLocation { line_start: line, column_start: 5, line_end: line, column_end: 9 };
+            hits.insert(loc.clone(), true_count as usize);
+            infos.insert(
+                loc,
+                vec![RegionInfo {
+                    kind: RegionKind::Branch,
+                    true_count,
+                    false_count: Some(false_count),
+                }],
+            );
+        }
+        let mut report = CoverageReport::default();
+        report.files.insert(file.clone(), hits);
+
+        let coverage = get_coverage(
+            &report,
+            Span { filename: "lib.rs".into(), start_line: 1, end_line: 5 },
+            &dir,
+            "f".into(),
+            Some(annotations),
+            &BTreeMap::from([(file, infos)]),
+        )
+        .unwrap();
+        std::fs::remove_dir_all(&dir).ok();
+        coverage
+    }
+
+    #[test]
+    fn missed_branch_without_annotation_prevents_full_annotation() {
+        let mut annotations = vec![Annotation { start: 2, end: 2, unused: true }];
+        let coverage = coverage_with_annotations(
+            "annotated-line",
+            &[(1, 1), (2, 0), (4, 1)],
+            &[(4, 1, 0)],
+            &mut annotations,
+        );
+        assert_eq!(coverage.annotated, Annotated::Partially);
+        assert_eq!(coverage.branches, BranchCoverage { tested: 1, untested: 1, annotated: 0 });
+        assert!(!annotations[0].unused);
+    }
+
+    #[test]
+    fn annotation_covers_missed_branch_on_tested_line() {
+        let mut annotations = vec![Annotation { start: 4, end: 5, unused: true }];
+        let coverage = coverage_with_annotations(
+            "annotated-branch",
+            &[(1, 1), (4, 1)],
+            &[(4, 1, 0)],
+            &mut annotations,
+        );
+        assert_eq!(coverage.status, FunctionCoverageStatus::PartiallyTested);
+        assert_eq!(coverage.annotated, Annotated::Fully);
+        assert_eq!(coverage.branches, BranchCoverage { tested: 1, untested: 0, annotated: 1 });
+        assert!(!annotations[0].unused);
+        // The line itself was executed.
+        assert!(coverage.lines.lines.contains(&(4, LineCoverageStatus::Tested)));
+    }
+
+    #[test]
+    fn annotation_covers_missed_branches_on_untested_line() {
+        let mut annotations = vec![Annotation { start: 2, end: 4, unused: true }];
+        let coverage = coverage_with_annotations(
+            "annotated-both",
+            &[(1, 1), (2, 1), (4, 0)],
+            // `true` was never taken on line 2, so it's untested.
+            &[(2, 0, 1), (4, 0, 0)],
+            &mut annotations,
+        );
+        assert_eq!(coverage.annotated, Annotated::Fully);
+        assert_eq!(coverage.branches, BranchCoverage { tested: 1, untested: 0, annotated: 3 });
+    }
+
+    #[test]
+    fn annotation_is_unused_if_all_its_branches_are_tested() {
+        let mut annotations = vec![Annotation { start: 4, end: 4, unused: true }];
+        let coverage = coverage_with_annotations(
+            "annotated-unused",
+            &[(1, 1), (4, 1)],
+            &[(4, 1, 1)],
+            &mut annotations,
+        );
+        assert_eq!(coverage.annotated, Annotated::Not);
+        assert!(annotations[0].unused);
     }
 }

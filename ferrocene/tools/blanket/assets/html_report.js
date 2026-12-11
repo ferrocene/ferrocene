@@ -13,35 +13,53 @@ const summarySelectors = [
 const functionsSelector = ".functions";
 
 function pathOf(details) {
-    return details.querySelector("code").innerText;
+    return details.querySelector("code").textContent;
 }
 
 function trueStatusOf(details) {
-    if (details.classList.contains("partially-tested"))
+    if (details.classList.contains("partially-tested")) {
         return "partially-tested";
-    if (details.classList.contains("fully-untested")) return "fully-untested";
-    if (details.classList.contains("fully-tested")) return "fully-tested";
-    return "fully-ignored";
+    } else if (details.classList.contains("fully-untested")) {
+        return "fully-untested";
+    } else if (details.classList.contains("fully-tested")) {
+        return "fully-tested";
+    } else {
+        return "fully-ignored";
+    }
 }
 
 function mergeByPath(sorted, toInsert) {
     const sortedToInsert = toInsert.slice().sort((a, b) => {
-        const pa = pathOf(a),
-            pb = pathOf(b);
-        return pa < pb ? -1 : pa > pb ? 1 : 0;
+        const pathA = pathOf(a);
+        const pathB = pathOf(b);
+        if (pathA < pathB) {
+            return -1;
+        } else if (pathA > pathB) {
+            return 1;
+        } else {
+            return 0;
+        }
     });
     const merged = [];
-    let i = 0,
-        j = 0;
+    let i = 0;
+    let j = 0;
     while (i < sorted.length && j < sortedToInsert.length) {
         if (pathOf(sorted[i]) <= pathOf(sortedToInsert[j])) {
-            merged.push(sorted[i++]);
+            merged.push(sorted[i]);
+            i += 1;
         } else {
-            merged.push(sortedToInsert[j++]);
+            merged.push(sortedToInsert[j]);
+            j += 1;
         }
     }
-    while (i < sorted.length) merged.push(sorted[i++]);
-    while (j < sortedToInsert.length) merged.push(sortedToInsert[j++]);
+    while (i < sorted.length) {
+        merged.push(sorted[i]);
+        i += 1;
+    }
+    while (j < sortedToInsert.length) {
+        merged.push(sortedToInsert[j]);
+        j += 1;
+    }
     return merged;
 }
 
@@ -214,7 +232,9 @@ function main() {
         }
 
         for (const status in listByStatus) {
-            if (buckets[status].length === 0) continue;
+            if (buckets[status].length === 0) {
+                continue;
+            }
             const list = listByStatus[status];
             const merged = mergeByPath(
                 Array.prototype.slice.call(list.children),

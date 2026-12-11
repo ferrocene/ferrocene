@@ -116,7 +116,7 @@ enum FunctionCoverageStatus {
 
 impl FunctionCoverageStatus {
     fn new(lines: &LineCoverage, regions: &BTreeMap<usize, Vec<ColumnRange>>) -> Self {
-        let status = match lines {
+        let line_coverage_status = match lines {
             // If all lines are ignored, the function is ignored.
             lines
                 if lines.lines.iter().all(|(_, status)| *status == LineCoverageStatus::Ignored) =>
@@ -146,10 +146,12 @@ impl FunctionCoverageStatus {
         };
 
         // Branch coverage check
-        if status == FunctionCoverageStatus::FullyTested && has_untested_branch(regions) {
+        if line_coverage_status == FunctionCoverageStatus::FullyTested
+            && has_untested_branch(regions)
+        {
             FunctionCoverageStatus::PartiallyTested
         } else {
-            status
+            line_coverage_status
         }
     }
 
@@ -416,7 +418,7 @@ fn get_coverage(
     ))
 }
 
-// Ported from the private `CoverageMapping::get_simple_counters`
+// Ported from the private `CoverageMapping::get_simple_counters` in `llvm_profparser`.
 fn simple_counters(
     profile: &InstrumentationProfile,
     func: &FunctionRecordV3,
@@ -431,7 +433,7 @@ fn simple_counters(
     result
 }
 
-// Ported from the resolution loop inside `CoverageMapping::generate_subreport`
+// Ported from the resolution loop inside `CoverageMapping::generate_subreport` in `llvm_profparser`,
 // because the public `CoverageReport.hits` only shows hits for `true` branch
 // for `Branch` regions. `false` branch count is lost in public API.
 fn resolve_all_counters(
@@ -507,7 +509,7 @@ fn resolve_all_counters(
     region_ids
 }
 
-// Ported from `CoverageReport::apply_remapping`
+// Ported from `CoverageReport::apply_remapping` in `llvm_profparser`.
 fn remap_coverage_path(path: PathBuf, path_remapping: Option<&str>) -> PathBuf {
     let Some(path_remapping) = path_remapping else { return path };
     let Some((source, dest)) = path_remapping.split_once(',') else { return path };

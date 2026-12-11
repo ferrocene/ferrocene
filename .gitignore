@@ -106,6 +106,7 @@ flake.lock
 /default.nix
 
 ## Ferrocene additions
+ferrocene/ci/mirrors/*.tar.gz
 ferrocene/ci/mirrors/*.tar.xz
 
 # Before adding new lines, see the comment at the top.

@@ -36,9 +36,8 @@ Bug fixes
 Fixed known problems
 --------------------
 
-Current and fixed known problems for this release can be found on the
-Ferrocene Known Problems website, in the standard CSAF format.
-Known problems are tracked for the following components:
+Current and fixed known problems for this release can be found on the Ferrocene
+Known Problems website. Known problems are tracked for the following components:
 
 * `rustc <https://problems.ferrocene.dev/product/dev.ferrocene.release.27.02.rustc.html>`_
 * `core <https://problems.ferrocene.dev/product/dev.ferrocene.release.27.02.core.html>`_

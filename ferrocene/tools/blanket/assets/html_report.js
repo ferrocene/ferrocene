@@ -148,6 +148,32 @@ function main() {
             await navigator.clipboard.writeText(`${filename}:${linenum}`);
         });
     }
+
+    // A branch that spans multiple lines or overlaps another branch consists of multiple elements.
+    // When one of them is hovered highlight all of them.
+    let hoveredBranchParts = [];
+    function unhoverBranch() {
+        for (const part of hoveredBranchParts) {
+            part.classList.remove("hovered");
+        }
+        hoveredBranchParts = [];
+    }
+    functionsElem.addEventListener("mouseover", (event) => {
+        unhoverBranch();
+        // If branches are nested this finds the innermost one.
+        const hovered = event.target.closest(".branch-group");
+        if (hovered !== null) {
+            const id = hovered.dataset.branch;
+            hoveredBranchParts = hovered
+                .closest("details")
+                .querySelectorAll(`.branch-group[data-branch="${id}"]`);
+            for (const part of hoveredBranchParts) {
+                part.classList.add("hovered");
+            }
+        }
+    });
+    functionsElem.addEventListener("mouseleave", unhoverBranch);
+
     const checkbox = document.querySelector("input[name=annotated-checkbox]");
 
     function applyAnnotatedAsTested(checked) {

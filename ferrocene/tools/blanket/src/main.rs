@@ -90,6 +90,8 @@ struct ColumnRange {
     /// `None` means the region continues past the end of this line.
     end_col: Option<usize>,
     tested: bool,
+    /// Where the whole region is, including the parts of it that are on other lines.
+    loc: SourceLocation,
     /// Every individual region covering this exact span. There can be more than one: e.g. a
     /// `Branch` region and the `MCDCDecision` region it's part of commonly share the same source
     /// span, and each has its own independent counter(s).
@@ -525,7 +527,7 @@ fn column_ranges_for_line(
             let end_col = if loc.line_end == line { Some(loc.column_end) } else { None };
             let regions =
                 region_infos.and_then(|infos| infos.get(loc)).cloned().unwrap_or_default();
-            ColumnRange { start_col, end_col, tested: count > 0, regions }
+            ColumnRange { start_col, end_col, tested: count > 0, loc: loc.clone(), regions }
         })
         .collect();
     ranges.sort_by_key(|range| range.start_col);
@@ -676,6 +678,12 @@ mod tests {
             start_col,
             end_col: Some(end_col),
             tested,
+            loc: SourceLocation {
+                line_start: 1,
+                column_start: start_col,
+                line_end: 1,
+                column_end: end_col,
+            },
             regions: vec![RegionInfo {
                 kind: RegionKind::Code,
                 true_count: tested as i64,
@@ -694,6 +702,12 @@ mod tests {
             start_col,
             end_col: Some(end_col),
             tested: true_count > 0,
+            loc: SourceLocation {
+                line_start: 1,
+                column_start: start_col,
+                line_end: 1,
+                column_end: end_col,
+            },
             regions: vec![RegionInfo {
                 kind: RegionKind::Branch,
                 true_count,

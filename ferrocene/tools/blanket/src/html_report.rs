@@ -1,7 +1,10 @@
-use std::collections::HashSet;
+use std::cmp::Reverse;
+use std::collections::{HashSet, VecDeque};
+use std::iter::Peekable;
 use std::ops::Range;
 use std::path::Path;
 
+use llvm_profparser::SourceLocation;
 use maud::{DOCTYPE, PreEscaped};
 
 use crate::{Annotated, ColumnRange, FunctionCoverage, FunctionCoverageStatus, LineCoverageStatus};
@@ -229,55 +232,11 @@ fn generate_function(
                         @for (linenum, line, status) in lines {
                             @match status {
                                 LineCoverageStatus::Tested => span class="line line-tested" data-filename=(filename) data-linenum=(linenum) {
-                                    @for segment in line_segments(line, function.regions.get(linenum)) {
-                                        @match segment {
-                                            LineSegment::Text(text, _) => (text),
-                                            LineSegment::Branch { text, true_count, false_count, .. } => {
-                                                span class="branch-group" {
-                                                    span class="branch-text" { (text) }
-                                                    (branch_marker_markup(true_count, false_count))
-                                                }
-                                                " "
-                                            },
-                                        }
-                                    }
+                                    (segments_markup(&line_segments(line, function.regions.get(linenum)), false))
                                     "\n"
                                 },
                                 LineCoverageStatus::Untested => span class="line line-untested" data-filename=(filename) data-linenum=(linenum) {
-                                    @for segment in line_segments(line, function.regions.get(linenum)) {
-                                        @match segment {
-                                            LineSegment::Text(chunk, tested) => {
-                                                @let (leading, content) = {
-                                                    let content = chunk.trim_start();
-                                                    let leading_len = chunk.len() - content.len();
-                                                    chunk.split_at(leading_len)
-                                                };
-                                                (leading)
-                                                @if tested {
-                                                    span class="region-tested" { (content) }
-                                                } @else {
-                                                    span class="region-untested" { (content) }
-                                                }
-                                            },
-                                            LineSegment::Branch { text, tested, true_count, false_count } => {
-                                                @let (leading, content) = {
-                                                    let content = text.trim_start();
-                                                    let leading_len = text.len() - content.len();
-                                                    text.split_at(leading_len)
-                                                };
-                                                (leading)
-                                                span class="branch-group" {
-                                                    @if tested {
-                                                        span class="branch-text region-tested" { (content) }
-                                                    } @else {
-                                                        span class="branch-text region-untested" { (content) }
-                                                    }
-                                                    (branch_marker_markup(true_count, false_count))
-                                                }
-                                                " "
-                                            },
-                                        }
-                                    }
+                                    (segments_markup(&line_segments(line, function.regions.get(linenum)), true))
                                     "\n"
                                 },
                                 LineCoverageStatus::Annotated => span class="line line-annotated" data-filename=(filename) data-linenum=(linenum) {
@@ -306,7 +265,7 @@ fn tested_mask(line: &str, regions: &[ColumnRange]) -> Vec<bool> {
     // we show it as untested properly and not blindly assume that we cover it.
     let mut by_specificity: Vec<&ColumnRange> = regions.iter().collect();
     by_specificity.sort_by_key(|range| {
-        std::cmp::Reverse(range.end_col.unwrap_or(len + 1).saturating_sub(range.start_col))
+        Reverse(range.end_col.unwrap_or(len + 1).saturating_sub(range.start_col))
     });
 
     for range in by_specificity {
@@ -351,45 +310,102 @@ fn ceil_char_boundary(line: &str, index: usize) -> usize {
 #[derive(Debug, PartialEq)]
 enum LineSegment {
     Text(String, bool),
-    Branch { text: String, tested: bool, true_count: i64, false_count: i64 },
+    /// `content` can itself contain branches, e.g. `foo(a && b) && c`.
+    ///
+    /// `counts` is `None` if this is not the last part of the branch: hits are only shown once, where
+    /// the branch ends.
+    Branch {
+        loc: SourceLocation,
+        content: Vec<LineSegment>,
+        counts: Option<BranchCounts>,
+    },
 }
 
-struct BranchSpan {
-    start: usize,
-    end: usize,
-    tested: bool,
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct BranchCounts {
     true_count: i64,
     false_count: i64,
 }
 
+struct BranchSpan {
+    loc: SourceLocation,
+    start: usize,
+    end: usize,
+    counts: Option<BranchCounts>,
+}
+
+impl BranchSpan {
+    /// Places outer branches before the branches nested in them.
+    fn sort_key(&self) -> impl Ord + use<> {
+        // Nested branches that span multiple lines can have identical parts on this line, so
+        // compare whole branches as well.
+        let SourceLocation { line_start, column_start, line_end, column_end } = self.loc;
+        (
+            (self.start, Reverse(self.end)),
+            (line_start, column_start),
+            Reverse((line_end, column_end)),
+        )
+    }
+}
+
+/// All branches on this line, with outer branches placed before the branches nested in them.
 fn branch_spans_for_line(line: &str, regions: &[ColumnRange]) -> Vec<BranchSpan> {
     let mut spans: Vec<BranchSpan> = regions
         .iter()
         .filter_map(|range| {
             let info = range.regions.iter().find(|info| info.false_count.is_some())?;
+            let false_count = info.false_count?;
             let Range { start, end } = byte_range(line, range);
-            Some(BranchSpan {
-                start,
-                end,
-                tested: range.tested,
-                true_count: info.true_count,
-                false_count: info.false_count.unwrap(),
-            })
+            // A branch that started on a previous line shouldn't include the indentation.
+            let text = &line[start..end];
+            let start = start + (text.len() - text.trim_start().len());
+            let counts = range
+                .end_col
+                .is_some()
+                .then_some(BranchCounts { true_count: info.true_count, false_count });
+            Some(BranchSpan { loc: range.loc.clone(), start, end, counts })
         })
+        .filter(|span| span.start < span.end)
         .collect();
-    spans.sort_by_key(|span| span.start);
+    spans.sort_by_key(BranchSpan::sort_key);
+    split_overlapping(line, spans)
+}
 
-    // overlapping should not happen, but if it does we drop the overlap
-    let mut non_overlapping = Vec::with_capacity(spans.len());
-    let mut end_so_far = 0;
-    for span in spans.drain(..) {
-        if span.start < end_so_far {
-            continue;
+/// Branches can partially overlap if they come from a macro that used the same tokens more than
+/// once. For example, `chain!(a < b < c)` can expand to `a < b && b < c`, and both comparisons
+/// include the same `b`.
+///
+/// HTML elements can't partially overlap, so split such branches into multiple parts.
+fn split_overlapping(line: &str, sorted_spans: Vec<BranchSpan>) -> Vec<BranchSpan> {
+    let mut pending = VecDeque::from(sorted_spans);
+    let mut result = Vec::with_capacity(pending.len());
+    // Where the branches that contain the current one end, from the outermost to the innermost.
+    let mut enclosing_ends: Vec<usize> = vec![];
+    while let Some(mut span) = pending.pop_front() {
+        while enclosing_ends.last().is_some_and(|&end| end <= span.start) {
+            enclosing_ends.pop();
         }
-        end_so_far = span.end;
-        non_overlapping.push(span);
+        if let Some(&outer_end) = enclosing_ends.last()
+            && outer_end < span.end
+        {
+            let rest_len = line[outer_end..span.end].trim_start().len();
+            if rest_len > 0 {
+                let rest = BranchSpan {
+                    loc: span.loc.clone(),
+                    start: span.end - rest_len,
+                    end: span.end,
+                    // Only the last part of a branch shows its hits.
+                    counts: span.counts.take(),
+                };
+                let index = pending.partition_point(|other| other.sort_key() < rest.sort_key());
+                pending.insert(index, rest);
+            }
+            span.end = outer_end;
+        }
+        enclosing_ends.push(span.end);
+        result.push(span);
     }
-    non_overlapping
+    result
 }
 
 /// Splits a line into text segments
@@ -400,40 +416,40 @@ fn line_segments(line: &str, regions: Option<&Vec<ColumnRange>>) -> Vec<LineSegm
     };
 
     let mask = tested_mask(line, regions);
-    let branch_spans = branch_spans_for_line(line, regions);
-    if branch_spans.is_empty() {
-        return chunk_runs(&mask, line, 0)
+    let mut branch_spans = branch_spans_for_line(line, regions).into_iter().peekable();
+    segments_in_range(line, &mask, 0..len, &mut branch_spans)
+}
+
+/// Splits a part of a line into text segments, taking the branches inside of it from `spans`.
+fn segments_in_range(
+    line: &str,
+    mask: &[bool],
+    bounds: Range<usize>,
+    spans: &mut Peekable<impl Iterator<Item = BranchSpan>>,
+) -> Vec<LineSegment> {
+    let text_segments = |text: Range<usize>| {
+        chunk_runs(&mask[text.clone()], line, text.start)
             .into_iter()
             .map(|(text, tested)| LineSegment::Text(text, tested))
-            .collect();
-    }
+    };
 
     let mut result = Vec::new();
-    let mut pos = 0;
-    for span in &branch_spans {
-        if span.start > pos {
-            for (text, tested) in chunk_runs(&mask[pos..span.start], line, pos) {
-                result.push(LineSegment::Text(text, tested));
-            }
-        }
-        result.push(LineSegment::Branch {
-            text: line[span.start..span.end].to_string(),
-            tested: span.tested,
-            true_count: span.true_count,
-            false_count: span.false_count,
-        });
+    let mut pos = bounds.start;
+    while let Some(span) = spans.next_if(|span| span.end <= bounds.end) {
+        result.extend(text_segments(pos..span.start));
         pos = span.end;
+        result.push(LineSegment::Branch {
+            content: segments_in_range(line, mask, span.start..span.end, spans),
+            loc: span.loc,
+            counts: span.counts,
+        });
     }
-    if pos < len {
-        for (text, tested) in chunk_runs(&mask[pos..len], line, pos) {
-            result.push(LineSegment::Text(text, tested));
-        }
-    }
+    result.extend(text_segments(pos..bounds.end));
 
     // There should be a space after `T F`
     let mut i = 0;
     while i < result.len() {
-        if matches!(result[i], LineSegment::Branch { .. })
+        if matches!(result[i], LineSegment::Branch { counts: Some(_), .. })
             && let Some(LineSegment::Text(text, _)) = result.get_mut(i + 1)
         {
             let trimmed = text.trim_start();
@@ -449,7 +465,45 @@ fn line_segments(line: &str, regions: Option<&Vec<ColumnRange>>) -> Vec<LineSegm
     result
 }
 
-fn branch_marker_markup(true_count: i64, false_count: i64) -> maud::Markup {
+/// `highlight_regions` controls whether tested and untested text is told apart.
+fn segments_markup(segments: &[LineSegment], highlight_regions: bool) -> maud::Markup {
+    maud::html!(
+        @for segment in segments {
+            @match segment {
+                LineSegment::Text(text, tested) if highlight_regions => {
+                    @let content = text.trim_start();
+                    (text[..text.len() - content.len()])
+                    @if *tested {
+                        span class="region-tested" { (content) }
+                    } @else {
+                        span class="region-untested" { (content) }
+                    }
+                },
+                LineSegment::Text(text, _) => (text),
+                LineSegment::Branch { loc, content, counts } => {
+                    span class="branch-group" data-branch=(branch_id(loc)) {
+                        span class="branch-text" { (segments_markup(content, highlight_regions)) }
+                        @if let Some(counts) = counts {
+                            (branch_marker_markup(*counts))
+                        }
+                    }
+                    @if counts.is_some() {
+                        " "
+                    }
+                },
+            }
+        }
+    )
+}
+
+/// Identifies all parts of a branch, so they can be highlighted together.
+fn branch_id(loc: &SourceLocation) -> String {
+    let SourceLocation { line_start, column_start, line_end, column_end } = loc;
+    format!("{line_start}:{column_start}-{line_end}:{column_end}")
+}
+
+fn branch_marker_markup(counts: BranchCounts) -> maud::Markup {
+    let BranchCounts { true_count, false_count } = counts;
     let true_class =
         if true_count > 0 { "branch-marker-true tested" } else { "branch-marker-true untested" };
     let false_class =
@@ -469,11 +523,22 @@ mod tests {
     use super::*;
     use crate::{BranchCoverage, RegionInfo};
 
+    /// Location of a region that starts on the first line.
+    fn loc(start_col: usize, end_col: Option<usize>) -> SourceLocation {
+        SourceLocation {
+            line_start: 1,
+            column_start: start_col,
+            line_end: if end_col.is_some() { 1 } else { 2 },
+            column_end: end_col.unwrap_or(1),
+        }
+    }
+
     fn range(start_col: usize, end_col: Option<usize>, tested: bool) -> ColumnRange {
         ColumnRange {
             start_col,
             end_col,
             tested,
+            loc: loc(start_col, end_col),
             regions: vec![RegionInfo {
                 kind: RegionKind::Code,
                 true_count: tested as i64,
@@ -492,6 +557,7 @@ mod tests {
             start_col,
             end_col,
             tested: true_count > 0,
+            loc: loc(start_col, end_col),
             regions: vec![RegionInfo {
                 kind: RegionKind::Branch,
                 true_count,
@@ -568,7 +634,12 @@ mod tests {
         let relative_path = std::path::PathBuf::from("lib.rs");
         std::fs::write(
             dir.join(&relative_path),
-            "fn f(cond: bool) {\n    if cond { covered() } else { uncovered() }\n}\n",
+            r"
+fn f(cond: bool) {
+    if cond { covered() } else { uncovered() }
+}
+"
+            .trim(),
         )
         .unwrap();
 
@@ -617,9 +688,14 @@ mod tests {
             branch_range(6, Some(7), 5, 0), // `b`
         ];
         let spans = branch_spans_for_line(line, &regions);
-        let spans: Vec<_> =
-            spans.iter().map(|s| (s.start, s.end, s.true_count, s.false_count)).collect();
-        assert_eq!(spans, vec![(0, 1, 5, 3), (5, 6, 5, 0)]);
+        let spans: Vec<_> = spans.into_iter().map(|s| (s.start, s.end, s.counts)).collect();
+        assert_eq!(
+            spans,
+            vec![
+                (0, 1, Some(BranchCounts { true_count: 5, false_count: 3 })),
+                (5, 6, Some(BranchCounts { true_count: 5, false_count: 0 })),
+            ]
+        );
     }
 
     #[test]
@@ -641,17 +717,15 @@ mod tests {
             segments,
             vec![
                 LineSegment::Branch {
-                    text: "a".to_string(),
-                    tested: true,
-                    true_count: 5,
-                    false_count: 3
+                    loc: loc(1, Some(2)),
+                    content: vec![LineSegment::Text("a".to_string(), true)],
+                    counts: Some(BranchCounts { true_count: 5, false_count: 3 }),
                 },
                 LineSegment::Text("&& ".to_string(), true),
                 LineSegment::Branch {
-                    text: "b".to_string(),
-                    tested: true,
-                    true_count: 5,
-                    false_count: 0
+                    loc: loc(6, Some(7)),
+                    content: vec![LineSegment::Text("b".to_string(), true)],
+                    counts: Some(BranchCounts { true_count: 5, false_count: 0 }),
                 },
             ]
         );
@@ -670,7 +744,12 @@ mod tests {
         let relative_path = std::path::PathBuf::from("lib.rs");
         std::fs::write(
             dir.join(&relative_path),
-            "fn f(cond: bool) -> bool {\n    cond && other()\n}\n",
+            r"
+fn f(cond: bool) -> bool {
+    cond && other()
+}
+"
+            .trim(),
         )
         .unwrap();
 
@@ -715,5 +794,187 @@ mod tests {
         // this line's text never picks them up.
         assert!(html.contains(r#"<span class="branch-text">cond</span>"#));
         assert!(html.contains("</span></span> &amp;&amp;"));
+    }
+
+    /// Renders `line` as the only line of a function.
+    fn render_line(
+        test_name: &str,
+        line: &str,
+        regions: Vec<ColumnRange>,
+        status: LineCoverageStatus,
+    ) -> String {
+        let dir =
+            std::env::temp_dir().join(format!("blanket-test-{test_name}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let relative_path = std::path::PathBuf::from("lib.rs");
+        std::fs::write(dir.join(&relative_path), line).unwrap();
+
+        let function = FunctionCoverage::new(
+            "f".to_string(),
+            relative_path,
+            crate::LineCoverage { lines: vec![(1, status)] },
+            std::collections::BTreeMap::from([(1, regions)]),
+            Annotated::Not,
+            BranchCoverage::default(),
+        );
+        let html = generate_function(&function, &dir).unwrap().into_string();
+        std::fs::remove_dir_all(&dir).ok();
+        html
+    }
+
+    #[test]
+    fn nested_branches_all_get_markers() {
+        let line = "id(a && b) && c";
+        for (name, status) in [
+            ("nested-tested", LineCoverageStatus::Tested),
+            ("nested-untested", LineCoverageStatus::Untested),
+        ] {
+            let regions = vec![
+                range(1, None, true),
+                branch_range(1, Some(11), 1, 2),  // `id(a && b)`
+                branch_range(4, Some(5), 3, 4),   // `a`
+                branch_range(9, Some(10), 5, 0),  // `b`
+                branch_range(15, Some(16), 7, 8), // `c`
+            ];
+            let html = render_line(name, line, regions, status);
+
+            let trues: Vec<_> = html.split("title=\"true: ").skip(1).map(|s| &s[..1]).collect();
+            let falses: Vec<_> = html.split("title=\"false: ").skip(1).map(|s| &s[..1]).collect();
+            // An outer branch's marker comes after the markers of the branches inside it.
+            assert_eq!(trues, ["3", "5", "1", "7"], "{name}");
+            assert_eq!(falses, ["4", "0", "2", "8"], "{name}");
+        }
+    }
+
+    #[test]
+    fn multiline_branch_gets_its_marker_only_on_the_last_line() {
+        // `id(..)` spans all three lines.
+        let source = r"
+id(
+    a
+) && c
+"
+        .trim();
+        let lines: Vec<_> = source.lines().collect();
+
+        for (name, status) in [
+            ("multiline-tested", || LineCoverageStatus::Tested),
+            ("multiline-untested", || LineCoverageStatus::Untested),
+        ] as [(&str, fn() -> LineCoverageStatus); 2]
+        {
+            let html = render_line(name, lines[0], vec![branch_range(1, None, 1, 2)], status());
+            assert!(!html.contains(r#"class="branch-marker""#), "{name}");
+
+            let regions = vec![branch_range(1, None, 1, 2), branch_range(5, Some(6), 3, 4)];
+            let html = render_line(name, lines[1], regions, status());
+            assert_eq!(html.matches(r#"class="branch-marker""#).count(), 1, "{name}");
+            assert!(html.contains(r#"title="true: 3""#), "{name}");
+
+            let regions = vec![branch_range(1, Some(2), 1, 2), branch_range(6, Some(7), 5, 6)];
+            let html = render_line(name, lines[2], regions, status());
+            assert_eq!(html.matches(r#"class="branch-marker""#).count(), 2, "{name}");
+            assert!(html.contains(r#"title="true: 1""#), "{name}");
+            assert!(html.contains(r#"title="true: 5""#), "{name}");
+        }
+    }
+
+    #[test]
+    fn all_parts_of_a_multiline_branch_share_an_id() {
+        let source = r"
+id(id(
+    a
+)) && c
+"
+        .trim();
+        let locations = [
+            (1, 1, 3, 3), // `id(id(a))`
+            (1, 4, 3, 2), // `id(a)`
+            (3, 7, 3, 8), // `c`
+        ]
+        .map(|(line_start, column_start, line_end, column_end)| {
+            llvm_profparser::SourceLocation { line_start, column_start, line_end, column_end }
+        });
+        let info = RegionInfo { kind: RegionKind::Branch, true_count: 1, false_count: Some(1) };
+        let infos: std::collections::BTreeMap<_, _> =
+            locations.iter().map(|loc| (loc.clone(), vec![info])).collect();
+        let mut coverage = llvm_profparser::CoverageResult::default();
+        for loc in &locations {
+            coverage.insert(loc.clone(), 1);
+        }
+
+        let mut ids = vec![];
+        for (i, line) in source.lines().enumerate() {
+            let regions = crate::column_ranges_for_line(&coverage, i + 1, Some(&infos));
+            let html = render_line("multiline-id", line, regions, LineCoverageStatus::Tested);
+            ids.push(
+                html.split("data-branch=\"")
+                    .skip(1)
+                    .map(|s| s.split('"').next().unwrap().to_string())
+                    .collect::<Vec<_>>(),
+            );
+        }
+
+        let (outer, inner, c) = ("1:1-3:3", "1:4-3:2", "3:7-3:8");
+        assert_eq!(ids, [vec![outer, inner], vec![outer, inner], vec![outer, inner, c]]);
+    }
+
+    #[test]
+    fn partially_overlapping_branches_are_split() {
+        let text = |text: &str| LineSegment::Text(text.to_string(), true);
+        let branch = |loc, counts: Option<(i64, i64)>, content| LineSegment::Branch {
+            loc,
+            content,
+            counts: counts
+                .map(|(true_count, false_count)| BranchCounts { true_count, false_count }),
+        };
+
+        // `a && b` and `b && c`
+        let regions = vec![branch_range(1, Some(7), 1, 2), branch_range(6, Some(12), 3, 4)];
+        let (first, second) = (loc(1, Some(7)), loc(6, Some(12)));
+        assert_eq!(
+            line_segments("a && b && c", Some(&regions)),
+            vec![
+                branch(
+                    first.clone(),
+                    Some((1, 2)),
+                    vec![text("a && "), branch(second.clone(), None, vec![text("b")])]
+                ),
+                branch(second, Some((3, 4)), vec![text("&& c")]),
+            ]
+        );
+
+        // `a && b` and `b)`: the second branch is inside of a different pair of nested branches.
+        let regions = vec![
+            branch_range(1, Some(9), 1, 2),  // `(a && b)`
+            branch_range(2, Some(8), 3, 4),  // `a && b`
+            branch_range(7, Some(14), 5, 6), // `b) && c`
+        ];
+        let (outer, inner, third) = (loc(1, Some(9)), loc(2, Some(8)), loc(7, Some(14)));
+        assert_eq!(
+            line_segments("(a && b) && c", Some(&regions)),
+            vec![
+                branch(
+                    outer,
+                    Some((1, 2)),
+                    vec![
+                        text("("),
+                        branch(
+                            inner,
+                            Some((3, 4)),
+                            vec![text("a && "), branch(third.clone(), None, vec![text("b")])]
+                        ),
+                        branch(third.clone(), None, vec![text(")")]),
+                    ]
+                ),
+                branch(third, Some((5, 6)), vec![text("&& c")]),
+            ]
+        );
+    }
+
+    #[test]
+    fn split_branch_keeps_its_counts_if_only_whitespace_is_left() {
+        let regions = vec![branch_range(1, Some(7), 1, 2), branch_range(6, Some(8), 3, 4)];
+        let html = render_line("split-space", "a && b  ", regions, LineCoverageStatus::Tested);
+        assert_eq!(html.matches(r#"title="true: 3""#).count(), 1);
     }
 }

@@ -196,7 +196,7 @@ details.partial-annotation summary::after {
     background-color: var(--var-untested);
 }
 
-.functions .branch-group:hover .branch-text {
+.functions .branch-group.hovered > .branch-text {
     outline: 1px dashed currentColor;
     outline-offset: 1px;
     border-radius: 2px;

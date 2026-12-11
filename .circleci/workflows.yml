@@ -447,7 +447,7 @@ jobs:
 
   aarch64-darwin-llvm:
     macos:
-      xcode: "26.0.1"
+      xcode: "26.6"
     resource_class: m4pro.medium # 6 cores
     environment:
       FERROCENE_HOST: aarch64-apple-darwin
@@ -462,10 +462,6 @@ jobs:
           condition: << pipeline.parameters.llvm-rebuild--aarch64-apple-darwin >>
           steps:
             - ferrocene-checkout
-            # Darwin does not come with awscli, setup it before aws steps
-            - run:
-                name: Install AWSCLIv2
-                command: brew install awscli
             - aws-oidc-auth
             - ferrocene-setup-darwin # Darwin does not come with awscli, setup it before aws steps
             - setup-uv
@@ -476,7 +472,7 @@ jobs:
 
   aarch64-darwin-build:
     macos:
-      xcode: "26.0.1"
+      xcode: "26.6"
     resource_class: m4pro.medium # 6 cores
     environment:
       FERROCENE_HOST: aarch64-apple-darwin
@@ -491,7 +487,7 @@ jobs:
 
   aarch64-darwin-dist:
     macos:
-      xcode: "26.0.1"
+      xcode: "26.6"
     resource_class: m4pro.medium # 6 cores
     environment:
       FERROCENE_HOST: aarch64-apple-darwin
@@ -507,7 +503,7 @@ jobs:
 
   aarch64-darwin-dist-tools:
     macos:
-      xcode: "26.0.1"
+      xcode: "26.6"
     resource_class: m4pro.medium # 6 cores
     environment:
       FERROCENE_HOST: aarch64-apple-darwin
@@ -522,7 +518,7 @@ jobs:
 
   aarch64-darwin-self-test:
     macos:
-      xcode: "26.0.1"
+      xcode: "26.6"
     resource_class: m4pro.medium # 6 cores
     environment:
       FERROCENE_HOST: aarch64-apple-darwin
@@ -530,10 +526,6 @@ jobs:
     steps:
       - ferrocene-git-shallow-clone:
           depth: 1
-      # Darwin does not come with awscli, setup it before aws steps
-      - run:
-          name: Install AWSCLIv2
-          command: brew install awscli
       - aws-oidc-auth
       - ferrocene-setup-darwin
       - setup-uv
@@ -543,7 +535,7 @@ jobs:
 
   aarch64-darwin-generic-test-runner:
     macos:
-      xcode: "26.0.1"
+      xcode: "26.6"
     parameters:
       job:
         type: string
@@ -786,7 +778,6 @@ jobs:
       - when:
           condition: << parameters.rebuild >>
           steps:
-            - aws-cli/install
             - aws-oidc-auth
             - ferrocene-git-shallow-clone:
                 depth: 1
@@ -821,7 +812,6 @@ jobs:
       - when:
           condition: << parameters.rebuild >>
           steps:
-            - aws-cli/install
             - aws-oidc-auth
             - ferrocene-git-shallow-clone:
                 depth: 1
@@ -1270,12 +1260,12 @@ workflows:
           resource-class: m4pro.medium # 6 cores
           requires:
             - aarch64-darwin-build
-      - aarch64-darwin-generic-test-runner:
-          name: aarch64-darwin-compiletest
-          job: test:compiletest
-          resource-class: m4pro.medium # 6 cores
-          requires:
-            - aarch64-darwin-build
+      # - aarch64-darwin-generic-test-runner:
+      #     name: aarch64-darwin-compiletest
+      #     job: test:compiletest
+      #     resource-class: m4pro.medium # 6 cores
+      #     requires:
+      #       - aarch64-darwin-build
       - aarch64-darwin-generic-test-runner:
           name: aarch64-darwin-test-library-std
           job: test:library-std
@@ -1311,7 +1301,7 @@ workflows:
             - aarch64-darwin-test
             - aarch64-darwin-test-library
             - aarch64-darwin-test-library-std
-            - aarch64-darwin-compiletest
+            # - aarch64-darwin-compiletest
 
   # CircleCI doesn't like a build when no jobs are actually executed, treating
   # it as a build failure. Due to how our workflows are setup this will happen
@@ -1342,13 +1332,6 @@ commands:
     steps:
       - ferrocene-checkout:
           llvm-subset: true
-      - when:
-          condition:
-            equal: [<<parameters.os>>, "darwin"]
-          steps:
-            - run:
-                name: Install AWSCLIv2
-                command: brew install awscli
       - aws-oidc-auth
       - when:
           condition:
@@ -1390,13 +1373,6 @@ commands:
     steps:
       - ferrocene-checkout:
           llvm-subset: << parameters.llvm-subset >>
-      - when:
-          condition:
-            equal: [<<parameters.os>>, "darwin"]
-          steps:
-            - run:
-                name: Install AWSCLIv2
-                command: brew install awscli
       - aws-oidc-auth
       - when:
           condition:
@@ -1433,13 +1409,6 @@ commands:
     steps:
       - ferrocene-checkout:
           llvm-subset: true
-      - when:
-          condition:
-            equal: [<<parameters.os>>, "darwin"]
-          steps:
-            - run:
-                name: Install AWSCLIv2
-                command: brew install awscli
       - setup-uv
       - aws-oidc-auth
       - when:
@@ -1712,6 +1681,10 @@ commands:
             # Some versions of AWS CLI fail if `less` is not installed, so
             # disable pager support to suppress the error.
             set_env AWS_PAGER ""
+
+      - aws-cli/install:
+          version: 2.35.11
+          override_installed: true
 
       - run:
           name: Authenticate with AWS

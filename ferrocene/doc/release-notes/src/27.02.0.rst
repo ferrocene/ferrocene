@@ -1,0 +1,63 @@
+.. SPDX-License-Identifier: MIT OR Apache-2.0
+   SPDX-FileCopyrightText: The Ferrocene Developers
+
+Ferrocene 27.02.0
+=================
+
+New features
+------------
+
+
+
+New experimental features
+-------------------------
+
+Experimental features are not qualified for safety critical use, and are
+shipped as a preview.
+
+* The ``symbol-report`` and ``blanket`` coverage tools are now distributed as
+  separate archives for all host platforms.
+
+  The packages are available as:
+
+  * ``symbol-report-${rustc-host}``
+  * ``blanket-${rustc-host}``
+
+Changes
+-------
+
+
+
+Bug fixes
+---------
+
+
+
+Fixed known problems
+--------------------
+
+Current and fixed known problems for this release can be found on the Ferrocene
+Known Problems website. Known problems are tracked for the following components:
+
+* `rustc <https://problems.ferrocene.dev/product/dev.ferrocene.release.27.02.rustc.html>`_
+* `core <https://problems.ferrocene.dev/product/dev.ferrocene.release.27.02.core.html>`_
+* `alloc <https://problems.ferrocene.dev/product/dev.ferrocene.release.27.02.alloc.html>`_
+* `std <https://problems.ferrocene.dev/product/dev.ferrocene.release.27.02.std.html>`_
+
+
+Security fixes
+--------------
+
+
+
+Rust changes
+------------
+
+This release includes the following changes introduced by the upstream Rust
+project. Note that this changelog is maintained by upstream. The target support
+changes described here describe Rust's support levels, and have no correlation
+to the targets and platforms supported by Ferrocene.
+
+.. rust-changelog::
+    :from: 1.100.0
+    :to: 1.101.0

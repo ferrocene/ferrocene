@@ -17,6 +17,7 @@ cd musl-cross-make
 # linker errors with the x86_64 MUSL target. the `-g1` flag lets backtraces cross into C libraries
 export CFLAGS="-fPIC -g1 $CFLAGS"
 
+mkdir -p patches/musl-1.2.5
 # copy cve patches
 for musl_patch in /patches/*.diff; do
     cp "$musl_patch" "patches/musl-1.2.5/$(basename "$musl_patch")"

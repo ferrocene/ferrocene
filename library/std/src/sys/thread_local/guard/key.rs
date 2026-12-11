@@ -2,6 +2,7 @@
 //! (i.e., `#[thread_local] static`). Instead, we use one TLS key with a destructor that will run
 //! all native TLS destructors in the destructor list. It also runs `rt::thread_cleanup`.
 
+#[ferrocene::prevalidated]
 #[cfg(target_thread_local)]
 pub fn enable() {
     use crate::ptr;
@@ -48,6 +49,7 @@ mod key_based {
     /// called, however. And we should make sure that it is called *last*, after dropping all
     /// regular Rust thread-locals. This is done by deferring the execution of a TLS destructor to
     /// the next round of destruction inside the TLS destructors.
+    #[ferrocene::prevalidated]
     pub fn enable() {
         unsafe { set(CLEANUP.force(), DEFER) }
     }

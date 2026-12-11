@@ -43,6 +43,7 @@ impl OnceState {
         self.poisoned
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     pub fn poison(&self) {
         self.set_state_to.set(POISONED);
@@ -54,6 +55,7 @@ struct CompletionGuard<'a> {
     set_state_on_drop_to: Primitive,
 }
 
+#[ferrocene::prevalidated]
 impl<'a> Drop for CompletionGuard<'a> {
     fn drop(&mut self) {
         // Use release ordering to propagate changes to all threads checking
@@ -81,6 +83,7 @@ impl Once {
         Once { state_and_queued: Futex::new(COMPLETE) }
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     pub fn is_completed(&self) -> bool {
         // Use acquire ordering to make all initialization changes visible to the
@@ -88,6 +91,7 @@ impl Once {
         self.state_and_queued.load(Acquire) == COMPLETE
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     pub(crate) fn state(&mut self) -> OnceExclusiveState {
         match *self.state_and_queued.get_mut() {
@@ -142,6 +146,7 @@ impl Once {
         }
     }
 
+    #[ferrocene::prevalidated]
     #[cold]
     #[track_caller]
     pub fn call(&self, ignore_poisoning: bool, f: &mut dyn FnMut(&public::OnceState)) {

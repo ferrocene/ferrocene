@@ -15,6 +15,7 @@ use crate::sync::atomic;
 static OS_FUNCTIONS: atomic::AtomicPtr<OsFunctions> =
     atomic::AtomicPtr::new(OsFunctions::DEFAULT as *const _ as *mut _);
 
+#[ferrocene::prevalidated]
 fn get_os_functions() -> &'static OsFunctions {
     // SAFETY:
     //  * `OS_FUNCTIONS` is initially a pointer to `OsFunctions::DEFAULT`, which is valid for a static lifetime.
@@ -43,18 +44,21 @@ pub(super) unsafe fn set_functions(f: &'static OsFunctions) {
     }
 }
 
+#[ferrocene::prevalidated]
 #[inline]
 pub(super) fn format_os_error(errno: RawOsError, fmt: &mut fmt::Formatter<'_>) -> fmt::Result {
     let f = get_os_functions();
     (f.format_os_error)(errno, fmt)
 }
 
+#[ferrocene::prevalidated]
 #[inline]
 pub(super) fn decode_error_kind(errno: RawOsError) -> ErrorKind {
     let f = get_os_functions();
     (f.decode_error_kind)(errno)
 }
 
+#[ferrocene::prevalidated]
 #[inline]
 pub(super) fn is_interrupted(errno: RawOsError) -> bool {
     let f = get_os_functions();

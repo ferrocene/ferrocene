@@ -21,6 +21,7 @@ impl Mutex {
 
     /// # Safety
     /// May only be called once per instance of `Self`.
+    #[ferrocene::prevalidated]
     pub unsafe fn init(self: Pin<&mut Self>) {
         // Issue #33770
         //
@@ -110,6 +111,7 @@ impl !Unpin for Mutex {}
 unsafe impl Send for Mutex {}
 unsafe impl Sync for Mutex {}
 
+#[ferrocene::prevalidated]
 impl Drop for Mutex {
     fn drop(&mut self) {
         let inner = unsafe { Pin::new_unchecked(&self.inner) };
@@ -133,6 +135,7 @@ impl Drop for Mutex {
 
 struct AttrGuard<'a>(pub Pin<&'a COpaque<libc::pthread_mutexattr_t>>);
 
+#[ferrocene::prevalidated]
 impl Drop for AttrGuard<'_> {
     fn drop(&mut self) {
         unsafe {

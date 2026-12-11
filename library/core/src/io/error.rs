@@ -88,6 +88,7 @@ pub struct Error {
     repr: Repr,
 }
 
+#[ferrocene::prevalidated]
 #[stable(feature = "rust1", since = "1.0.0")]
 impl fmt::Debug for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -257,6 +258,7 @@ impl Error {
     ///
     /// This function should maybe change to `from_static_message<const MSG: &'static
     /// str>(kind: ErrorKind)` in the future, when const generics allow that.
+    #[ferrocene::prevalidated]
     #[inline]
     #[doc(hidden)]
     #[unstable(feature = "io_const_error_internals", issue = "none")]
@@ -479,6 +481,7 @@ impl Error {
         }
     }
 
+    #[ferrocene::prevalidated]
     #[unstable(feature = "core_io_internals", reason = "exposed only for libstd", issue = "none")]
     #[doc(hidden)]
     #[inline]
@@ -492,6 +495,7 @@ impl Error {
     }
 }
 
+#[ferrocene::prevalidated]
 impl fmt::Debug for Repr {
     fn fmt(&self, fmt: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self.data() {
@@ -603,6 +607,7 @@ unsafe impl Send for Custom {}
 #[unstable(feature = "core_io_internals", reason = "exposed only for libstd", issue = "none")]
 unsafe impl Sync for Custom {}
 
+#[ferrocene::prevalidated]
 #[unstable(feature = "core_io_internals", reason = "exposed only for libstd", issue = "none")]
 impl fmt::Debug for Custom {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -646,6 +651,7 @@ impl Custom {
         ptr
     }
 
+    #[ferrocene::prevalidated]
     fn error_ref(&self) -> &(dyn error::Error + Send + Sync + 'static) {
         // SAFETY:
         // `from_raw` ensures `error` is a valid pointer up to a static lifetime
@@ -710,6 +716,7 @@ impl CustomOwner {
     }
 
     #[allow(dead_code, reason = "only used for unpacked representation")]
+    #[ferrocene::prevalidated]
     fn custom_ref(&self) -> &Custom {
         // SAFETY:
         // `from_raw` ensures `0` is a valid pointer up to a static lifetime
@@ -764,7 +771,9 @@ pub type RawOsError = cfg_select! {
 /// tests more robust. In particular, if you want to verify that your code does
 /// produce an unrecognized error kind, the robust solution is to check for all
 /// the recognized error kinds and fail in those cases.
-#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[ferrocene::prevalidated]
+// Ferrocene modification: Do not derive PartialEq and implement it manually.
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialOrd)]
 #[stable(feature = "rust1", since = "1.0.0")]
 #[cfg_attr(not(test), rustc_diagnostic_item = "io_errorkind")]
 #[allow(deprecated)]
@@ -1006,6 +1015,20 @@ pub enum ErrorKind {
     #[doc(hidden)]
     Uncategorized,
 }
+
+// Ferrocene addition: Do not derive PartialEq because this triggers a
+// ferrocene::unvalidated lint bug.
+#[ferrocene::prevalidated]
+#[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
+const impl ::core::cmp::PartialEq for ErrorKind {
+    #[inline]
+    fn eq(&self, other: &Self) -> bool {
+        ::core::intrinsics::discriminant_value(self)
+            == ::core::intrinsics::discriminant_value(other)
+    }
+}
+#[unstable(feature = "structural_match", issue = "31434")]
+impl ::core::marker::StructuralPartialEq for ErrorKind {}
 
 impl ErrorKind {
     const fn as_str(&self) -> &'static str {

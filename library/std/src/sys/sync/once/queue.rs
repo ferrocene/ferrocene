@@ -107,10 +107,12 @@ struct WaiterQueue<'a> {
     set_state_on_drop_to: StateAndQueue,
 }
 
+#[ferrocene::prevalidated]
 fn to_queue(current: StateAndQueue) -> *const Waiter {
     current.mask(QUEUE_MASK).cast()
 }
 
+#[ferrocene::prevalidated]
 fn to_state(current: StateAndQueue) -> usize {
     current.addr() & STATE_MASK
 }
@@ -127,6 +129,7 @@ impl Once {
         Once { state_and_queue: AtomicPtr::new(ptr::without_provenance_mut(COMPLETE)) }
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     pub fn is_completed(&self) -> bool {
         // An `Acquire` load is enough because that makes all the initialization
@@ -136,6 +139,7 @@ impl Once {
         self.state_and_queue.load(Acquire).addr() == COMPLETE
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     pub(crate) fn state(&mut self) -> OnceExclusiveState {
         match self.state_and_queue.get_mut().addr() {
@@ -185,6 +189,7 @@ impl Once {
     // Finally, this takes an `FnMut` instead of a `FnOnce` because there's
     // currently no way to take an `FnOnce` and call it via virtual dispatch
     // without some allocation overhead.
+    #[ferrocene::prevalidated]
     #[cold]
     #[track_caller]
     pub fn call(&self, ignore_poisoning: bool, init: &mut dyn FnMut(&public::OnceState)) {
@@ -241,12 +246,14 @@ impl Once {
 /// A type to guard against the unwinds of stacks that nodes are located on due to panics.
 struct PanicGuard;
 
+#[ferrocene::prevalidated]
 impl Drop for PanicGuard {
     fn drop(&mut self) {
         rtabort!("tried to drop node in intrusive list.");
     }
 }
 
+#[ferrocene::prevalidated]
 fn wait(
     state_and_queue: &Atomic<*mut ()>,
     mut current: StateAndQueue,
@@ -315,6 +322,7 @@ impl fmt::Debug for Once {
     }
 }
 
+#[ferrocene::prevalidated]
 impl Drop for WaiterQueue<'_> {
     fn drop(&mut self) {
         // Swap out our state with however we finished.
@@ -348,6 +356,7 @@ impl OnceState {
         self.poisoned
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     pub fn poison(&self) {
         self.set_state_on_drop_to.set(ptr::without_provenance_mut(POISONED));

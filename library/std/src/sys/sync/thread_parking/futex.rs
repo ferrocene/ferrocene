@@ -45,6 +45,7 @@ impl Parker {
 
     // Assumes this is only called by the thread that owns the Parker,
     // which means that `self.state != PARKED`.
+    #[ferrocene::prevalidated]
     pub unsafe fn park(self: Pin<&Self>) {
         // Change NOTIFIED=>EMPTY or EMPTY=>PARKED, and directly return in the
         // first case.

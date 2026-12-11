@@ -222,6 +222,7 @@ impl Layout {
     /// Produces layout describing a record that could be used to
     /// allocate backing structure for `T` (which could be a trait
     /// or other unsized type like a slice).
+    #[ferrocene::prevalidated]
     #[stable(feature = "alloc_layout", since = "1.28.0")]
     #[rustc_const_stable(feature = "const_alloc_layout", since = "1.85.0")]
     #[must_use]
@@ -349,6 +350,7 @@ impl Layout {
     /// to be less than or equal to the alignment of the starting
     /// address for the whole allocated block of memory. One way to
     /// satisfy this constraint is to ensure `alignment.as_usize() <= self.align()`.
+    #[ferrocene::prevalidated]
     #[unstable(feature = "ptr_alignment_type", issue = "165719")]
     #[must_use = "this returns the padding needed, without modifying the `Layout`"]
     #[inline]

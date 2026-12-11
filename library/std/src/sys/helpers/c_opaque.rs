@@ -75,6 +75,7 @@ impl<T> COpaque<T> {
     /// ```ignore (for-illustration-purposes-only)
     /// let var = pin!(COpaque::zeroed());
     /// ```
+    #[ferrocene::prevalidated]
     pub fn zeroed() -> COpaque<T> {
         COpaque { inner: UnsafePinned::new(MaybeUninit::zeroed()) }
     }

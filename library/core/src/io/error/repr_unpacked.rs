@@ -23,6 +23,7 @@ impl Repr {
         Self(Inner::Simple(kind))
     }
     #[inline]
+    #[ferrocene::prevalidated]
     pub(super) const fn new_simple_message(m: &'static SimpleMessage) -> Self {
         Self(Inner::SimpleMessage(m))
     }
@@ -31,6 +32,7 @@ impl Repr {
         self.0
     }
     #[inline]
+    #[ferrocene::prevalidated]
     pub(super) fn data(&self) -> ErrorData<&Custom> {
         match &self.0 {
             Inner::Os(c) => ErrorData::Os(*c),

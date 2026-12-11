@@ -4,10 +4,26 @@
 Ferrocene 26.08.1
 =================
 
-This is a security release that disables libssh2 in the included Cargo
-distribution to mitigate against several libssh2 vulnerabilities. Notably,
-`CVE-2026-66034`_ which exposes clients to remote code execution from malicious
-servers.
+This is a security release that addresses security vulnerabilities in libssh2
+and musl libc, which are distributed with the Ferrocene toolchain.
+
+musl libc
+---------
+
+The bundled musl libc distribution has been patched to address CVE-2026-6024,
+CVE-2026-26519, CVE-2026-40200, and CVE-2026-107891. This bundled distribution
+is linked into all code compiled for the `aarch64-unknown-linux-musl` and
+`x86_64-unknown-linux-musl` supported targets. Any code compiled for these
+targets using the Ferrocene 26.08.0 should be recompiled to prevent exploitation
+of these CVEs.
+
+
+libssh2
+-------
+
+This release removes libssh2 from the included Cargo distribution to mitigate
+against several libssh2 vulnerabilities. Notably, `CVE-2026-66034`_ which
+exposes clients to remote code execution from malicious servers.
 
 While Ferrocene customers are encouraged to only use trusted remote git servers
 for their dependencies, we still recommend customers to update to this security
@@ -16,7 +32,7 @@ release.
 .. _CVE-2026-66034: https://nvd.nist.gov/vuln/detail/cve-2026-66034
 
 Background
-----------
+^^^^^^^^^^
 
 In Ferrocene and the upstream Rust toolchain, Cargo is distributed with a
 statically linked version of libssh2 as a dependency of libgit2 (which is also
@@ -29,7 +45,7 @@ The Cargo distributed with Ferrocene 26.08.0, which is based on the upstream
 .. _CVE-2026-55200: https://nvd.nist.gov/vuln/detail/cve-2026-55200
 
 What Changed?
--------------
+^^^^^^^^^^^^^
 
 In Ferrocene 26.08.1, libssh2 has been entirely removed from the Cargo binary.
 In addition, ``net.git-fetch-with-cli`` now always defaults to true.

@@ -248,7 +248,8 @@ fn generate_function(
                                     "\n"
                                 },
                                 LineCoverageStatus::Annotated => span class="line line-annotated" data-filename=(filename) data-linenum=(linenum) {
-                                    (line) "\n"
+                                    (segments_markup(&line_segments(line, function.regions.get(linenum)), false))
+                                    "\n"
                                 },
                                 LineCoverageStatus::Ignored => span class="line line-ignored" data-filename=(filename) data-linenum=(linenum) {
                                     // A line can have branches even if none of its code is counted. Example:
@@ -343,6 +344,7 @@ enum LineSegment {
 struct BranchCounts {
     true_count: i64,
     false_count: i64,
+    annotated: bool,
 }
 
 struct BranchSpan {
@@ -377,10 +379,11 @@ fn branch_spans_for_line(line: &str, regions: &[ColumnRange]) -> Vec<BranchSpan>
             // A branch that started on a previous line shouldn't include the indentation.
             let text = &line[start..end];
             let start = start + (text.len() - text.trim_start().len());
-            let counts = range
-                .end_col
-                .is_some()
-                .then_some(BranchCounts { true_count: info.true_count, false_count });
+            let counts = range.end_col.is_some().then_some(BranchCounts {
+                true_count: info.true_count,
+                false_count,
+                annotated: range.annotated,
+            });
             Some(BranchSpan { loc: range.loc.clone(), start, end, counts })
         })
         .filter(|span| span.start < span.end)
@@ -521,11 +524,14 @@ fn branch_id(loc: &SourceLocation) -> String {
 }
 
 fn branch_marker_markup(counts: BranchCounts) -> maud::Markup {
-    let BranchCounts { true_count, false_count } = counts;
-    let true_class =
-        if true_count > 0 { "branch-marker-true tested" } else { "branch-marker-true untested" };
-    let false_class =
-        if false_count > 0 { "branch-marker-false tested" } else { "branch-marker-false untested" };
+    let BranchCounts { true_count, false_count, annotated } = counts;
+    let status = |count| match count {
+        1.. => "tested",
+        _ if annotated => "annotated",
+        _ => "untested",
+    };
+    let true_class = format!("branch-marker-true {}", status(true_count));
+    let false_class = format!("branch-marker-false {}", status(false_count));
     maud::html!(
         span class="branch-marker" {
             span class=(true_class) title=(format!("true: {true_count}")) {}
@@ -557,6 +563,7 @@ mod tests {
             end_col,
             tested,
             loc: loc(start_col, end_col),
+            annotated: false,
             regions: vec![RegionInfo {
                 kind: RegionKind::Code,
                 true_count: tested as i64,
@@ -576,6 +583,7 @@ mod tests {
             end_col,
             tested: true_count > 0,
             loc: loc(start_col, end_col),
+            annotated: false,
             regions: vec![RegionInfo {
                 kind: RegionKind::Branch,
                 true_count,
@@ -710,8 +718,8 @@ fn f(cond: bool) {
         assert_eq!(
             spans,
             vec![
-                (0, 1, Some(BranchCounts { true_count: 5, false_count: 3 })),
-                (5, 6, Some(BranchCounts { true_count: 5, false_count: 0 })),
+                (0, 1, Some(BranchCounts { true_count: 5, false_count: 3, annotated: false })),
+                (5, 6, Some(BranchCounts { true_count: 5, false_count: 0, annotated: false })),
             ]
         );
     }
@@ -737,13 +745,13 @@ fn f(cond: bool) {
                 LineSegment::Branch {
                     loc: loc(1, Some(2)),
                     content: vec![LineSegment::Text("a".to_string(), true)],
-                    counts: Some(BranchCounts { true_count: 5, false_count: 3 }),
+                    counts: Some(BranchCounts { true_count: 5, false_count: 3, annotated: false }),
                 },
                 LineSegment::Text("&& ".to_string(), true),
                 LineSegment::Branch {
                     loc: loc(6, Some(7)),
                     content: vec![LineSegment::Text("b".to_string(), true)],
-                    counts: Some(BranchCounts { true_count: 5, false_count: 0 }),
+                    counts: Some(BranchCounts { true_count: 5, false_count: 0, annotated: false }),
                 },
             ]
         );
@@ -922,7 +930,7 @@ id(id(
 
         let mut ids = vec![];
         for (i, line) in source.lines().enumerate() {
-            let regions = crate::column_ranges_for_line(&coverage, i + 1, Some(&infos));
+            let regions = crate::column_ranges_for_line(&coverage, i + 1, Some(&infos), &[]);
             let html = render_line("multiline-id", line, regions, LineCoverageStatus::Tested);
             ids.push(
                 html.split("data-branch=\"")
@@ -942,8 +950,11 @@ id(id(
         let branch = |loc, counts: Option<(i64, i64)>, content| LineSegment::Branch {
             loc,
             content,
-            counts: counts
-                .map(|(true_count, false_count)| BranchCounts { true_count, false_count }),
+            counts: counts.map(|(true_count, false_count)| BranchCounts {
+                true_count,
+                false_count,
+                annotated: false,
+            }),
         };
 
         // `a && b` and `b && c`
@@ -1042,6 +1053,23 @@ id(id(
         let html = report("rounding", LineCoverageStatus::Tested, branches).unwrap();
         assert!(html.contains("99.99% (99999/100000 branches)"));
         assert!(html.contains("100.00% (1/1 lines)"));
+    }
+
+    #[test]
+    fn annotated_branch_arms_are_not_shown_as_missed() {
+        for (name, status) in [
+            ("annotated-tested", LineCoverageStatus::Tested),
+            ("annotated-untested", LineCoverageStatus::Untested),
+            ("annotated-annotated", LineCoverageStatus::Annotated),
+            ("annotated-ignored", LineCoverageStatus::Ignored),
+        ] {
+            let mut branch = branch_range(4, Some(10), 0, 2);
+            branch.annotated = true;
+            let html = render_line(name, "if a == 1 {", vec![branch], status);
+            assert!(html.contains(r#"class="branch-marker-true annotated""#), "{name}");
+            // Only missed arms need an annotation.
+            assert!(html.contains(r#"class="branch-marker-false tested""#), "{name}");
+        }
     }
 
     #[test]

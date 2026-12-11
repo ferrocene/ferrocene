@@ -92,6 +92,8 @@ struct ColumnRange {
     tested: bool,
     /// Where the whole region is, including the parts of it that are on other lines.
     loc: SourceLocation,
+    /// Whether there's an annotation for the line where the region starts.
+    annotated: bool,
     /// Every individual region covering this exact span. There can be more than one: e.g. a
     /// `Branch` region and the `MCDCDecision` region it's part of commonly share the same source
     /// span, and each has its own independent counter(s).
@@ -314,13 +316,17 @@ struct Annotation {
     unused: bool,
 }
 
+impl Annotation {
+    fn contains(&self, line: usize) -> bool {
+        (self.start..=self.end).contains(&line)
+    }
+}
+
 /// Checks if there's an annotation for `line`, and marks it as used.
 ///
 /// Only call this for code that is not tested, otherwise we won't notice unused annotations.
 fn use_annotation(annotations: &mut [Annotation], line: usize) -> bool {
-    let annotation = annotations
-        .iter_mut()
-        .find(|annotation| (annotation.start..=annotation.end).contains(&line));
+    let annotation = annotations.iter_mut().find(|annotation| annotation.contains(line));
     match annotation {
         Some(annotation) => {
             annotation.unused = false;
@@ -414,7 +420,8 @@ fn get_coverage(
     for line in source_lines {
         // one more thing to do: within a function, some lines will always be uncovered (e.g. }
         // closing braces). so we do have to trust the coverage tool to report those accurately.
-        let line_regions = column_ranges_for_line(func_coverage, line, file_region_infos);
+        let line_regions =
+            column_ranges_for_line(func_coverage, line, file_region_infos, annotations);
         let mut code_regions = line_regions.iter().filter(|range| range.is_code()).peekable();
         let status = if code_regions.peek().is_none() {
             LineCoverageStatus::Ignored
@@ -552,6 +559,7 @@ fn column_ranges_for_line(
     func_coverage: &CoverageResult,
     line: usize,
     region_infos: Option<&BTreeMap<SourceLocation, Vec<RegionInfo>>>,
+    annotations: &[Annotation],
 ) -> Vec<ColumnRange> {
     let mut ranges: Vec<ColumnRange> = func_coverage
         .hits
@@ -562,7 +570,14 @@ fn column_ranges_for_line(
             let end_col = if loc.line_end == line { Some(loc.column_end) } else { None };
             let regions =
                 region_infos.and_then(|infos| infos.get(loc)).cloned().unwrap_or_default();
-            ColumnRange { start_col, end_col, tested: count > 0, loc: loc.clone(), regions }
+            ColumnRange {
+                start_col,
+                end_col,
+                tested: count > 0,
+                loc: loc.clone(),
+                annotated: annotations.iter().any(|annotation| annotation.contains(loc.line_start)),
+                regions,
+            }
         })
         .collect();
     ranges.sort_by_key(|range| range.start_col);
@@ -719,6 +734,7 @@ mod tests {
                 line_end: 1,
                 column_end: end_col,
             },
+            annotated: false,
             regions: vec![RegionInfo {
                 kind: RegionKind::Code,
                 true_count: tested as i64,
@@ -743,6 +759,7 @@ mod tests {
                 line_end: 1,
                 column_end: end_col,
             },
+            annotated: false,
             regions: vec![RegionInfo {
                 kind: RegionKind::Branch,
                 true_count,
@@ -942,6 +959,8 @@ mod tests {
         assert!(!annotations[0].unused);
         // The line itself was executed.
         assert!(coverage.lines.lines.contains(&(4, LineCoverageStatus::Tested)));
+        assert!(coverage.regions[&4].iter().all(|range| range.annotated));
+        assert!(coverage.regions[&1].iter().all(|range| !range.annotated));
     }
 
     #[test]

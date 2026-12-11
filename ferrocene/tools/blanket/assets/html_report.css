@@ -195,6 +195,10 @@ details.partial-annotation summary::after {
 .functions .branch-marker-false.untested {
     background-color: var(--var-untested);
 }
+.functions .branch-marker-true.annotated,
+.functions .branch-marker-false.annotated {
+    background-color: var(--var-annotated);
+}
 
 .functions .branch-group.hovered > .branch-text {
     outline: 1px dashed currentColor;

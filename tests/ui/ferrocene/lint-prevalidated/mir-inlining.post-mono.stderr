@@ -20,6 +20,11 @@ note: the lint level is defined here
    |
 LL | #![deny(ferrocene::unvalidated)]
    |         ^^^^^^^^^^^^^^^^^^^^^^
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL + #[ferrocene::prevalidated]
+LL | pub const fn trailing_ones(_: u32) -> u32 {
+   |
 
 error: aborting due to 1 previous error
 

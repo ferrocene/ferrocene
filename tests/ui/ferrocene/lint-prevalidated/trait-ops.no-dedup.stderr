@@ -19,6 +19,11 @@ note: the lint level is defined here
    |
 LL | #![deny(ferrocene::unvalidated)]
    |         ^^^^^^^^^^^^^^^^^^^^^^
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:87:5
@@ -28,6 +33,12 @@ LL |         | AddAssign => fn add_assign(&mut self, Self);
 ...
 LL |     x += x;
    |     ^^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:88:5
@@ -37,6 +48,12 @@ LL |         | BitAnd => type Output; fn bitand(self, Self) -> Self;
 ...
 LL |     x & x;
    |     ^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:89:5
@@ -46,6 +63,12 @@ LL |         | BitAndAssign => fn bitand_assign(&mut self, Self);
 ...
 LL |     x &= x;
    |     ^^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:90:5
@@ -55,6 +78,12 @@ LL |         | BitOr => type Output; fn bitor(self, Self) -> Self;
 ...
 LL |     x | x;
    |     ^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:91:5
@@ -64,6 +93,12 @@ LL |         | BitOrAssign => fn bitor_assign(&mut self, Self);
 ...
 LL |     x |= x;
    |     ^^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:92:5
@@ -73,6 +108,12 @@ LL |         | BitXor => type Output; fn bitxor(self, Self) -> Self;
 ...
 LL |     x ^ x;
    |     ^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:93:5
@@ -82,6 +123,12 @@ LL |         | BitXorAssign => fn bitxor_assign(&mut self, Self);
 ...
 LL |     x ^= x;
    |     ^^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:94:5
@@ -91,6 +138,12 @@ LL |         | Deref => type Target; fn deref(&self) -> &Self;
 ...
 LL |     *x;
    |     ^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:95:5
@@ -100,6 +153,12 @@ LL |         | DerefMut => fn deref_mut(&mut self) -> &mut Self;
 ...
 LL |     *x = Unvalidated;
    |     ^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:96:5
@@ -109,6 +168,12 @@ LL |         | Div => type Output; fn div(self, Self) -> Self;
 ...
 LL |     x / x;
    |     ^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:97:5
@@ -118,6 +183,12 @@ LL |         | DivAssign => fn div_assign(&mut self, Self);
 ...
 LL |     x /= x;
    |     ^^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:98:6
@@ -127,6 +198,12 @@ LL |         | Index<Idx> => type Output; fn index(&self, Idx) -> &Self;
 ...
 LL |     x[0];
    |      ^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:99:6
@@ -136,6 +213,12 @@ LL |         | IndexMut<Idx> => fn index_mut(&mut self, Idx) -> &mut Self;
 ...
 LL |     x[0] = Unvalidated;
    |      ^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:100:5
@@ -145,6 +228,12 @@ LL |         | Mul => type Output; fn mul(self, Self) -> Self;
 ...
 LL |     x * x;
    |     ^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:101:5
@@ -154,6 +243,12 @@ LL |         | MulAssign => fn mul_assign(&mut self, Self);
 ...
 LL |     x *= x;
    |     ^^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:102:5
@@ -163,6 +258,12 @@ LL |         | Neg => type Output; fn neg(self) -> Self;
 ...
 LL |     -x;
    |     ^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:103:5
@@ -172,6 +273,12 @@ LL |         | Not => type Output; fn not(self) -> Self;
 ...
 LL |     !x;
    |     ^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:104:5
@@ -181,6 +288,12 @@ LL |         | PartialEq => fn eq(&self, &Self) -> bool; fn ne(&self, &Self) -> 
 ...
 LL |     x == x;
    |     ^^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:105:5
@@ -190,6 +303,12 @@ LL |         | PartialEq => fn eq(&self, &Self) -> bool; fn ne(&self, &Self) -> 
 ...
 LL |     x != x;
    |     ^^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:106:5
@@ -199,6 +318,12 @@ LL |         | Rem => type Output; fn rem(self, Self) -> Self;
 ...
 LL |     x % x;
    |     ^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:107:5
@@ -208,6 +333,12 @@ LL |         | RemAssign => fn rem_assign(&mut self, Self);
 ...
 LL |     x %= x;
    |     ^^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:108:5
@@ -217,6 +348,12 @@ LL |         | Shl => type Output; fn shl(self, Self) -> Self;
 ...
 LL |     x << x;
    |     ^^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:109:5
@@ -226,6 +363,12 @@ LL |         | ShlAssign => fn shl_assign(&mut self, Self);
 ...
 LL |     x <<= x;
    |     ^^^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:110:5
@@ -235,6 +378,12 @@ LL |         | Shr => type Output; fn shr(self, Self) -> Self;
 ...
 LL |     x >> x;
    |     ^^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:111:5
@@ -244,6 +393,12 @@ LL |         | ShrAssign => fn shr_assign(&mut self, Self);
 ...
 LL |     x >>= x;
    |     ^^^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:112:5
@@ -253,6 +408,12 @@ LL |         | Sub => type Output; fn sub(self, Self) -> Self;
 ...
 LL |     x - x;
    |     ^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:113:5
@@ -262,6 +423,12 @@ LL |         | SubAssign => fn sub_assign(&mut self, Self);
 ...
 LL |     x -= x;
    |     ^^^^^^
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~                 #[ferrocene::prevalidated]
+LL ~                 fn $name ( $(& $($none1)?)? $(mut $($none2)?)? self,
+   |
 
 error: validated function calls an unvalidated method
   --> $DIR/trait-ops.rs:140:5

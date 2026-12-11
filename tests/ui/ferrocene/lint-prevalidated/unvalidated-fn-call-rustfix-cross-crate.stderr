@@ -1,0 +1,32 @@
+error: validated function calls an unvalidated function
+  --> $DIR/unvalidated-fn-call-rustfix-cross-crate.rs:10:5
+   |
+LL |     unvalidated::unvalidated();
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+  ::: $DIR/auxiliary/unvalidated.rs:1:8
+   |
+LL | pub fn unvalidated() {}
+   |        ----------- `unvalidated` is unvalidated
+   |
+note: `validated` is validated
+  --> $DIR/unvalidated-fn-call-rustfix-cross-crate.rs:9:8
+   |
+LL | #[ferrocene::prevalidated]
+   | -------------------------- marked as validated here
+LL | pub fn validated() {
+   |        ^^^^^^^^^
+note: the lint level is defined here
+  --> $DIR/unvalidated-fn-call-rustfix-cross-crate.rs:4:9
+   |
+LL | #![deny(ferrocene::unvalidated)]
+   |         ^^^^^^^^^^^^^^^^^^^^^^
+help: add `#[ferrocene::prevalidated]` to this definition
+  --> $DIR/auxiliary/unvalidated.rs:1:1
+   |
+LL + #[ferrocene::prevalidated]
+LL | pub fn unvalidated() {}
+   |
+
+error: aborting due to 1 previous error
+

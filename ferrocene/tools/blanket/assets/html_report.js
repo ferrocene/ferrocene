@@ -1,135 +1,267 @@
-const summaryFullyTestedSelector = ".picker-buttons .fully-tested"
-const summaryPartiallyTestedSelector = ".picker-buttons .partially-tested"
-const summaryUntestedSelector = ".picker-buttons .fully-untested"
-const summaryIgnoredSelector = ".picker-buttons .fully-ignored"
+// format this file: `npx -y prettier -w html_report.js`
+
+const summaryFullyTestedSelector = ".picker-buttons .fully-tested";
+const summaryPartiallyTestedSelector = ".picker-buttons .partially-tested";
+const summaryUntestedSelector = ".picker-buttons .fully-untested";
+const summaryIgnoredSelector = ".picker-buttons .fully-ignored";
 const summarySelectors = [
     summaryFullyTestedSelector,
     summaryPartiallyTestedSelector,
     summaryUntestedSelector,
     summaryIgnoredSelector,
 ];
-let functionsSelector = ".functions"
+const functionsSelector = ".functions";
 
-function putBefore(path, section) {
-    var path = details.querySelector("code").innerText;
-    var before = Array.prototype.slice.call(section.children).find(function(e) {
-        return e.querySelector("code").innerText > path;
-    });
+function pathOf(details) {
+    return details.querySelector("code").textContent;
+}
 
-    if (before === null) {
-        section.appendChild(details);
+function trueStatusOf(details) {
+    if (details.classList.contains("partially-tested")) {
+        return "partially-tested";
+    } else if (details.classList.contains("fully-untested")) {
+        return "fully-untested";
+    } else if (details.classList.contains("fully-tested")) {
+        return "fully-tested";
     } else {
-        section.insertBefore(details, before);
+        return "fully-ignored";
     }
 }
 
-function main() {
-    var currentQuery = "";
-    var annotatedIsTested = false;
+function mergeByPath(sorted, toInsert) {
+    const sortedToInsert = toInsert.slice().sort((a, b) => {
+        const pathA = pathOf(a);
+        const pathB = pathOf(b);
+        if (pathA < pathB) {
+            return -1;
+        } else if (pathA > pathB) {
+            return 1;
+        } else {
+            return 0;
+        }
+    });
+    const merged = [];
+    let i = 0;
+    let j = 0;
+    while (i < sorted.length && j < sortedToInsert.length) {
+        if (pathOf(sorted[i]) <= pathOf(sortedToInsert[j])) {
+            merged.push(sorted[i]);
+            i += 1;
+        } else {
+            merged.push(sortedToInsert[j]);
+            j += 1;
+        }
+    }
+    while (i < sorted.length) {
+        merged.push(sorted[i]);
+        i += 1;
+    }
+    while (j < sortedToInsert.length) {
+        merged.push(sortedToInsert[j]);
+        j += 1;
+    }
+    return merged;
+}
 
-    function onSearch() {
-        const matcher = new RegExp(currentQuery)
-        var numLinesTested = 0;
-        var numLinesUntested = 0;
+let currentQuery = "";
+let annotatedIsTested = false;
 
-        for (section of document.querySelectorAll("section")) {
-            var numFunctions = 0;
-            for (details of section.querySelectorAll("details")) {
-                var summary = details.querySelector("summary");
-                if (!matcher.test(summary.textContent)) {
-                    details.hidden = true;
+function formatCoverage(tested, untested, unit) {
+    const total = tested + untested;
+    // Search can have no results, or only find functions that don't have any branches.
+    // Don't show 100% in this case.
+    if (total === 0) {
+        return `n/a (0/0 ${unit})`;
+    }
+    // Round down, so that incomplete coverage is never shown as 100%.
+    const percentage = Math.floor((tested * 10000) / total) / 100;
+    return `${percentage.toFixed(2)}% (${tested}/${total} ${unit})`;
+}
+
+function onSearch() {
+    const matcher = new RegExp(currentQuery);
+    let numLinesTested = 0;
+    let numLinesUntested = 0;
+    let numBranchesTested = 0;
+    let numBranchesUntested = 0;
+
+    for (const section of document.querySelectorAll("section")) {
+        let numFunctions = 0;
+        for (const details of section.querySelectorAll("details")) {
+            const summary = details.querySelector("summary");
+            if (!matcher.test(summary.textContent)) {
+                details.hidden = true;
+            } else {
+                details.hidden = false;
+
+                const testedLines = parseInt(
+                    summary.getAttribute("tested-lines"),
+                );
+                const untestedLines = parseInt(
+                    summary.getAttribute("untested-lines"),
+                );
+                const annotatedLines = parseInt(
+                    summary.getAttribute("annotated-lines"),
+                );
+
+                numLinesTested += testedLines;
+                numLinesUntested += untestedLines;
+                if (annotatedIsTested) {
+                    numLinesTested += annotatedLines;
                 } else {
-                    details.hidden = false;
-
-                    var testedLines = parseInt(summary.getAttribute("tested-lines"));
-                    var untestedLines = parseInt(summary.getAttribute("untested-lines"));
-                    var annotatedLines = parseInt(summary.getAttribute("annotated-lines"));
-
-                    numLinesTested += testedLines;
-                    numLinesUntested += untestedLines;
-                    if (annotatedIsTested) {
-                        numLinesTested += annotatedLines;
-                    } else {
-                        numLinesUntested += annotatedLines;
-                    }
-                    numFunctions += 1;
+                    numLinesUntested += annotatedLines;
                 }
+
+                const branchTested = parseInt(
+                    summary.getAttribute("branch-tested"),
+                );
+                const branchUntested = parseInt(
+                    summary.getAttribute("branch-untested"),
+                );
+                const branchAnnotated = parseInt(
+                    summary.getAttribute("branch-annotated"),
+                );
+
+                numBranchesTested += branchTested;
+                numBranchesUntested += branchUntested;
+                if (annotatedIsTested) {
+                    numBranchesTested += branchAnnotated;
+                } else {
+                    numBranchesUntested += branchAnnotated;
+                }
+
+                numFunctions += 1;
             }
-            section.querySelector(".count").textContent = numFunctions.toString();
-            document.querySelector("button." + section.classList[0]).querySelector(".count").textContent = numFunctions.toString();
         }
-
-        var totalLines = numLinesTested + numLinesUntested;
-        var percentileLinesTested = 100.0;
-
-        if (totalLines > 0) {
-            percentileLinesTested = (numLinesTested / totalLines) * 100.0;
-        }
-
-        document.querySelector(".coverage-summary").children[0].textContent = `${percentileLinesTested.toFixed(2)}% (${numLinesTested}/${totalLines} lines)`;
+        section.querySelector(".count").textContent = numFunctions.toString();
+        document
+            .querySelector("button." + section.classList[0])
+            .querySelector(".count").textContent = numFunctions.toString();
     }
 
-    let functionsElem = document.querySelector(functionsSelector);
-    for (selector of summarySelectors) {
-        let summaryItemElem = document.querySelector(selector);
-        let filter_listener = _ => {
-            if (functionsElem.dataset.filter == summaryItemElem.dataset.filter) {
-                delete(functionsElem.dataset.filter);
+    document.querySelector(".line-coverage").textContent = formatCoverage(
+        numLinesTested,
+        numLinesUntested,
+        "lines",
+    );
+    document.querySelector(".branch-coverage").textContent = formatCoverage(
+        numBranchesTested,
+        numBranchesUntested,
+        "branches",
+    );
+}
+
+function main() {
+    const functionsElem = document.querySelector(functionsSelector);
+    for (const selector of summarySelectors) {
+        const summaryItemElem = document.querySelector(selector);
+        const filter_listener = () => {
+            if (
+                functionsElem.dataset.filter == summaryItemElem.dataset.filter
+            ) {
+                delete functionsElem.dataset.filter;
             } else {
                 functionsElem.dataset.filter = summaryItemElem.dataset.filter;
             }
-        }
+        };
         summaryItemElem.addEventListener("click", filter_listener);
     }
-    for (elem of document.querySelectorAll(".line")) {
-        elem.addEventListener("click", async event => {
-            let filename = event.currentTarget.dataset.filename;
-            let linenum = event.currentTarget.dataset.linenum;
+    for (const elem of document.querySelectorAll(".line")) {
+        elem.addEventListener("click", async (event) => {
+            const filename = event.currentTarget.dataset.filename;
+            const linenum = event.currentTarget.dataset.linenum;
             await navigator.clipboard.writeText(`${filename}:${linenum}`);
         });
     }
-    let checkbox = document.querySelector("input[name=annotated-checkbox]");
 
-    checkbox.addEventListener('change', function() {
-        annotatedIsTested = this.checked;
-
-        var fullyTestedSection = document.querySelector("section.fully-tested").querySelector(".list");
-        var partiallyTestedSection = document.querySelector("section.partially-tested").querySelector(".list");
-        var fullyUntestedSection = document.querySelector("section.fully-untested").querySelector(".list");
-        var fullyIgnoredSection = document.querySelector("section.fully-ignored").querySelector(".list");
-
-        if (annotatedIsTested) {
-            for (details of document.querySelectorAll("details.annotation")) {
-                var path = details.querySelector("code").innerText;
-                putBefore(path, fullyTestedSection);
+    // A branch that spans multiple lines or overlaps another branch consists of multiple elements.
+    // When one of them is hovered highlight all of them.
+    let hoveredBranchParts = [];
+    function unhoverBranch() {
+        for (const part of hoveredBranchParts) {
+            part.classList.remove("hovered");
+        }
+        hoveredBranchParts = [];
+    }
+    functionsElem.addEventListener("mouseover", (event) => {
+        unhoverBranch();
+        // If branches are nested this finds the innermost one.
+        const hovered = event.target.closest(".branch-group");
+        if (hovered !== null) {
+            const id = hovered.dataset.branch;
+            hoveredBranchParts = hovered
+                .closest("details")
+                .querySelectorAll(`.branch-group[data-branch="${id}"]`);
+            for (const part of hoveredBranchParts) {
+                part.classList.add("hovered");
             }
-        } else {
-            for (details of document.querySelectorAll("details.annotation")) {
-                var path = details.querySelector("code").innerText;
-                if (details.classList.contains("partially-tested")) {
-                    putBefore(path, partiallyTestedSection);
-                } else if (details.classList.contains("fully-untested")) {
-                    putBefore(path, fullyUntestedSection);
-                } else if (details.classList.contains("fully-tested")) {
-                    putBefore(path, fullyTestedSection);
-                } else {
-                    putBefore(path, fullyIgnoredSection);
-                }
+        }
+    });
+    functionsElem.addEventListener("mouseleave", unhoverBranch);
+
+    const checkbox = document.querySelector("input[name=annotated-checkbox]");
+
+    function applyAnnotatedAsTested(checked) {
+        annotatedIsTested = checked;
+
+        const listByStatus = {
+            "fully-tested": document.querySelector(
+                "section.fully-tested .list",
+            ),
+            "partially-tested": document.querySelector(
+                "section.partially-tested .list",
+            ),
+            "fully-untested": document.querySelector(
+                "section.fully-untested .list",
+            ),
+            "fully-ignored": document.querySelector(
+                "section.fully-ignored .list",
+            ),
+        };
+
+        const buckets = {
+            "fully-tested": [],
+            "partially-tested": [],
+            "fully-untested": [],
+            "fully-ignored": [],
+        };
+        for (const details of document.querySelectorAll("details.annotation")) {
+            details.remove();
+            const target = checked ? "fully-tested" : trueStatusOf(details);
+            buckets[target].push(details);
+        }
+
+        for (const status in listByStatus) {
+            if (buckets[status].length === 0) {
+                continue;
             }
+            const list = listByStatus[status];
+            const merged = mergeByPath(
+                Array.prototype.slice.call(list.children),
+                buckets[status],
+            );
+            list.replaceChildren.apply(list, merged);
         }
 
         onSearch();
+    }
+
+    checkbox.addEventListener("change", function () {
+        // Defer the DOM reshuffle to the next tick so the checkbox itself repaints
+        // immediately instead of the tab appearing to hang while it runs.
+        const checked = this.checked;
+        setTimeout(() => applyAnnotatedAsTested(checked), 0);
     });
 
-    let searchBar = document.querySelector("input[name=search-bar]");
-    searchBar.addEventListener("keydown", function(event) {
+    const searchBar = document.querySelector("input[name=search-bar]");
+    searchBar.addEventListener("keydown", (event) => {
         if (event.key === "Enter") {
             currentQuery = searchBar.value;
             onSearch();
         }
     });
-    let searchButton = document.querySelector("button[name=search-button]");
-    searchButton.addEventListener("click", function(event) {
+    const searchButton = document.querySelector("button[name=search-button]");
+    searchButton.addEventListener("click", () => {
         currentQuery = searchBar.value;
         onSearch();
     });
@@ -138,9 +270,9 @@ function main() {
 }
 
 if (document.readyState === "loading") {
-  // Loading hasn't finished yet
-  document.addEventListener("DOMContentLoaded", main);
+    // Loading hasn't finished yet
+    document.addEventListener("DOMContentLoaded", main);
 } else {
-  // `DOMContentLoaded` has already fired
-  main();
+    // `DOMContentLoaded` has already fired
+    main();
 }

@@ -98,6 +98,31 @@ struct ColumnRange {
     regions: Vec<RegionInfo>,
 }
 
+impl ColumnRange {
+    /// Whether this is a range of code, and not only of a branch.
+    ///
+    /// Only `Code` regions affect line coverage.  For example:
+    ///
+    /// ```rust ignore
+    /// if let Some(_) = v { // note the `_`
+    /// ```
+    /// has both `Code` region for `v` and `Branch` region for `Some( ... )`
+    /// and `None`. If there's a test that only runs for `None` then
+    /// branch coverage will show red `T` but the line itself should be green.
+    ///
+    /// Note that a similar line
+    /// ```rust ignore
+    /// if let Some(x) = v { // note the `x`
+    /// ```
+    /// with only a `None` test would have two code regions: one for `v`
+    /// and a new one for `x`.
+    /// `x` region will have a count of 0 and highlighted in red.
+    fn is_code(&self) -> bool {
+        // If we don't know anything about the range assume that it's code.
+        self.regions.is_empty() || self.regions.iter().any(|info| info.kind == RegionKind::Code)
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 struct RegionInfo {
     kind: RegionKind,
@@ -387,9 +412,10 @@ fn get_coverage(
         // one more thing to do: within a function, some lines will always be uncovered (e.g. }
         // closing braces). so we do have to trust the coverage tool to report those accurately.
         let line_regions = column_ranges_for_line(func_coverage, line, file_region_infos);
-        let status = if line_regions.is_empty() {
+        let mut code_regions = line_regions.iter().filter(|range| range.is_code()).peekable();
+        let status = if code_regions.peek().is_none() {
             LineCoverageStatus::Ignored
-        } else if line_regions.iter().all(|range| range.tested) {
+        } else if code_regions.all(|range| range.tested) {
             LineCoverageStatus::Tested
         } else {
             LineCoverageStatus::Untested
@@ -921,7 +947,6 @@ mod tests {
         let coverage = coverage_with_annotations(
             "annotated-both",
             &[(1, 1), (2, 1), (4, 0)],
-            // `true` was never taken on line 2, so it's untested.
             &[(2, 0, 1), (4, 0, 0)],
             &mut annotations,
         );
@@ -940,5 +965,46 @@ mod tests {
         );
         assert_eq!(coverage.annotated, Annotated::Not);
         assert!(annotations[0].unused);
+    }
+
+    #[test]
+    fn missed_branch_does_not_make_its_line_untested() {
+        // `if let Some(_) = v {`, and `v` is always `None`.
+        let coverage = coverage_with_annotations(
+            "line-missed-branch",
+            &[(1, 1), (4, 1)],
+            &[(4, 0, 1)],
+            &mut vec![],
+        );
+        assert!(coverage.lines.lines.contains(&(4, LineCoverageStatus::Tested)));
+        assert_eq!(coverage.status, FunctionCoverageStatus::PartiallyTested);
+        assert_eq!(coverage.branches, BranchCoverage { tested: 1, untested: 1, annotated: 0 });
+    }
+
+    #[test]
+    fn tested_branch_does_not_make_its_line_tested() {
+        let coverage = coverage_with_annotations(
+            "line-tested-branch",
+            &[(1, 1), (4, 0)],
+            &[(4, 1, 1)],
+            &mut vec![],
+        );
+        assert!(coverage.lines.lines.contains(&(4, LineCoverageStatus::Untested)));
+    }
+
+    #[test]
+    fn line_with_only_a_branch_is_ignored() {
+        for (true_count, false_count) in [(0, 1), (1, 0)] {
+            let coverage = coverage_with_annotations(
+                "line-only-branch",
+                &[(1, 1)],
+                &[(4, true_count, false_count)],
+                &mut vec![],
+            );
+            assert!(coverage.lines.lines.contains(&(4, LineCoverageStatus::Ignored)));
+            // The branch still counts.
+            assert_eq!(coverage.status, FunctionCoverageStatus::PartiallyTested);
+            assert_eq!(coverage.branches, BranchCoverage { tested: 1, untested: 1, annotated: 0 });
+        }
     }
 }

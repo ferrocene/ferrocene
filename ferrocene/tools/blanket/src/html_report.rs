@@ -251,7 +251,17 @@ fn generate_function(
                                     (line) "\n"
                                 },
                                 LineCoverageStatus::Ignored => span class="line line-ignored" data-filename=(filename) data-linenum=(linenum) {
-                                    (line) "\n"
+                                    // A line can have branches even if none of its code is counted. Example:
+                                    //
+                                    // ```rust
+                                    // if let Some(_)
+                                    //     = v {
+                                    // ```
+                                    //
+                                    // In that case the `if` line will only have a `Branch` region
+                                    // and will show up as a white line in the report, but it will still have branch indicators.
+                                    (segments_markup(&line_segments(line, function.regions.get(linenum)), false))
+                                    "\n"
                                 },
                             }
                         }
@@ -1032,5 +1042,14 @@ id(id(
         let html = report("rounding", LineCoverageStatus::Tested, branches).unwrap();
         assert!(html.contains("99.99% (99999/100000 branches)"));
         assert!(html.contains("100.00% (1/1 lines)"));
+    }
+
+    #[test]
+    fn branches_on_ignored_lines_get_markers() {
+        let line = "if let Some(_) =";
+        let regions = vec![branch_range(8, Some(15), 1, 2)];
+        let html = render_line("ignored-branch", line, regions, LineCoverageStatus::Ignored);
+        assert_eq!(html.matches(r#"class="branch-marker""#).count(), 1);
+        assert!(html.contains(r#"<span class="branch-text">Some(_)</span>"#));
     }
 }

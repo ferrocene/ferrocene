@@ -142,6 +142,7 @@ impl Flag {
         self.failed.load(Ordering::Relaxed)
     }
 
+    #[ferrocene::prevalidated]
     #[inline(always)]
     #[cfg(not(panic = "unwind"))]
     pub(crate) fn get(&self) -> bool {
@@ -281,6 +282,7 @@ impl<T> PoisonError<T> {
     /// or [`RwLock::read`](crate::sync::RwLock::read).
     ///
     /// This method may panic if std was built with `panic="abort"`.
+    #[ferrocene::prevalidated]
     #[doc(auto_cfg = false)]
     #[cfg(not(panic = "unwind"))]
     #[stable(feature = "sync_poison", since = "1.2.0")]

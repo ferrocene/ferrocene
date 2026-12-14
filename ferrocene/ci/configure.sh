@@ -138,7 +138,7 @@ add --set target.x86_64-pc-qnx.ar=ntox86_64-ar
 add --set target.x86_64-pc-qnx.profiler=true
 add --set target.aarch64-unknown-qnx.cc=qcc
 add --set target.aarch64-unknown-qnx.cxx=q++
-add --set target.aarch64-unknown-qnx.ar=ntox86_64-ar
+add --set target.aarch64-unknown-qnx.ar=ntoaarch64-ar
 add --set target.aarch64-unknown-qnx.profiler=true
 
 # these default to `cc` but require cross compilation

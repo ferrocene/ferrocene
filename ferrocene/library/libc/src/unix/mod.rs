@@ -773,11 +773,14 @@ extern "C" {
     pub fn strtoll(s: *const c_char, endp: *mut *mut c_char, base: c_int) -> c_longlong;
     pub fn strtoul(s: *const c_char, endp: *mut *mut c_char, base: c_int) -> c_ulong;
     pub fn strtoull(s: *const c_char, endp: *mut *mut c_char, base: c_int) -> c_ulonglong;
+    #[ferrocene::prevalidated]
     #[cfg_attr(target_os = "aix", link_name = "vec_calloc")]
     pub fn calloc(nobj: size_t, size: size_t) -> *mut c_void;
+    #[ferrocene::prevalidated]
     #[cfg_attr(target_os = "aix", link_name = "vec_malloc")]
     pub fn malloc(size: size_t) -> *mut c_void;
     pub fn realloc(p: *mut c_void, size: size_t) -> *mut c_void;
+    #[ferrocene::prevalidated]
     pub fn free(p: *mut c_void);
     pub fn abort() -> !;
     pub fn exit(status: c_int) -> !;
@@ -1206,6 +1209,7 @@ extern "C" {
     )]
     pub fn pause() -> c_int;
     pub fn pipe(fds: *mut c_int) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn posix_memalign(memptr: *mut *mut c_void, align: size_t, size: size_t) -> c_int;
     pub fn aligned_alloc(alignment: size_t, size: size_t) -> *mut c_void;
     #[cfg_attr(
@@ -1392,6 +1396,7 @@ extern "C" {
         -> c_int;
     pub fn pthread_attr_setdetachstate(attr: *mut crate::pthread_attr_t, state: c_int) -> c_int;
     pub fn pthread_detach(thread: crate::pthread_t) -> c_int;
+    #[ferrocene::prevalidated]
     #[cfg_attr(target_os = "netbsd", link_name = "__libc_thr_yield")]
     pub fn sched_yield() -> c_int;
     pub fn pthread_key_create(
@@ -1406,8 +1411,10 @@ extern "C" {
         attr: *const crate::pthread_mutexattr_t,
     ) -> c_int;
     pub fn pthread_mutex_destroy(lock: *mut crate::pthread_mutex_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_mutex_lock(lock: *mut crate::pthread_mutex_t) -> c_int;
     pub fn pthread_mutex_trylock(lock: *mut crate::pthread_mutex_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_mutex_unlock(lock: *mut crate::pthread_mutex_t) -> c_int;
 
     pub fn pthread_mutexattr_init(attr: *mut crate::pthread_mutexattr_t) -> c_int;
@@ -1422,6 +1429,7 @@ extern "C" {
         all(target_os = "macos", target_arch = "x86"),
         link_name = "pthread_cond_init$UNIX2003"
     )]
+    #[ferrocene::prevalidated]
     pub fn pthread_cond_init(
         cond: *mut crate::pthread_cond_t,
         attr: *const crate::pthread_condattr_t,
@@ -1445,10 +1453,14 @@ extern "C" {
         lock: *mut crate::pthread_mutex_t,
         abstime: *const crate::timespec,
     ) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_cond_signal(cond: *mut crate::pthread_cond_t) -> c_int;
     pub fn pthread_cond_broadcast(cond: *mut crate::pthread_cond_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_cond_destroy(cond: *mut crate::pthread_cond_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_condattr_init(attr: *mut crate::pthread_condattr_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_condattr_destroy(attr: *mut crate::pthread_condattr_t) -> c_int;
     #[cfg_attr(
         all(target_os = "macos", target_arch = "x86"),

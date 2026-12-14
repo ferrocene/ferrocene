@@ -18,6 +18,7 @@ impl Condvar {
         Condvar { cvar: OnceBox::new(), mutex: AtomicUsize::new(0) }
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     fn get(&self) -> Pin<&pal::Condvar> {
         self.cvar.get_or_init(|| {
@@ -40,6 +41,7 @@ impl Condvar {
         }
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     pub fn notify_one(&self) {
         // SAFETY: we called `init` above.

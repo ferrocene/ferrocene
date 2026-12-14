@@ -661,6 +661,7 @@ impl CStr {
     /// let cstr = c"Hello, world!";
     /// println!("{}", cstr.display());
     /// ```
+    #[ferrocene::prevalidated]
     #[stable(feature = "cstr_display", since = "1.101.0")]
     #[must_use = "this does not display the `CStr`; \
                   it returns an object that can be displayed"]

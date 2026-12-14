@@ -1,7 +1,5 @@
 //! Thread parking without `futex` using the `pthread` synchronization primitives.
 
-#![allow(ferrocene::unvalidated, reason = "defer validating platform specifics")]
-
 use crate::pin::Pin;
 use crate::sync::atomic::Ordering::{Acquire, Relaxed, Release};
 use crate::sync::atomic::{Atomic, AtomicUsize};
@@ -23,6 +21,7 @@ impl Parker {
     ///
     /// # Safety
     /// The constructed parker must never be moved.
+    #[ferrocene::prevalidated]
     pub unsafe fn new_in_place(parker: *mut Parker) {
         parker.write(Parker {
             state: AtomicUsize::new(EMPTY),
@@ -33,10 +32,12 @@ impl Parker {
         Pin::new_unchecked(&mut (*parker).cvar).init();
     }
 
+    #[ferrocene::prevalidated]
     fn lock(self: Pin<&Self>) -> Pin<&Mutex> {
         unsafe { self.map_unchecked(|p| &p.lock) }
     }
 
+    #[ferrocene::prevalidated]
     fn cvar(self: Pin<&Self>) -> Pin<&Condvar> {
         unsafe { self.map_unchecked(|p| &p.cvar) }
     }
@@ -133,6 +134,7 @@ impl Parker {
         }
     }
 
+    #[ferrocene::prevalidated]
     pub fn unpark(self: Pin<&Self>) {
         // To ensure the unparked thread will observe any writes we made
         // before this call, we must perform a release operation that `park`

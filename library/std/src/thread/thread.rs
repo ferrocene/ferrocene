@@ -117,7 +117,6 @@ impl Thread {
             (&raw mut (*ptr).name).write(name);
             (&raw mut (*ptr).id).write(id);
             (&raw mut (*ptr).os_id).write(OnceLock::new());
-            #[expect(ferrocene::unvalidated, reason = "defer validating platform specifics")]
             Parker::new_in_place(&raw mut (*ptr).parker);
             Pin::new_unchecked(arc.assume_init())
         };
@@ -229,7 +228,6 @@ impl Thread {
         // Ferrocene modification: Split `unpark` call apart in order to skip
         // it from validation.
         let parker = self.inner.as_ref().parker();
-        #[expect(ferrocene::unvalidated, reason = "defer validating platform specifics")]
         parker.unpark();
     }
 

@@ -83,7 +83,6 @@ impl Once {
     #[rustc_const_stable(feature = "const_once_new", since = "1.32.0")]
     #[must_use]
     pub const fn new() -> Once {
-        #[expect(ferrocene::unvalidated, reason = "defer validating platform specifics")]
         Once { inner: sys::Once::new() }
     }
 

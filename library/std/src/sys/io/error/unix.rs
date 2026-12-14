@@ -130,11 +130,13 @@ pub fn set_errno(val: i32) {
     }
 }
 
+#[ferrocene::prevalidated]
 #[inline]
 pub fn is_interrupted(errno: i32) -> bool {
     errno == libc::EINTR
 }
 
+#[ferrocene::prevalidated]
 pub fn decode_error_kind(errno: i32) -> io::ErrorKind {
     use io::ErrorKind::*;
     match errno as libc::c_int {
@@ -194,11 +196,13 @@ pub fn decode_error_kind(errno: i32) -> io::ErrorKind {
 }
 
 /// Gets a detailed string description for the given error number.
+#[ferrocene::prevalidated]
 #[cfg(any(target_family = "unix", target_os = "wasi"))]
 pub fn format_error(errno: i32, f: &mut fmt::Formatter<'_>) -> fmt::Result {
     const TMPBUF_SZ: usize = if cfg!(target_os = "wasi") { 1024 } else { 128 };
 
     unsafe extern "C" {
+        #[ferrocene::prevalidated]
         #[cfg_attr(
             all(
                 any(
@@ -226,7 +230,10 @@ pub fn format_error(errno: i32, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let p = p as *const _;
         // We can't always expect a UTF-8 environment. When we don't get that luxury,
         // it's better to give a low-quality error message than none at all.
-        write!(f, "{}", CStr::from_ptr(p).display())
+        #[allow(ferrocene::unvalidated, reason = "false-positive")]
+        {
+            write!(f, "{}", CStr::from_ptr(p).display())
+        }
     }
 }
 

@@ -220,6 +220,7 @@ where
     A: DoubleEndedIterator,
     B: DoubleEndedIterator<Item = A::Item>,
 {
+    #[ferrocene::prevalidated]
     #[inline]
     fn next_back(&mut self) -> Option<A::Item> {
         and_then_or_clear(&mut self.b, |b| b.next_back()).or_else(|| self.a.as_mut()?.next_back())

@@ -297,6 +297,7 @@ impl ppcf128 {
     }
 
     /// Check whether the large and small component are in normal form.
+    #[ferrocene::prevalidated]
     const fn is_normal_form(large: f64, small: f64) -> bool {
         if large.is_nan() {
             true

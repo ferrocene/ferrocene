@@ -15,17 +15,16 @@ The bundled musl libc distribution has been patched to address CVE-2026-6024,
 CVE-2026-26519, CVE-2026-40200, and CVE-2026-107891. This bundled distribution
 is linked into all code compiled for the `aarch64-unknown-linux-musl` and
 `x86_64-unknown-linux-musl` supported targets. Any code compiled for these
-targets using the Ferrocene 26.05.0 should be recompiled to prevent exploitation
+targets using Ferrocene 26.02.0 should be recompiled to prevent exploitation
 of these CVEs.
 
 
 libssh2
 -------
 
-This is a security release that disables libssh2 in the included Cargo
-distribution to mitigate against several libssh2 vulnerabilities. Notably,
-`CVE-2026-55200`_ and `CVE-2026-66034`_ expose clients to remote code execution
-from malicious servers.
+This release removes libssh2 from the included Cargo distribution to mitigate
+against several libssh2 vulnerabilities. Notably, `CVE-2026-55200`_ and
+`CVE-2026-66034`_ expose clients to remote code execution from malicious servers.
 
 While Ferrocene customers are encouraged to only use trusted remote git servers
 for their dependencies, we still recommend customers to update to this security

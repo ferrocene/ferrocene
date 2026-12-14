@@ -7226,6 +7226,7 @@ core::intrinsics::unchecked_funnel_shr
 core::intrinsics::unlikely
 core::io::error::<impl core::fmt::Debug for core::io::error::repr::Repr>::fmt
 core::io::error::Custom::error_ref
+core::io::error::CustomOwner::custom_ref
 core::io::error::CustomOwner::from_raw
 core::io::error::Error::from_raw_os_error_with_functions
 core::io::error::Error::from_static_message
@@ -9586,6 +9587,7 @@ std::sys::helpers::c_opaque::COpaque::<T>::uninit
 std::sys::helpers::c_opaque::COpaque::<T>::zeroed
 std::sys::io::error::unix::decode_error_kind
 std::sys::io::error::unix::errno
+std::sys::io::error::unix::errno_location
 std::sys::io::error::unix::format_error
 std::sys::io::error::unix::format_error::strerror_r
 std::sys::io::error::unix::is_interrupted

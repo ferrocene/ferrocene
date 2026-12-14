@@ -28,6 +28,13 @@ error: validated function calls an unvalidated function
    |
 LL | pub const fn trailing_ones(_: u32) -> u32 {
    |              ------------- `trailing_ones` is unvalidated
+   |
+help: add `#[ferrocene::prevalidated]` to this definition
+  --> $DIR/mir-inlining.rs:11:1
+   |
+LL + #[ferrocene::prevalidated]
+LL | pub const fn trailing_ones(_: u32) -> u32 {
+   |
 
 error: aborting due to 2 previous errors
 

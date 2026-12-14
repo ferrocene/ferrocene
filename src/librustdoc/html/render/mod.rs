@@ -971,7 +971,8 @@ fn short_item_info(
     }
 
     if show_validated(cx, item) {
-        let message = "This item is <strong>validated</strong> for <em>IEC 61508 (SIL 2)</em> and <em>ISO 26262 (ASIL B)</em>.";
+        let message = "This item is <strong>validated</strong> for <em>IEC 61508 (SIL 2)</em>, \
+                       <em>EN 50716 (SIL 2)</em> and <em>ISO 26262 (ASIL B)</em>.";
         extra_info.push(ShortItemInfo::Validation { message });
     }
 

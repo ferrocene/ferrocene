@@ -20,6 +20,11 @@ note: the lint level is defined here
    |
 LL |     #[warn(ferrocene::unvalidated)]
    |            ^^^^^^^^^^^^^^^^^^^^^^
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL + #[ferrocene::prevalidated]
+LL | fn unvalidated() {}
+   |
 
 warning: validated function calls an unvalidated method
   --> $SRC_DIR/core/src/ptr/mod.rs:LL:COL
@@ -44,6 +49,12 @@ note: the lint level is defined here
    |
 LL | #[warn(ferrocene::unvalidated)]
    |        ^^^^^^^^^^^^^^^^^^^^^^
+help: add `#[ferrocene::prevalidated]` to this definition
+  --> $DIR/lint-levels.rs:16:5
+   |
+LL ~     #[ferrocene::prevalidated]
+LL ~     fn drop(&mut self) {}
+   |
 
 warning: validated function calls an unvalidated method
   --> $DIR/lint-levels.rs:30:5
@@ -64,6 +75,11 @@ note: the lint level is defined here
    |
 LL |     #[warn(ferrocene::unvalidated)]
    |            ^^^^^^^^^^^^^^^^^^^^^^
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL ~     #[ferrocene::prevalidated]
+LL ~     fn clone(&self) -> Self { Unvalidated }
+   |
 
 warning: validated function calls an unvalidated function
   --> $DIR/lint-levels.rs:52:5
@@ -82,6 +98,11 @@ LL | #[ferrocene::prevalidated]
 LL |
 LL | fn unreachable() {
    |    ^^^^^^^^^^^
+help: add `#[ferrocene::prevalidated]` to this definition
+   |
+LL + #[ferrocene::prevalidated]
+LL | fn unvalidated() {}
+   |
 
 warning: 4 warnings emitted
 

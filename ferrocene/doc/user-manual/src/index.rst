@@ -53,6 +53,7 @@ Ferrocene User Manual
    core/install
    core/using
    core/testing
+   core/std
 
 .. toctree::
    :numbered:

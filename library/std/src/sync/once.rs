@@ -229,11 +229,11 @@ impl Once {
 
         self.inner.call(
             true,
-            #[expect(
+            #[cfg_attr(ferrocene_unvalidated, expect(
                 ferrocene::unvalidated,
                 reason = "false-positive: `<{closure@library/std/src/sync/once.rs:229:36: 229:39} as core::ops::FnOnce<(&sync::once::OnceState,)>>::call_once` is unvalidated"
-            )]
-            &mut |p| f.take().unwrap()(p)
+            ))]
+            &mut |p| f.take().unwrap()(p),
         );
     }
 

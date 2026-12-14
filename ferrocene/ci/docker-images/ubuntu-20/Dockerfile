@@ -261,6 +261,9 @@ EOF
 # A MUSL-aware C++ compiler is required to build the libunwind.a artifact shipped with the libstd of
 # these targets. Here we build said compiler as well as the MUSL libc.a
 WORKDIR /build/
+RUN mkdir -p /patches
+COPY ferrocene/patches/musl-1.2.5 /patches
+RUN ls -la /patches
 COPY ferrocene/ci/docker-images/ubuntu-20/musl-toolchain.sh /build/
 COPY ferrocene/ci/docker-images/sources/musl-cross-make-v0.9.11-with-source.tar.xz /build/
 RUN bash musl-toolchain.sh aarch64 && rm -rf /build

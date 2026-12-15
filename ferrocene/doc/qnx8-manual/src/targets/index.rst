@@ -25,6 +25,31 @@ Qualified QNX 8 targets
      - Standard library
      - Notes
 
+   * - :ref:`aarch64-certified-qnx`
+     - ``aarch64-certified-qnx``
+     - Cross-compilation
+     - Full
+     - Only qualified when cross-compiled from :ref:`x86_64-unknown-linux-gnu`.
+
+   * - :ref:`x86_64-pc.certified-qnx`
+     - ``x86_64-pc.certified-qnx``
+     - Cross-compilation
+     - Full
+     - Only qualified when cross-compiled from :ref:`x86_64-unknown-linux-gnu`.
+
+Supported QNX 8 targets
+-----------------------
+
+
+.. list-table::
+   :header-rows: 1
+
+   * - Target
+     - Tuple
+     - Kind
+     - Standard library
+     - Notes
+
    * - :ref:`aarch64-unknown-qnx`
      - ``aarch64-unknown-qnx``
      - Cross-compilation

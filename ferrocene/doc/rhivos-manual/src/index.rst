@@ -19,6 +19,7 @@ Red Hat In-Vehicle Operating System Manual
 
    targets/index
    targets/aarch64-rhivos2-linux-gnu
+   targets/aarch64-rhivos2.certified-linux-gnu
    targets/aarch64-unknown-linux-gnu
 
 .. toctree::
@@ -27,7 +28,7 @@ Red Hat In-Vehicle Operating System Manual
    :maxdepth: 2
 
    rustc/index
-   rustc/aarch64-rhivos2-linux-gnu
+   rustc/aarch64-rhivos2.certified-linux-gnu
 
 Indices and tables
 ------------------

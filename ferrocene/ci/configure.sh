@@ -124,22 +124,38 @@ fi
 #
 # Assumes `qnxsdp-env.sh` has been sourced or the binaries are otherwise
 # already on path
-add --set target.aarch64-unknown-nto-qnx710.cc=qcc
-add --set target.aarch64-unknown-nto-qnx710.cxx=q++
-add --set target.aarch64-unknown-nto-qnx710.ar=ntoaarch64-ar
-add --set target.aarch64-unknown-nto-qnx710.profiler=true
-add --set target.x86_64-pc-nto-qnx710.cc=qcc
-add --set target.x86_64-pc-nto-qnx710.cxx=q++
-add --set target.x86_64-pc-nto-qnx710.ar=ntox86_64-ar
-add --set target.x86_64-pc-nto-qnx710.profiler=true
-add --set target.x86_64-pc-qnx.cc=qcc
-add --set target.x86_64-pc-qnx.cxx=q++
-add --set target.x86_64-pc-qnx.ar=ntox86_64-ar
-add --set target.x86_64-pc-qnx.profiler=true
-add --set target.aarch64-unknown-qnx.cc=qcc
-add --set target.aarch64-unknown-qnx.cxx=q++
-add --set target.aarch64-unknown-qnx.ar=ntoaarch64-ar
-add --set target.aarch64-unknown-qnx.profiler=true
+add --set 'target."aarch64-unknown-nto-qnx710".cc=qcc'
+add --set 'target."aarch64-unknown-nto-qnx710".cxx=q++'
+add --set 'target."aarch64-unknown-nto-qnx710".ar=ntoaarch64-ar'
+add --set 'target."aarch64-unknown-nto-qnx710".profiler=true'
+add --set 'target."aarch64-certified-nto-qnx710".cc=qcc'
+add --set 'target."aarch64-certified-nto-qnx710".cxx=q++'
+add --set 'target."aarch64-certified-nto-qnx710".ar=ntoaarch64-ar'
+add --set 'target."aarch64-certified-nto-qnx710".profiler=true'
+add --set 'target."x86_64-pc-nto-qnx710".cc=qcc'
+add --set 'target."x86_64-pc-nto-qnx710".cxx=q++'
+add --set 'target."x86_64-pc-nto-qnx710".ar=ntox86_64-ar'
+add --set 'target."x86_64-pc-nto-qnx710".profiler=true'
+add --set 'target."x86_64-pc.certified-nto-qnx710".cc=qcc'
+add --set 'target."x86_64-pc.certified-nto-qnx710".cxx=q++'
+add --set 'target."x86_64-pc.certified-nto-qnx710".ar=ntox86_64-ar'
+add --set 'target."x86_64-pc.certified-nto-qnx710".profiler=true'
+add --set 'target."x86_64-pc-qnx".cc=qcc'
+add --set 'target."x86_64-pc-qnx".cxx=q++'
+add --set 'target."x86_64-pc-qnx".ar=ntox86_64-ar'
+add --set 'target."x86_64-pc-qnx".profiler=true'
+add --set 'target."x86_64-pc.certified-qnx".cc=qcc'
+add --set 'target."x86_64-pc.certified-qnx".cxx=q++'
+add --set 'target."x86_64-pc.certified-qnx".ar=ntox86_64-ar'
+add --set 'target."x86_64-pc.certified-qnx".profiler=true'
+add --set 'target."aarch64-unknown-qnx".cc=qcc'
+add --set 'target."aarch64-unknown-qnx".cxx=q++'
+add --set 'target."aarch64-unknown-qnx".ar=ntoaarch64-ar'
+add --set 'target."aarch64-unknown-qnx".profiler=true'
+add --set 'target."aarch64-certified-qnx".cc=qcc'
+add --set 'target."aarch64-certified-qnx".cxx=q++'
+add --set 'target."aarch64-certified-qnx".ar=ntoaarch64-ar'
+add --set 'target."aarch64-certified-qnx".profiler=true'
 
 # these default to `cc` but require cross compilation
 add --set 'target."aarch64r82-unknown-none".cc=aarch64-linux-gnu-gcc'
@@ -150,6 +166,7 @@ add --set 'target."aarch64-unknown-ferrocene.facade".cc=aarch64-linux-gnu-gcc'
 add --set 'target."aarch64r82-unknown-ferrocene.facade".cc=aarch64-linux-gnu-gcc'
 add --set 'target."aarch64v8r-unknown-ferrocene.facade".cc=aarch64-linux-gnu-gcc'
 add --set 'target."aarch64-rhivos2-linux-gnu".cc=aarch64-linux-gnu-gcc'
+add --set 'target."aarch64-rhivos2.certified-linux-gnu".cc=aarch64-linux-gnu-gcc'
 add --set 'target."armv7r-ferrocene.facade-eabihf".cc=arm-none-eabi-gcc'
 add --set 'target."powerpc64le-unknown-linux-gnu".cc=powerpc64le-linux-gnu-gcc'
 add --set 'target."powerpc64le-unknown-linux-gnu".cxx=powerpc64le-linux-gnu-g++'

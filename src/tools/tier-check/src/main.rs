@@ -60,6 +60,9 @@ fn main() {
         "thumbv7em-ferrocene.facade-eabi",
         "thumbv8m.main-ferrocene.facade-eabi",
         "thumbv8m.main-ferrocene.facade-eabihf",
+        "aarch64-rhivos2.certified-linux-gnu",
+        "x86_64-pc.certified-nto-qnx710",
+        "x86_64-pc.certified-qnx",
     ];
     let mut invalid_target_name_found = false;
     for target in &target_list {

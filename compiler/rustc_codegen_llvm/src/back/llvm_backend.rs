@@ -17,12 +17,13 @@ use rustc_codegen_ssa::back::write::{
 };
 use rustc_codegen_ssa::traits::{CodegenBackend, ExtraBackendMethods, WriteBackendMethods};
 use rustc_codegen_ssa::{
-    CompiledModule, CompiledModules, CrateInfo, ModuleCodegen, TargetConfig, target_features,
+    CachedModuleCodegen, CompiledModule, CompiledModules, CrateInfo, ModuleCodegen, TargetConfig,
+    target_features,
 };
 use rustc_data_structures::profiling::SelfProfilerRef;
 use rustc_errors::{DiagCtxt, DiagCtxtHandle};
 use rustc_metadata::EncodedMetadata;
-use rustc_middle::dep_graph::{BorrowedIncrCompSession, IncrCompSession, WorkProduct};
+use rustc_middle::dep_graph::IncrCompSession;
 use rustc_middle::ty::TyCtxt;
 use rustc_session::config::{JobsMode, LtoCli, OptLevel, OutputFilenames, PrintKind, PrintRequest};
 use rustc_session::{CodegenBackendInit, EarlySession, Session};
@@ -118,19 +119,17 @@ impl WriteBackendMethods for LlvmCodegenBackend {
         back::write::codegen(cgcx, &sess.prof, shared_emitter, module, &cgcx.module_config)
     }
     fn run_thin_lto(
+        sess: &Session,
         cgcx: &CodegenContext,
-        prof: &SelfProfilerRef,
-        incr_comp_session: Option<&BorrowedIncrCompSession>,
-        dcx: DiagCtxtHandle<'_>,
+        incr_comp_session: Option<&IncrCompSession>,
         exported_symbols_for_lto: &[String],
         each_linked_rlib_for_lto: &[PathBuf],
         modules: Vec<ThinLtoInput<Self>>,
-    ) -> (Vec<ThinModule<Self>>, Vec<WorkProduct>) {
+    ) -> (Vec<ThinModule<Self>>, Vec<CachedModuleCodegen>) {
         back::lto::run_thin(
+            sess,
             cgcx,
-            prof,
             incr_comp_session,
-            dcx,
             exported_symbols_for_lto,
             each_linked_rlib_for_lto,
             modules,
@@ -186,13 +185,13 @@ impl CodegenBackend for LlvmCodegenBackend {
 
         // Target features: first compute just the base set, as that's what `target_config` needs.
         // Then add `-Ctarget-feature`.
-        let mut global_backend_features = llvm_util::base_llvm_features(sess);
-        let config = target_config(sess, &global_backend_features);
+        let mut backend_target_features = llvm_util::base_llvm_features(sess);
+        let config = target_config(sess, &backend_target_features);
         target_features::flag_to_backend_features(
             sess,
             llvm_util::extend_with_llvm_features_for_rust_feature(
                 sess,
-                &mut global_backend_features,
+                &mut backend_target_features,
             ),
         );
 
@@ -300,7 +299,7 @@ impl CodegenBackend for LlvmCodegenBackend {
         let fallback_intrinsics = vec![sym::type_id_eq];
 
         let init = CodegenBackendInit {
-            global_backend_features,
+            backend_target_features,
             replaced_rustc_intrinsics: replaced_intrinsics,
             fallback_rustc_intrinsics: fallback_intrinsics,
             thin_lto_supported: true,
@@ -413,14 +412,27 @@ impl CodegenBackend for LlvmCodegenBackend {
         ongoing_codegen: Box<dyn Any>,
         sess: &Session,
         incr_comp_session: Option<&mut IncrCompSession>,
-        outputs: &OutputFilenames,
-        crate_info: &CrateInfo,
-    ) -> CompiledModules {
-        let compiled_modules = ongoing_codegen
+    ) -> Box<dyn Any> {
+        ongoing_codegen
             .downcast::<rustc_codegen_ssa::back::write::OngoingCodegen<LlvmCodegenBackend>>()
             .expect("Expected LlvmCodegenBackend's OngoingCodegen, found Box<Any>")
-            .join(sess, incr_comp_session, crate_info);
+            .join(sess, incr_comp_session)
+    }
 
+    fn perform_lto(
+        &self,
+        ongoing_codegen: Box<dyn Any>,
+        sess: &Session,
+        incr_comp_session: Option<&mut IncrCompSession>,
+        crate_info: &CrateInfo,
+    ) -> CompiledModules {
+        ongoing_codegen
+            .downcast::<rustc_codegen_ssa::back::write::PendingLto<LlvmCodegenBackend>>()
+            .expect("Expected LlvmCodegenBackend's PendingLto, found Box<Any>")
+            .perform_lto(sess, incr_comp_session, crate_info)
+    }
+
+    fn post_codegen_metrics(&self, sess: &Session, outputs: &OutputFilenames) {
         if sess.opts.unstable_opts.llvm_time_trace {
             sess.time("llvm_dump_timing_file", || {
                 let file_name = outputs.with_extension("llvm_timings.json");
@@ -455,8 +467,6 @@ impl CodegenBackend for LlvmCodegenBackend {
                 ));
             }
         }
-
-        compiled_modules
     }
 
     fn link(

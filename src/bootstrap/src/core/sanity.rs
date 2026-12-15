@@ -36,6 +36,10 @@ pub struct Finder {
 /// when the newly-bumped stage 0 compiler now knows about the formerly-missing targets.
 const STAGE0_MISSING_TARGETS: &[&str] = &[
     "aarch64-unknown-serenity",
+    "aarch64-vega-linux-gnu",
+    "arm64ec-pc-windows-gnullvm",
+    "armv7-vega-linux-gnueabihf",
+    "x86_64-vega-linux-gnu",
     // Ferrocene additions
     "aarch64-unknown-ferrocene.facade",
     "aarch64r82-unknown-ferrocene.facade",

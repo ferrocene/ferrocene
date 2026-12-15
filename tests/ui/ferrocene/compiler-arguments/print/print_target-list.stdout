@@ -45,6 +45,7 @@ aarch64-unknown-teeos
 aarch64-unknown-trusty
 aarch64-unknown-uefi
 aarch64-uwp-windows-msvc
+aarch64-vega-linux-gnu
 aarch64-wrs-vxworks
 aarch64_be-unknown-hermit
 aarch64_be-unknown-linux-gnu
@@ -68,6 +69,7 @@ arm64_32-apple-watchos
 arm64e-apple-darwin
 arm64e-apple-ios
 arm64e-apple-tvos
+arm64ec-pc-windows-gnullvm
 arm64ec-pc-windows-msvc
 armeb-unknown-linux-gnueabi
 armebv7r-none-eabi
@@ -97,6 +99,7 @@ armv7-unknown-linux-uclibceabi
 armv7-unknown-linux-uclibceabihf
 armv7-unknown-netbsd-eabihf
 armv7-unknown-trusty
+armv7-vega-linux-gnueabihf
 armv7-wrs-vxworks-eabihf
 armv7a-kmc-solid_asp3-eabi
 armv7a-kmc-solid_asp3-eabihf
@@ -189,6 +192,7 @@ powerpc-unknown-openbsd
 powerpc-wrs-vxworks
 powerpc-wrs-vxworks-spe
 powerpc64-ibm-aix
+powerpc64-oe-linux-gnu
 powerpc64-sony-ps3
 powerpc64-unknown-freebsd
 powerpc64-unknown-linux-gnu
@@ -196,6 +200,7 @@ powerpc64-unknown-linux-gnuelfv2
 powerpc64-unknown-linux-musl
 powerpc64-unknown-openbsd
 powerpc64-wrs-vxworks
+powerpc64le-oe-linux-gnu
 powerpc64le-unknown-freebsd
 powerpc64le-unknown-linux-gnu
 powerpc64le-unknown-linux-musl
@@ -340,6 +345,7 @@ x86_64-unknown-trusty
 x86_64-unknown-uefi
 x86_64-uwp-windows-gnu
 x86_64-uwp-windows-msvc
+x86_64-vega-linux-gnu
 x86_64-win7-windows-gnu
 x86_64-win7-windows-msvc
 x86_64-wrs-vxworks

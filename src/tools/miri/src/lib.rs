@@ -9,6 +9,7 @@
     feature(abort_unwind)
 )]
 #![cfg_attr(windows, feature(windows_by_handle))]
+#![cfg_attr(unix, feature(unix_mkfifo))]
 #![cfg_attr(not(bootstrap), feature(open_options_nofollow))]
 #![feature(array_try_from_fn)]
 #![feature(clamp_to)]
@@ -34,6 +35,7 @@
 #![feature(arbitrary_self_types)]
 #![feature(macro_metavar_expr)]
 #![feature(uint_carryless_mul)]
+#![feature(rename_noreplace)]
 // Configure clippy and other lints
 #![allow(
     clippy::collapsible_if,

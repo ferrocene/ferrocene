@@ -227,6 +227,7 @@ fn sample_config() -> Config {
         verbose: Default::default(),
         remote_test_client: Default::default(),
         compare_mode: Default::default(),
+        ignore_compare_mode_output: Default::default(),
         rustfix_coverage: Default::default(),
         has_enzyme: Default::default(),
         has_offload: Default::default(),

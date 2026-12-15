@@ -10,14 +10,13 @@ mod libc_utils;
 use libc_utils::errno_check;
 
 fn set_tz(name: &str) {
+    // FIXME: use libc declaration once <https://github.com/rust-lang/libc/pull/5792> is released.
     extern "C" {
         fn tzset();
     }
 
     env::set_var("TZ", name);
-    if !cfg!(miri) {
-        unsafe { tzset() }; // re-read TZ env var (natively, it may be cached)
-    }
+    unsafe { tzset() }; // re-read TZ env var (POSIX allows it to be cached)
 }
 
 fn main() {
@@ -25,7 +24,7 @@ fn main() {
     test_posix_gettimeofday();
     test_localtime_r_gmt();
     test_localtime_r_dst();
-    test_localtime_r_pst();
+    test_localtime_r_posix_tz_string();
     test_localtime_r_epoch();
     test_localtime_r_invalid_tz();
     #[cfg(any(
@@ -53,6 +52,9 @@ fn main() {
         test_clock_nanosleep::absolute();
         test_clock_nanosleep::relative();
     }
+
+    #[cfg(target_os = "macos")]
+    test_mach_wait_until();
 }
 
 /// Tests whether clock support exists at all
@@ -152,8 +154,7 @@ impl Tm {
                 ) => self.gmtoff == tm_gmtoff && (self.zone.is_empty() || self.zone == tm_zone),
                 _ => {{
                     // Ignore non-existent fields.
-                    let _unused = self.gmtoff;
-                    let _unused = self.zone;
+                    let _unused = (self.gmtoff, self.zone);
                     true
                 }}
             };
@@ -248,8 +249,10 @@ fn test_localtime_r_dst() {
 }
 
 /// PST timezone test (testing different timezone handling).
-fn test_localtime_r_pst() {
-    set_tz("America/Vancouver");
+fn test_localtime_r_posix_tz_string() {
+    // `PST8PDT` often works but doesn't actually specify the DST rule.
+    // jiff refuses to guess, so we only support TZ strings with explicit DST rules.
+    set_tz("PST8PDT,M3.2.0,M11.1.0");
 
     const TIME_SINCE_EPOCH: libc::time_t = 1712475836; // 2024-04-07 07:43:56 GMT
     let custom_time_ptr = &TIME_SINCE_EPOCH;
@@ -513,4 +516,16 @@ mod test_clock_nanosleep {
         });
         assert!(start_test_sleep.elapsed() > Duration::from_millis(100));
     }
+}
+
+/// Tests that the thread does not wake up before the deadline arrives.
+#[cfg(target_os = "macos")]
+fn test_mach_wait_until() {
+    let deadline = unsafe { mach2::mach_time::mach_absolute_time() } + 100_000_000;
+
+    assert_eq!(
+        unsafe { mach2::mach_time::mach_wait_until(deadline) },
+        mach2::kern_return::KERN_SUCCESS
+    );
+    assert!(unsafe { mach2::mach_time::mach_absolute_time() } >= deadline);
 }

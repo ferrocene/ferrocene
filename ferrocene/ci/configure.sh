@@ -80,6 +80,9 @@ add --set ferrocene.generate-coverage-report-after-tests=false
 # Disable debuginfo remapping, because it causes a ton of problems
 add --set rust.remap-debuginfo=false
 
+# Use compiler builtins written in Rust, instead of LLVM's compiler-rt written in C++
+add --set build.optimized-compiler-builtins=false
+
 # Set the target used for the build itself (build system, initial compiler
 # stages, etc). This depends on the OS used in CI.
 #
@@ -180,6 +183,7 @@ add --set 'target."thumbv7em-ferrocene.facade-eabi".profiler=true'
 add --set 'target."thumbv7em-ferrocene.facade-eabihf".profiler=true'
 add --set 'target."thumbv8m.main-ferrocene.facade-eabi".profiler=true'
 add --set 'target."thumbv8m.main-ferrocene.facade-eabihf".profiler=true'
+add --set 'target.aarch64-rhivos2-linux-gnu.profiler=true'
 
 # Set the host platform to build. The environment variable is set from the CI
 # configuration (see the .circleci directory).

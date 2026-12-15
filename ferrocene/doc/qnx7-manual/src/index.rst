@@ -30,6 +30,13 @@ QNX 7 Manual
    rustc/aarch64-unknown-nto-qnx710
    rustc/x86_64-pc-nto-qnx710
 
+.. toctree::
+   :caption: Library coverage reports:
+   :numbered:
+   :maxdepth: 2
+
+   coverage/index
+
 Indices and tables
 ------------------
 

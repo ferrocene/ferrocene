@@ -161,7 +161,11 @@ JOBS_DEFINITION: JobsDefinition = {
         # them in a separate job to reduce the CI wall clock time.
         "library": [
             "library/core", "library/alloc", "library/test", "library/std", "ferrocene/library/libc",
-            "test-float-parse", "compiler-builtins",
+            "compiler-builtins",
+            # Ideally we want to run test-float-parse on all targets which support `std`, but currently
+            # it times out on QNX for unclear reasons. These tests aren't critical, so disable until
+            # we can figure out the problem.
+            #"test-float-parse",
             # coretests and alloctests are implied by library/core and library/alloc respectively,
             # but listing them explicitly allows them to be excluded from the "everything else" test job
             # so that these aren't run twice

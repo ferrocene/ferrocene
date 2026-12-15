@@ -248,6 +248,7 @@ pub fn main() {
 
     no_autoderef();
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_yivm43r5wnp1
 // Let Statements
@@ -257,3 +258,13 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_142vncdktbin
 // Reference Types
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.ident.binding.auto-deref
+//@ reference: patterns.ident.binding.default-mode
+//@ reference: patterns.ident.binding.mixed
+//@ reference: patterns.ident.binding.move
+//@ reference: patterns.ident.binding.non-reference
+//@ reference: patterns.ident.binding.top-down
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

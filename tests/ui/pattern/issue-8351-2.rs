@@ -14,6 +14,7 @@ pub fn main() {
         _ => panic!(),
     }
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_d44aflefat88
 // Path Pattern Matching
@@ -29,3 +30,8 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_7dbd5t2750ce
 // Struct Patterns
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.struct.intro
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

@@ -166,6 +166,14 @@ fn with_macro_expr_var() {
 
     mac!(0);
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_6tl1fx99yn6c
 // Range Patterns
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.range.bound
+//@ reference: patterns.range.edition2021
+//@ reference: patterns.range.syntax
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

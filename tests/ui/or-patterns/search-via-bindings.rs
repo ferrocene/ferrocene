@@ -83,9 +83,15 @@ fn main() {
     assert_eq!(search_with_dummy((true, false)), 5);
     assert_eq!(search_with_dummy((true, true)), 7);
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_yc4xm4hrfyw7
 // Wildcard Pattern Matching
 //
 // ferrocene-annotations: fls_qfsfnql1t7m
 // Wildcard Patterns
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.behavior.nested-or-patterns
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

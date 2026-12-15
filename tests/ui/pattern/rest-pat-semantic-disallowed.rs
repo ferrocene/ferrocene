@@ -76,6 +76,7 @@ fn rest_patterns() {
         .. //~ ERROR `..` can only be used once per slice pattern
     ]: &[u8];
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_vnai6ag4qrdb
 // Identifier Pattern Matching
@@ -109,3 +110,8 @@ fn rest_patterns() {
 //
 // ferrocene-annotations: fls_vlrto778v49m
 // Tuple Struct Patterns
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.rest.allowed-patterns
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

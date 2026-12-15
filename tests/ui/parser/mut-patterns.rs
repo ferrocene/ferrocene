@@ -50,6 +50,12 @@ pub fn main() {
     }
     foo!(x);
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_yivm43r5wnp1
 // Let Statements
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.ident.syntax
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

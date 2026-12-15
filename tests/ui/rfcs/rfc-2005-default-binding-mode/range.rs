@@ -7,9 +7,16 @@ pub fn main() {
         _ => panic!(),
     }
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_fyskeih6twyb
 // Range Pattern Matching
 //
 // ferrocene-annotations: fls_6tl1fx99yn6c
 // Range Patterns
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.ident.binding.nested-references
+//@ reference: patterns.ident.binding.non-reference
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

@@ -35,6 +35,7 @@ fn main() {
         }
     }
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_7bxv8lybxm18
 // Identifier Patterns
@@ -53,3 +54,8 @@ fn main() {
 //
 // ferrocene-annotations: fls_tjyexqrx0fx5
 // Closure Expressions
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.ref.mut
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

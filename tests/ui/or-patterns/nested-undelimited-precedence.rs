@@ -42,9 +42,16 @@ fn bar() {
 }
 
 fn main() {}
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_lv7w7aalpwm5
 // Type Inference
 //
 // ferrocene-annotations: fls_exe4zodlwfez
 // Type Unification
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.or
+//@ reference: patterns.precedence
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

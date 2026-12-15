@@ -47,6 +47,7 @@ pub fn main() {
         _ => panic!("should match the range start"),
     }
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_fyskeih6twyb
 // Range pattern matching
@@ -56,3 +57,9 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_2krxnq8q9ef1
 // Literal Patterns
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.range.exclusive
+//@ reference: patterns.range.inclusive
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

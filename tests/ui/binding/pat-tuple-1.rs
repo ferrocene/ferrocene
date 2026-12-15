@@ -91,6 +91,7 @@ fn main() {
     tuple();
     tuple_struct();
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_7wpgnp4kjq82
 // Rest patterns
@@ -100,3 +101,8 @@ fn main() {
 //
 // ferrocene-annotations: fls_urbr5rg9206v
 // Tuple patterns
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.rest.intro
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

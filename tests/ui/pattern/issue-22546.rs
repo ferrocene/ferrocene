@@ -50,6 +50,7 @@ fn main() {
         panic!();
     }
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_d44aflefat88
 // Path Pattern Matching
@@ -71,3 +72,9 @@ fn main() {
 //
 // ferrocene-annotations: fls_vlrto778v49m
 // Tuple Struct Patterns
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.struct.syntax
+//@ reference: patterns.tuple-struct.syntax
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

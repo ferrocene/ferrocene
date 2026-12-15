@@ -67,6 +67,7 @@ fn main() {
     unreachable_2();
     unreachable_3();
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_r6gj1p4gajnq
 // Attribute derive
@@ -106,3 +107,8 @@ fn main() {
 //
 // ferrocene-annotations: fls_asj8rgccvkoe
 // Struct Pattern Matching
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.const.translation
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

@@ -52,6 +52,7 @@ fn main() {
         [false] => {}
     }
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_nrkd5wpi64oo
 // Literals
@@ -109,3 +110,8 @@ fn main() {
 //
 // ferrocene-annotations: fls_yc4xm4hrfyw7
 // Underscore Pattern Matching
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.const.translation
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

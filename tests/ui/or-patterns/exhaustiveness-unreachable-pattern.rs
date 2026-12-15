@@ -185,6 +185,7 @@ fn unreachable_in_binding() {
     while let Some(_) | Some(true) = bool_option {}
     //~^ ERROR unreachable
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_5loglxds6zik
 // Parenthesized Pattern Matching
@@ -206,3 +207,8 @@ fn unreachable_in_binding() {
 //
 // ferrocene-annotations: fls_urbr5rg9206v
 // Tuple Patterns
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.constraints.exhaustiveness-or-pattern
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

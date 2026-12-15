@@ -1415,6 +1415,13 @@ impl<T: PointeeSized> *const T {
 }
 
 impl<T> *const T {
+    /// Casts from a pointer-to-`T` to a pointer-to-`[T; N]`.
+    #[inline]
+    #[unstable(feature = "ptr_cast_array", issue = "144514")]
+    pub const fn cast_array<const N: usize>(self) -> *const [T; N] {
+        self.cast()
+    }
+
     /// Casts from a type to its maybe-uninitialized version.
     #[must_use]
     #[inline(always)]
@@ -1458,6 +1465,7 @@ impl<T> *const T {
         slice_from_raw_parts(self, len)
     }
 }
+
 impl<T> *const MaybeUninit<T> {
     /// Casts from a maybe-uninitialized type to its initialized version.
     ///
@@ -1596,6 +1604,7 @@ impl<T> *const [T] {
     }
 }
 
+<<<<<<< ferrocene/main
 impl<T> *const T {
     /// Casts from a pointer-to-`T` to a pointer-to-`[T; N]`.
     #[inline]
@@ -1606,6 +1615,18 @@ impl<T> *const T {
     }
 }
 
+||||||| 1a70eb840fb
+impl<T> *const T {
+    /// Casts from a pointer-to-`T` to a pointer-to-`[T; N]`.
+    #[inline]
+    #[unstable(feature = "ptr_cast_array", issue = "144514")]
+    pub const fn cast_array<const N: usize>(self) -> *const [T; N] {
+        self.cast()
+    }
+}
+
+=======
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
 impl<T, const N: usize> *const [T; N] {
     /// Returns a raw pointer to the array's buffer.
     ///

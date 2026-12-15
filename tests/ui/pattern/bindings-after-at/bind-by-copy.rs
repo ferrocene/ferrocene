@@ -83,6 +83,7 @@ pub fn main() {
         unreachable!();
     }
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_nruvg0es3kx7
 // Record Struct Patterns
@@ -92,3 +93,9 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_7dbd5t2750ce
 // Struct Patterns
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.ident.move
+//@ reference: patterns.ident.scrutinized
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

@@ -20,6 +20,7 @@ pub fn main() {
         break;
     }
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_m6kd5i9dy8dx
 // While Let Loops
@@ -29,3 +30,8 @@ pub fn main() {
 // Tuple Struct Patterns
 // ferrocene-annotations: fls_eexupzdsu7f
 // Tuple Struct Pattern Matching
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.ident.binding.ref
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

@@ -7,6 +7,7 @@ Ferrocene 26.08.1
 This is a security release that addresses security vulnerabilities in libssh2
 and musl libc, which are distributed with the Ferrocene toolchain.
 
+
 musl libc
 ---------
 
@@ -14,7 +15,7 @@ The bundled musl libc distribution has been patched to address CVE-2026-6024,
 CVE-2026-26519, CVE-2026-40200, and CVE-2026-107891. This bundled distribution
 is linked into all code compiled for the `aarch64-unknown-linux-musl` and
 `x86_64-unknown-linux-musl` supported targets. Any code compiled for these
-targets using the Ferrocene 26.08.0 should be recompiled to prevent exploitation
+targets using Ferrocene 26.08.0 should be recompiled to prevent exploitation
 of these CVEs.
 
 

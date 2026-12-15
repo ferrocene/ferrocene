@@ -107,8 +107,8 @@ pub(super) mod id {
         }
     }
 
-    #[inline]
     #[ferrocene::prevalidated]
+    #[inline]
     pub(super) fn get_or_init() -> ThreadId {
         get().unwrap_or_else(
             #[cold]

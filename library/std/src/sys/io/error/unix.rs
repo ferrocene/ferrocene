@@ -39,9 +39,9 @@ unsafe extern "C" {
     #[cfg_attr(any(target_os = "freebsd", target_vendor = "apple"), link_name = "__error")]
     #[cfg_attr(target_os = "haiku", link_name = "_errnop")]
     #[cfg_attr(target_os = "aix", link_name = "_Errno")]
+    #[ferrocene::prevalidated]
     // SAFETY: this will always return the same pointer on a given thread.
     #[unsafe(ffi_const)]
-    #[ferrocene::prevalidated]
     pub safe fn errno_location() -> *mut c_int;
 }
 

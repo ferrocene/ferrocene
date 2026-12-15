@@ -24,7 +24,7 @@ statically linked version of libssh2 as a dependency of libgit2 (which is also
 statically linked into Cargo).
 
 The Cargo distributed with Ferrocene 25.02.0, which is based on the upstream
-1.83.0 release, includes libssh2 v1.11.1.
+1.83.0 release, includes libssh2 v1.10.0.
 
 What Changed?
 -------------

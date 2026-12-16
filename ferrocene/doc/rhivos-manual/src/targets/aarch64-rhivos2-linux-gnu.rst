@@ -19,7 +19,7 @@ Prerequisites
 -------------
 
 While this target is technically a full Linux and capable of hosting a compiler,
-the target is only qualified if cross-compiled from RHEL 10 on aarch64 in the
+the target is only supported if cross-compiled from RHEL 10 on aarch64 in the
 version specified by the RHIVOS 2 documentation. This requirement stems from the
 RHIVOS 2 assumptions of use. The host compiler is :target:`aarch64-unknown-linux-gnu`.
 

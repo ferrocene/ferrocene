@@ -14,10 +14,6 @@ x86-64 processors.
     QNX SDP 8.0 only supports :ref:`x86_64-unknown-linux-gnu` and
     :ref:`x86_64-pc-windows-msvc` as host platforms.
 
-    Currently, Ferrocene only qualifies cross compilation to this target from
-    :ref:`x86_64-unknown-linux-gnu`. Cross-compilation from
-    :ref:`x86_64-pc-windows-msvc` is experimental and cross-compilation from
-    :ref:`aarch64-apple-darwin` is unsupported.
 
 Prerequisites
 -------------

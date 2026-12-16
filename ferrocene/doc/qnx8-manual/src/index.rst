@@ -19,7 +19,9 @@ QNX 8 Manual
 
    targets/index
    targets/aarch64-unknown-qnx
+   targets/aarch64-certified-qnx
    targets/x86_64-pc-qnx
+   targets/x86_64-pc.certified-qnx
 
 .. toctree::
    :caption: rustc test results:
@@ -27,8 +29,8 @@ QNX 8 Manual
    :maxdepth: 2
 
    rustc/index
-   rustc/aarch64-unknown-qnx
-   rustc/x86_64-pc-qnx
+   rustc/aarch64-certified-qnx
+   rustc/x86_64-pc.certified-qnx
 
 Indices and tables
 ------------------

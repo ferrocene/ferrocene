@@ -1534,7 +1534,8 @@ impl Builder<'_> {
             rustflags.arg("-Zmir_strip_debuginfo=locals-in-tiny-functions");
         }
 
-        if target.contains("ferrocene.facade") {
+        // Ferrocene addition: Set panic abort on the relevant targets
+        if target.contains("ferrocene.facade") || target.contains("certified") {
             rustflags.arg("-Zpanic-abort-tests");
         }
 

@@ -50,6 +50,8 @@ pub(crate) const KNOWN_DIRECTIVE_NAMES: &[&str] = &[
     "ignore-32bit",
     "ignore-64bit",
     "ignore-aarch64",
+    "ignore-aarch64-certified-nto-qnx710", // Ferrocene addition
+    "ignore-aarch64-certified-qnx",        // Ferrocene addition
     "ignore-aarch64-pc-windows-msvc",
     "ignore-aarch64-rhivos2-linux-gnu",
     "ignore-aarch64-unknown-ferrocene.facade", // Ferrocene addition
@@ -167,6 +169,8 @@ pub(crate) const KNOWN_DIRECTIVE_NAMES: &[&str] = &[
     "ignore-x86_64-pc-nto-qnx800", // Ferrocene addition
     "ignore-x86_64-pc-windows-gnu",
     "ignore-x86_64-pc-windows-gnullvm",
+    "ignore-x86_64-pc.certified-nto-qnx710", // Ferrocene addition
+    "ignore-x86_64-pc.certified-qnx",        // Ferrocene addition
     "ignore-x86_64-unknown-linux-gnu",
     "incremental",
     "known-bug",

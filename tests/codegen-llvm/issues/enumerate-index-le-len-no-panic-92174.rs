@@ -9,6 +9,12 @@
 //@[facade] compile-flags: -Copt-level=1
 //@[other]  compile-flags: -Copt-level=3
 //@[other]  ignore-ferrocene.facade
+// Ferrocene changes:
+// LLVM does not eliminate the assertion at opt-level=3 on certified QNX targets.
+//@[other] ignore-aarch64-certified-nto-qnx710
+//@[other] ignore-aarch64-certified-qnx
+//@[other] ignore-x86_64-pc.certified-nto-qnx710
+//@[other] ignore-x86_64-pc.certified-qnx
 //@ ignore-wasm32 LLVM does not remove the assertion on wasm32
 
 #![crate_type = "lib"]

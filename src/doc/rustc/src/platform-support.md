@@ -487,7 +487,10 @@ target | std | host | notes
 [`i386-lynx-lynxos178`](platform-support/i386-lynx-lynxos178.md) | * |  | 32-bit x86 LynxOS-178 (2022.07)
 `aarch64r82-unknown-none` | * |   | Arm Cortex-R82 bare metal (hard-float)
 `aarch64r82-unknown-none-softfloat` | * |   | Arm Cortex-R82 bare metal (soft-float)
+[`aarch64-certified-nto-qnx710`](platform-support/nto-qnx.md) | ✓ |  | ARM64 QNX SDP 7.1 (certified) with default network stack (io-pkt) |
+[`aarch64-certified-qnx`](platform-support/nto-qnx.md) | ✓ |  | ARM64 QNX SDP 8.0+ (certified) |
 `aarch64-rhivos2-linux-gnu` | * |  | ARM64 Linux (kernel 4.1, glibc 2.17+, RHIVOS)
+`aarch64-rhivos2.certified-linux-gnu` | * |  | ARM64 Linux (kernel 4.1, glibc 2.17+, RHIVOS, certified)
 `aarch64-unknown-ferrocene.facade` | ✓ | ✓ | Internal target for tests
 `aarch64r82-unknown-ferrocene.facade` | ✓ | ✓ | Internal target for tests
 `aarch64v8r-unknown-ferrocene.facade` | ✓ | ✓ | Internal target for tests
@@ -496,6 +499,8 @@ target | std | host | notes
 `thumbv7em-ferrocene.facade-eabihf` | ✓ | ✓ | Internal target for tests
 `thumbv8m.main-ferrocene.facade-eabi` | ✓ | ✓ | Internal target for tests
 `thumbv8m.main-ferrocene.facade-eabihf` | ✓ | ✓ | Internal target for tests
+`x86_64-pc.certified-qnx` | ✓ |  | x86 64-bit QNX SDP 8.0+ (certified) |
+`x86_64-pc.certified-nto-qnx710` | ✓ |  | x86 64-bit QNX SDP 7.1 (certified) with default network stack (io-pkt) |
 
 [runs on NVIDIA GPUs]: https://github.com/japaric-archived/nvptx#targets
 [the AMD GPU]: https://llvm.org/docs/AMDGPUUsage.html#processors

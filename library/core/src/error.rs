@@ -107,12 +107,14 @@ pub trait Error: Debug + Display {
     ///     }
     /// }
     /// ```
+    #[ferrocene::prevalidated]
     #[stable(feature = "error_source", since = "1.30.0")]
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         None
     }
 
     /// Gets the `TypeId` of `self`.
+    #[ferrocene::prevalidated]
     #[doc(hidden)]
     #[unstable(
         feature = "error_type_id",
@@ -132,12 +134,14 @@ pub trait Error: Debug + Display {
     ///     eprintln!("Error: {e}");
     /// }
     /// ```
+    #[ferrocene::prevalidated]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[deprecated(since = "1.42.0", note = "use the Display impl or to_string()")]
     fn description(&self) -> &str {
         "description() is deprecated; use Display"
     }
 
+    #[ferrocene::prevalidated]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[deprecated(
         since = "1.33.0",

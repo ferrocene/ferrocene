@@ -239,6 +239,7 @@ where
 
 #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
 const impl<A: [const] AlwaysApplicableOrd> SlicePartialOrd for A {
+    #[ferrocene::prevalidated]
     fn partial_compare(left: &[A], right: &[A]) -> Option<Ordering> {
         Some(SliceOrd::compare(left, right))
     }
@@ -312,6 +313,7 @@ const unsafe impl UnsignedBytewiseOrd for ascii::Char {}
 // use it if the requirements for `UnsignedBytewiseOrd` are fulfilled.
 #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
 const impl<A: [const] Ord + [const] UnsignedBytewiseOrd> SliceOrd for A {
+    #[ferrocene::prevalidated]
     #[inline]
     fn compare(left: &[Self], right: &[Self]) -> Ordering {
         // Since the length of a slice is always less than or equal to

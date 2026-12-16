@@ -1173,6 +1173,7 @@ pub const fn from_ref<T: PointeeSized>(r: &T) -> *const T {
 /// let p = ptr::from_mut(&mut x);
 /// unsafe { p.write(T::default()) };
 /// ```
+#[ferrocene::prevalidated]
 #[inline(always)]
 #[must_use]
 #[stable(feature = "ptr_from_ref", since = "1.76.0")]

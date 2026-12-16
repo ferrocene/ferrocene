@@ -700,6 +700,7 @@ impl PartialEq<&Self> for CStr {
 #[stable(feature = "rust1", since = "1.0.0")]
 #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
 const impl PartialOrd for CStr {
+    #[ferrocene::prevalidated]
     #[inline]
     fn partial_cmp(&self, other: &CStr) -> Option<Ordering> {
         self.to_bytes().partial_cmp(other.to_bytes())
@@ -709,6 +710,7 @@ const impl PartialOrd for CStr {
 #[stable(feature = "rust1", since = "1.0.0")]
 #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
 const impl Ord for CStr {
+    #[ferrocene::prevalidated]
     #[inline]
     fn cmp(&self, other: &CStr) -> Ordering {
         self.to_bytes().cmp(other.to_bytes())

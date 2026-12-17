@@ -278,28 +278,41 @@ fn generate_function(
     Ok(html)
 }
 
-/// Per-byte coverage flag for every byte in `line`
-fn tested_mask(line: &str, regions: &[ColumnRange]) -> Vec<bool> {
+/// How a piece of a line is highlighted
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Highlight {
+    Tested,
+    Untested,
+    /// Not part of any `Code` region (keywords, braces, etc.)
+    Plain,
+}
+
+/// Per-byte highlight for every byte in `line`
+fn tested_mask(line: &str, regions: &[ColumnRange]) -> Vec<Highlight> {
     let len = line.len();
-    let mut tested = vec![false; len];
+    let mut tested = vec![Highlight::Plain; len];
 
     // Wider regions first, narrower regions last
     // So if a wider region has hits but a smaller region within it is not hit
     // we show it as untested properly and not blindly assume that we cover it.
-    let mut by_specificity: Vec<&ColumnRange> = regions.iter().collect();
+    // Only `Code` regions color the line.
+    // `Branch` region determines the colors of branch markers only.
+    let mut by_specificity: Vec<&ColumnRange> =
+        regions.iter().filter(|range| range.is_code()).collect();
     by_specificity.sort_by_key(|range| {
         Reverse(range.end_col.unwrap_or(len + 1).saturating_sub(range.start_col))
     });
 
     for range in by_specificity {
-        tested[byte_range(line, range)].fill(range.tested);
+        let highlight = if range.tested { Highlight::Tested } else { Highlight::Untested };
+        tested[byte_range(line, range)].fill(highlight);
     }
 
     tested
 }
 
-/// Groups consecutive tested / untested bytes into `(text, tested)` runs.
-fn chunk_runs(mask: &[bool], line: &str, offset: usize) -> Vec<(String, bool)> {
+/// Groups consecutive bytes with the same highlight into `(text, highlight)` runs.
+fn chunk_runs(mask: &[Highlight], line: &str, offset: usize) -> Vec<(String, Highlight)> {
     let mut local_offset = 0;
     mask.chunk_by(|a, b| a == b)
         .map(|chunk| {
@@ -332,7 +345,7 @@ fn ceil_char_boundary(line: &str, index: usize) -> usize {
 /// A piece of a rendered line
 #[derive(Debug, PartialEq)]
 enum LineSegment {
-    Text(String, bool),
+    Text(String, Highlight),
     /// `content` can itself contain branches, e.g. `foo(a && b) && c`.
     ///
     /// `counts` is `None` if this is not the last part of the branch: hits are only shown once, where
@@ -436,8 +449,9 @@ fn split_overlapping(line: &str, sorted_spans: Vec<BranchSpan>) -> Vec<BranchSpa
 /// Splits a line into text segments
 fn line_segments(line: &str, regions: Option<&Vec<ColumnRange>>) -> Vec<LineSegment> {
     let len = line.len();
+    // A line without any coverage data, e.g. from a file missing from the profile, is untested.
     let Some(regions) = regions.filter(|regions| !regions.is_empty() && len > 0) else {
-        return vec![LineSegment::Text(line.to_string(), false)];
+        return vec![LineSegment::Text(line.to_string(), Highlight::Untested)];
     };
 
     let mask = tested_mask(line, regions);
@@ -448,14 +462,14 @@ fn line_segments(line: &str, regions: Option<&Vec<ColumnRange>>) -> Vec<LineSegm
 /// Splits a part of a line into text segments, taking the branches inside of it from `spans`.
 fn segments_in_range(
     line: &str,
-    mask: &[bool],
+    mask: &[Highlight],
     bounds: Range<usize>,
     spans: &mut Peekable<impl Iterator<Item = BranchSpan>>,
 ) -> Vec<LineSegment> {
     let text_segments = |text: Range<usize>| {
         chunk_runs(&mask[text.clone()], line, text.start)
             .into_iter()
-            .map(|(text, tested)| LineSegment::Text(text, tested))
+            .map(|(text, highlight)| LineSegment::Text(text, highlight))
     };
 
     let mut result = Vec::new();
@@ -495,10 +509,12 @@ fn segments_markup(segments: &[LineSegment], highlight_regions: bool) -> maud::M
     maud::html!(
         @for segment in segments {
             @match segment {
-                LineSegment::Text(text, tested) if highlight_regions => {
+                LineSegment::Text(text, highlight @ (Highlight::Tested | Highlight::Untested))
+                    if highlight_regions =>
+                {
                     @let content = text.trim_start();
                     (text[..text.len() - content.len()])
-                    @if *tested {
+                    @if *highlight == Highlight::Tested {
                         span class="region-tested" { (content) }
                     } @else {
                         span class="region-untested" { (content) }
@@ -599,14 +615,17 @@ mod tests {
     #[test]
     fn no_regions_is_one_untested_run() {
         let segments = line_segments("    baz();", None);
-        assert_eq!(segments, vec![LineSegment::Text("    baz();".to_string(), false)]);
+        assert_eq!(
+            segments,
+            vec![LineSegment::Text("    baz();".to_string(), Highlight::Untested)]
+        );
     }
 
     #[test]
     fn single_region_covering_whole_line() {
         let regions = vec![range(1, None, true)];
         let segments = line_segments("    baz();", Some(&regions));
-        assert_eq!(segments, vec![LineSegment::Text("    baz();".to_string(), true)]);
+        assert_eq!(segments, vec![LineSegment::Text("    baz();".to_string(), Highlight::Tested)]);
     }
 
     #[test]
@@ -623,8 +642,8 @@ mod tests {
         assert_eq!(
             segments,
             vec![
-                LineSegment::Text("if cond { covered() } else ".to_string(), true),
-                LineSegment::Text("{ uncovered() }".to_string(), false),
+                LineSegment::Text("if cond { covered() } else ".to_string(), Highlight::Tested),
+                LineSegment::Text("{ uncovered() }".to_string(), Highlight::Untested),
             ]
         );
     }
@@ -643,9 +662,9 @@ mod tests {
         assert_eq!(
             segments,
             vec![
-                LineSegment::Text("    ".to_string(), false),
-                LineSegment::Text("a".to_string(), true),
-                LineSegment::Text(" && b".to_string(), false),
+                LineSegment::Text("    ".to_string(), Highlight::Untested),
+                LineSegment::Text("a".to_string(), Highlight::Tested),
+                LineSegment::Text(" && b".to_string(), Highlight::Untested),
             ]
         );
     }
@@ -654,7 +673,7 @@ mod tests {
     fn out_of_range_columns_are_clamped_not_panicking() {
         let regions = vec![range(1, Some(9999), true)];
         let segments = line_segments("short", Some(&regions));
-        assert_eq!(segments, vec![LineSegment::Text("short".to_string(), true)]);
+        assert_eq!(segments, vec![LineSegment::Text("short".to_string(), Highlight::Tested)]);
     }
 
     #[test]
@@ -748,13 +767,13 @@ fn f(cond: bool) {
             vec![
                 LineSegment::Branch {
                     loc: loc(1, Some(2)),
-                    content: vec![LineSegment::Text("a".to_string(), true)],
+                    content: vec![LineSegment::Text("a".to_string(), Highlight::Tested)],
                     counts: Some(BranchCounts { true_count: 5, false_count: 3, annotated: false }),
                 },
-                LineSegment::Text("&& ".to_string(), true),
+                LineSegment::Text("&& ".to_string(), Highlight::Tested),
                 LineSegment::Branch {
                     loc: loc(6, Some(7)),
-                    content: vec![LineSegment::Text("b".to_string(), true)],
+                    content: vec![LineSegment::Text("b".to_string(), Highlight::Tested)],
                     counts: Some(BranchCounts { true_count: 5, false_count: 0, annotated: false }),
                 },
             ]
@@ -762,9 +781,30 @@ fn f(cond: bool) {
     }
 
     #[test]
+    fn text_outside_code_regions_is_not_highlighted() {
+        // Regions rustc emits for the code below:
+        // * the pattern only has a `Branch` region
+        // * `Code` regions cover `x` and the two calls to `black_box`.
+        let line = "    if let Some(_) = x { black_box(true) } else { black_box(false) }";
+        let regions = vec![
+            branch_range(12, Some(19), 0, 1), // `Some(_)`
+            range(22, Some(23), true),        // `x`
+            range(26, Some(35), false),       // `black_box`
+            range(51, Some(60), true),        // `black_box`
+        ];
+        let html = render_line("outside-code", line, regions, LineCoverageStatus::Untested);
+        assert!(html.contains(r#"<span class="branch-text">Some(_)</span>"#), "{html}");
+        assert!(html.contains(r#"<span class="region-untested">black_box</span>"#), "{html}");
+        assert_eq!(html.matches("region-untested").count(), 1, "{html}");
+    }
+
+    #[test]
     fn line_segments_without_regions_is_one_untested_text_run() {
         let line = "    baz();";
-        assert_eq!(line_segments(line, None), vec![LineSegment::Text(line.to_string(), false)]);
+        assert_eq!(
+            line_segments(line, None),
+            vec![LineSegment::Text(line.to_string(), Highlight::Untested)]
+        );
     }
 
     #[test]
@@ -950,7 +990,7 @@ id(id(
 
     #[test]
     fn partially_overlapping_branches_are_split() {
-        let text = |text: &str| LineSegment::Text(text.to_string(), true);
+        let text = |text: &str| LineSegment::Text(text.to_string(), Highlight::Tested);
         let branch = |loc, counts: Option<(i64, i64)>, content| LineSegment::Branch {
             loc,
             content,
@@ -961,8 +1001,12 @@ id(id(
             }),
         };
 
-        // `a && b` and `b && c`
-        let regions = vec![branch_range(1, Some(7), 1, 2), branch_range(6, Some(12), 3, 4)];
+        // `a && b` and `b && c`, on a line whose code ran.
+        let regions = vec![
+            range(1, None, true),
+            branch_range(1, Some(7), 1, 2),
+            branch_range(6, Some(12), 3, 4),
+        ];
         let (first, second) = (loc(1, Some(7)), loc(6, Some(12)));
         assert_eq!(
             line_segments("a && b && c", Some(&regions)),
@@ -978,6 +1022,7 @@ id(id(
 
         // `a && b` and `b)`: the second branch is inside of a different pair of nested branches.
         let regions = vec![
+            range(1, None, true),
             branch_range(1, Some(9), 1, 2),  // `(a && b)`
             branch_range(2, Some(8), 3, 4),  // `a && b`
             branch_range(7, Some(14), 5, 6), // `b) && c`

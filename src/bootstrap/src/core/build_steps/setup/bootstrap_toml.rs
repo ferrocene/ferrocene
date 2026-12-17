@@ -112,6 +112,7 @@ impl CommandLineStep for BootstrapToml {
 
 pub fn setup(config: &Config, BootstrapToml { profile, deny_warnings }: BootstrapToml) {
     let suggestions: &[&str] = match profile {
+        Profile::FerroceneDist => &["dist", "test"],
         Profile::Compiler | Profile::None => &["check", "build", "test"],
         Profile::Tools => &[
             "check",

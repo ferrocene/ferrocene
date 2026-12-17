@@ -12,15 +12,11 @@ fn main() {
     let y = foo(&x);
     assert_eq!(x, y);
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_57ic33pwdvp3
 // Slice pattern matching
 //
 // ferrocene-annotations: fls_qte70mgzpras
 // Slice patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.slice.refutable-slice
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

@@ -29,7 +29,6 @@ fn main() {
     assert_eq!(or_at(Err(34)), 134);
     assert_eq!(or_at(Err(50)), 500);
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_vnai6ag4qrdb
 // Identifier Pattern Matching
@@ -48,9 +47,6 @@ fn main() {
 //
 // ferrocene-annotations: fls_urbr5rg9206v
 // Tuple Patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.behavior.nested-or-patterns
 //@ reference: patterns.ident.scrutinized
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

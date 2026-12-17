@@ -20,17 +20,13 @@ pub fn main() {
         _ => {}
     }
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_6tl1fx99yn6c
 // Range Patterns
 //
 // ferrocene-annotations: fls_fyskeih6twyb
 // Range Pattern Matching
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.paren.intro
 //@ reference: patterns.range.edition2021
 //@ reference: patterns.ref.syntax
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

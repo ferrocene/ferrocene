@@ -16,12 +16,8 @@ fn main() {
     //~^ ERROR `..` patterns are not allowed here
     d;
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_qte70mgzpras
 // Slice patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.rest.allowed-patterns
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

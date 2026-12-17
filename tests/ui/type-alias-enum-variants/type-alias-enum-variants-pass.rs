@@ -67,7 +67,6 @@ fn main() {
     assert_eq!(some, OptionAlias::Some(4));
     check_pat!(some, OptionAlias::Some(4));
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_vlrto778v49m
 // Tuple Struct Patterns
@@ -128,9 +127,6 @@ fn main() {
 //
 // ferrocene-annotations: fls_o9u2h5m17kpz
 // Path Expression Resolution
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.struct.namespace
 //@ reference: patterns.tuple-struct.namespace
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

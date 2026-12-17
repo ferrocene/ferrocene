@@ -37,7 +37,6 @@ fn main() {
         )),
     ): (_, Result<_, _>) = (1, Ok((Ok(V3((1, Ok::<_, (i32, i32)>((1, 1))))), 1)));
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_d2sc9hl3v0mk
 // Reference Patterns
@@ -50,8 +49,5 @@ fn main() {
 //
 // ferrocene-annotations: fls_urbr5rg9206v
 // Tuple Patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.constraints.pattern
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

@@ -39,12 +39,8 @@ fn main() {
     _ => panic!("didn't match")
   }
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_xztr1kebz8bo
 // Function Pointer Types
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.const.exhaustive
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

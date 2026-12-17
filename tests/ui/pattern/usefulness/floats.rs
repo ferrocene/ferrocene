@@ -73,7 +73,6 @@ fn main() {
         _ => {}
     };
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_e5td0fa92fay
 // Match Expressions
@@ -89,9 +88,6 @@ fn main() {
 //
 // ferrocene-annotations: fls_fyskeih6twyb
 // Range Pattern Matching
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.range.exclusive
 //@ reference: patterns.range.inclusive
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

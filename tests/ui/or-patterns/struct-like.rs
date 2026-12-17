@@ -38,7 +38,6 @@ fn main() {
     assert!(!test(Some(Test::Baz)));
     assert!(!test(None));
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_nruvg0es3kx7
 // Record Struct Patterns
@@ -48,8 +47,5 @@ fn main() {
 //
 // ferrocene-annotations: fls_7dbd5t2750ce
 // Struct Patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.behavior.nested-or-patterns
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

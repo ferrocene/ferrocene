@@ -34,14 +34,10 @@ fn main() {
         _ => {},
     };
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_2krxnq8q9ef1
 // Literal Patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.const.exhaustive
 //@ reference: patterns.const.float
 //@ reference: patterns.range.float-restriction
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

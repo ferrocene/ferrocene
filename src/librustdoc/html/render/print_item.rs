@@ -505,7 +505,7 @@ fn print_extra_info_tags(
     parent: &clean::Item,
     import_def_id: Option<DefId>,
 ) -> impl Display {
-    let tcx = cx.tcx();
+    let tcx = cx.tcx;
 
     fmt::from_fn(move |f| {
         fn tag_html(class: &str, title: &str, contents: &str) -> impl Display {

@@ -223,14 +223,10 @@ fn main() {
     range_to();
     range_from();
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_2krxnq8q9ef1
 // Literal Patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.range.from
 //@ reference: patterns.range.to-exclusive
 //@ reference: patterns.range.to-inclusive
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

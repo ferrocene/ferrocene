@@ -16,7 +16,6 @@ pub fn main() {
     let SBar { num } = sbar;
     assert_eq!(num, 2);
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_vnai6ag4qrdb
 // Identifier Pattern Matching
@@ -32,9 +31,6 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_7dbd5t2750ce
 // Struct Patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.destructure.named-field-shorthand
 //@ reference: patterns.struct.refutable
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

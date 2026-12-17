@@ -5,7 +5,6 @@ fn main() {
         println!("filename {:?}", filename);
     }
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_vnai6ag4qrdb
 // Identifier Pattern Matching
@@ -18,8 +17,5 @@ fn main() {
 //
 // ferrocene-annotations: fls_qte70mgzpras
 // Slice Patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.rest.allowed-patterns
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

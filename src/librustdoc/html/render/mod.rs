@@ -877,7 +877,7 @@ fn portability(item: &clean::Item, parent: Option<&clean::Item>) -> Option<Strin
 
 // Ferrocene addition
 fn show_validated(cx: &Context<'_>, item: &clean::Item) -> bool {
-    if !cx.shared.note_validated_api {
+    if !cx.note_validated_api {
         return false;
     }
 
@@ -887,7 +887,7 @@ fn show_validated(cx: &Context<'_>, item: &clean::Item) -> bool {
         ItemId::Auto { .. } => return false,
     };
 
-    item_is_validated(cx.tcx(), def_id).allowed_in_certified_build()
+    item_is_validated(cx.tcx, def_id).allowed_in_certified_build()
 }
 
 #[derive(Template)]

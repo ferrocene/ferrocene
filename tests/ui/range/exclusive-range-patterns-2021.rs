@@ -12,15 +12,11 @@ fn main() {
         _ => {}
     }
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_6tl1fx99yn6c
 // Range Patterns
 //
 // ferrocene-annotations: fls_fyskeih6twyb
 // Range Pattern Matching
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.range.edition2021
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

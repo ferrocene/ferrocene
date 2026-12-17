@@ -96,7 +96,7 @@ fn main() {
     let target = env::var("TARGET").expect("TARGET was not set");
     println!("cargo:rustc-check-cfg=cfg(ferrocene_unvalidated)");
     match target.as_str() {
-        // qualified; libstd is not build for bare metal (`none`) targets
+        // qualified; libstd is not built for bare metal (`none`) targets
         "aarch64-rhivos2-linux-gnu"
         // | "aarch64-unknown-none"
         | "aarch64-unknown-nto-qnx710"

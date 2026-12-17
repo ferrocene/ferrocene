@@ -131,6 +131,27 @@ struct RegionInfo {
     true_count: i64,
     /// Only meaningful for `RegionKind::Branch` and `RegionKind::MCDCBranch`.
     false_count: Option<i64>,
+    /// The compiler proved that this branch arm can't be taken, so there is no counter for it.
+    true_folded: bool,
+    /// Like `true_folded`, but for the false arm.
+    false_folded: bool,
+}
+
+impl RegionInfo {
+    fn is_branch(&self) -> bool {
+        matches!(self.kind, RegionKind::Branch | RegionKind::MCDCBranch)
+    }
+
+    /// Hit counts of the branch arms that can be tested, i.e. the ones that aren't folded.
+    ///
+    /// For example, in `input && false` the literal can never be true, so only its false arm
+    /// counts. This follows `llvm-cov`, which leaves folded arms out of its branch totals.
+    fn measurable_arms(&self) -> impl Iterator<Item = i64> {
+        [(self.true_count, self.true_folded), (self.false_count.unwrap_or(0), self.false_folded)]
+            .into_iter()
+            .filter(|&(_, folded)| !folded)
+            .map(|(count, _)| count)
+    }
 }
 
 #[derive(Debug, PartialEq, Eq, Hash)]
@@ -265,8 +286,7 @@ fn has_untested_branch(regions: &BTreeMap<usize, Vec<ColumnRange>>) -> bool {
             // In function where you hit `panic!` before a condition
             // the initial counters for `Branch` region may be `-1`.
             // So we check for negatives, too.
-            matches!(info.kind, RegionKind::Branch | RegionKind::MCDCBranch)
-                && (info.true_count <= 0 || info.false_count.unwrap_or(0) <= 0)
+            info.is_branch() && info.measurable_arms().any(|count| count <= 0)
         })
     })
 }
@@ -274,7 +294,7 @@ fn has_untested_branch(regions: &BTreeMap<usize, Vec<ColumnRange>>) -> bool {
 /// Counts branch arms (true/false, counted separately) within `lines`, split
 /// into `(tested, untested, annotated)`.
 /// An untested arm counts as `annotated` instead of `untested` when the branch
-/// starts on an annotated line.
+/// starts on an annotated line. Folded arms aren't counted at all.
 fn count_branches(
     file_region_infos: &BTreeMap<SourceLocation, Vec<RegionInfo>>,
     lines: std::ops::RangeInclusive<usize>,
@@ -286,9 +306,9 @@ fn count_branches(
             continue;
         }
         for info in infos {
-            if matches!(info.kind, RegionKind::Branch | RegionKind::MCDCBranch) {
-                for arm_hit in [info.true_count > 0, info.false_count.unwrap_or(0) > 0] {
-                    if arm_hit {
+            if info.is_branch() {
+                for count in info.measurable_arms() {
+                    if count > 0 {
                         branches.tested += 1;
                     } else if use_annotation(annotations, loc.line_start) {
                         branches.annotated += 1;
@@ -544,6 +564,21 @@ fn resolve_all_counters(
     region_ids
 }
 
+fn region_info(region: &CounterMappingRegion, resolved: &HashMap<Counter, i64>) -> RegionInfo {
+    let true_count = resolved.get(&region.count).copied().unwrap_or_default();
+    let is_branch = matches!(region.kind, RegionKind::Branch | RegionKind::MCDCBranch);
+    let false_count =
+        is_branch.then(|| resolved.get(&region.false_count).copied().unwrap_or_default());
+    // A branch arm without a counter is one that the compiler proved impossible.
+    RegionInfo {
+        kind: region.kind,
+        true_count,
+        false_count,
+        true_folded: is_branch && region.count.is_zero(),
+        false_folded: is_branch && region.false_count.is_zero(),
+    }
+}
+
 // Ported from `CoverageReport::apply_remapping` in `llvm_profparser`.
 fn remap_coverage_path(path: PathBuf, path_remapping: Option<&str>) -> PathBuf {
     let Some(path_remapping) = path_remapping else { return path };
@@ -673,11 +708,7 @@ impl ShowCommand {
                 for region in &func.regions {
                     let Some(path) = paths.get(region.file_id) else { continue };
                     let path = remap_coverage_path(path.clone(), self.path_remapping.as_deref());
-                    let true_count = resolved.get(&region.count).copied().unwrap_or_default();
-                    let false_count =
-                        matches!(region.kind, RegionKind::Branch | RegionKind::MCDCBranch).then(
-                            || resolved.get(&region.false_count).copied().unwrap_or_default(),
-                        );
+                    let info = region_info(region, &resolved);
 
                     let by_loc = region_infos
                         .entry(path)
@@ -686,14 +717,15 @@ impl ShowCommand {
                         .or_default();
                     match by_loc.iter_mut().find(|info| info.kind == region.kind) {
                         Some(existing) => {
-                            existing.true_count += true_count;
-                            if let Some(fc) = false_count {
+                            existing.true_count += info.true_count;
+                            if let Some(fc) = info.false_count {
                                 *existing.false_count.get_or_insert(0) += fc;
                             }
+                            // An arm is only untestable if every copy of this region agrees.
+                            existing.true_folded &= info.true_folded;
+                            existing.false_folded &= info.false_folded;
                         }
-                        None => {
-                            by_loc.push(RegionInfo { kind: region.kind, true_count, false_count })
-                        }
+                        None => by_loc.push(info),
                     }
                 }
             }
@@ -738,6 +770,8 @@ mod tests {
                 kind: RegionKind::Code,
                 true_count: tested as i64,
                 false_count: None,
+                true_folded: false,
+                false_folded: false,
             }],
         }
     }
@@ -763,6 +797,8 @@ mod tests {
                 kind: RegionKind::Branch,
                 true_count,
                 false_count: Some(false_count),
+                true_folded: false,
+                false_folded: false,
             }],
         }
     }
@@ -794,6 +830,55 @@ mod tests {
             FunctionCoverageStatus::new(&lines, &regions),
             FunctionCoverageStatus::PartiallyTested
         );
+    }
+
+    #[test]
+    fn folded_branch_arm_does_not_make_function_partially_tested() {
+        let lines = all_tested_lines(1);
+        let mut branch = branch_column_range(1, 4, 3, 0);
+        branch.regions[0].false_folded = true;
+        let regions = BTreeMap::from([(1, vec![branch])]);
+
+        assert_eq!(
+            FunctionCoverageStatus::new(&lines, &regions),
+            FunctionCoverageStatus::FullyTested
+        );
+    }
+
+    #[test]
+    fn region_info_marks_zero_counters_of_branches_as_folded() {
+        // `input && false`: the compiler knows that the literal is never true.
+        let region = CounterMappingRegion {
+            kind: RegionKind::Branch,
+            count: Counter::default(),
+            false_count: Counter::instrumentation(0),
+            file_id: 0,
+            expanded_file_id: 0,
+            loc: loc(1, 1),
+            mcdc_params: None,
+        };
+        let resolved = HashMap::from([(Counter::default(), 0), (Counter::instrumentation(0), 2)]);
+
+        let info = region_info(&region, &resolved);
+        assert!(info.true_folded);
+        assert!(!info.false_folded);
+        assert_eq!(info.false_count, Some(2));
+    }
+
+    #[test]
+    fn region_info_never_marks_code_regions_as_folded() {
+        // Code that is never executed, e.g. after a `return`, can also have a zero counter.
+        let region = CounterMappingRegion {
+            kind: RegionKind::Code,
+            count: Counter::default(),
+            false_count: Counter::default(),
+            file_id: 0,
+            expanded_file_id: 0,
+            loc: loc(1, 1),
+            mcdc_params: None,
+        };
+        let info = region_info(&region, &HashMap::from([(Counter::default(), 0)]));
+        assert!(!info.true_folded && !info.false_folded);
     }
 
     #[test]
@@ -829,7 +914,13 @@ mod tests {
         let mut infos = BTreeMap::new();
         infos.insert(
             loc(2, 2),
-            vec![RegionInfo { kind: RegionKind::Branch, true_count: 3, false_count: Some(0) }],
+            vec![RegionInfo {
+                kind: RegionKind::Branch,
+                true_count: 3,
+                false_count: Some(0),
+                true_folded: false,
+                false_folded: false,
+            }],
         );
 
         assert_eq!(
@@ -839,11 +930,39 @@ mod tests {
     }
 
     #[test]
+    fn count_branches_skips_folded_arms_without_using_annotations() {
+        let mut infos = BTreeMap::new();
+        infos.insert(
+            loc(2, 2),
+            vec![RegionInfo {
+                kind: RegionKind::Branch,
+                true_count: 0,
+                false_count: Some(2),
+                true_folded: true,
+                false_folded: false,
+            }],
+        );
+        let mut annotations = [Annotation { start: 2, end: 2, unused: true }];
+
+        assert_eq!(
+            count_branches(&infos, 1..=5, &mut annotations),
+            BranchCoverage { tested: 1, untested: 0, annotated: 0 }
+        );
+        assert!(annotations[0].unused);
+    }
+
+    #[test]
     fn count_branches_ignores_locations_outside_the_function() {
         let mut infos = BTreeMap::new();
         infos.insert(
             loc(10, 10),
-            vec![RegionInfo { kind: RegionKind::Branch, true_count: 1, false_count: Some(1) }],
+            vec![RegionInfo {
+                kind: RegionKind::Branch,
+                true_count: 1,
+                false_count: Some(1),
+                true_folded: false,
+                false_folded: false,
+            }],
         );
 
         assert_eq!(count_branches(&infos, 1..=5, &mut []), BranchCoverage::default());
@@ -856,7 +975,13 @@ mod tests {
         let mut infos = BTreeMap::new();
         infos.insert(
             loc(2, 3),
-            vec![RegionInfo { kind: RegionKind::Branch, true_count: 1, false_count: Some(1) }],
+            vec![RegionInfo {
+                kind: RegionKind::Branch,
+                true_count: 1,
+                false_count: Some(1),
+                true_folded: false,
+                false_folded: false,
+            }],
         );
 
         assert_eq!(
@@ -870,7 +995,13 @@ mod tests {
         let mut infos = BTreeMap::new();
         infos.insert(
             loc(2, 2),
-            vec![RegionInfo { kind: RegionKind::Branch, true_count: 3, false_count: Some(0) }],
+            vec![RegionInfo {
+                kind: RegionKind::Branch,
+                true_count: 3,
+                false_count: Some(0),
+                true_folded: false,
+                false_folded: false,
+            }],
         );
 
         assert_eq!(
@@ -910,6 +1041,8 @@ mod tests {
                     kind: RegionKind::Branch,
                     true_count,
                     false_count: Some(false_count),
+                    true_folded: false,
+                    false_folded: false,
                 }],
             );
         }

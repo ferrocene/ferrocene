@@ -362,6 +362,8 @@ struct BranchCounts {
     true_count: i64,
     false_count: i64,
     annotated: bool,
+    true_folded: bool,
+    false_folded: bool,
 }
 
 struct BranchSpan {
@@ -400,6 +402,8 @@ fn branch_spans_for_line(line: &str, regions: &[ColumnRange]) -> Vec<BranchSpan>
                 true_count: info.true_count,
                 false_count,
                 annotated: range.annotated,
+                true_folded: info.true_folded,
+                false_folded: info.false_folded,
             });
             Some(BranchSpan { loc: range.loc.clone(), start, end, counts })
         })
@@ -544,18 +548,22 @@ fn branch_id(loc: &SourceLocation) -> String {
 }
 
 fn branch_marker_markup(counts: BranchCounts) -> maud::Markup {
-    let BranchCounts { true_count, false_count, annotated } = counts;
-    let status = |count| match count {
+    let BranchCounts { true_count, false_count, annotated, true_folded, false_folded } = counts;
+    let status = |count, folded| match count {
+        _ if folded => "folded",
         1.. => "tested",
         _ if annotated => "annotated",
         _ => "untested",
     };
-    let true_class = format!("branch-marker-true {}", status(true_count));
-    let false_class = format!("branch-marker-false {}", status(false_count));
+    let title = |arm, count, folded| {
+        if folded { format!("{arm}: folded") } else { format!("{arm}: {count}") }
+    };
+    let true_class = format!("branch-marker-true {}", status(true_count, true_folded));
+    let false_class = format!("branch-marker-false {}", status(false_count, false_folded));
     maud::html!(
         span class="branch-marker" {
-            span class=(true_class) title=(format!("true: {true_count}")) {}
-            span class=(false_class) title=(format!("false: {false_count}")) {}
+            span class=(true_class) title=(title("true", true_count, true_folded)) {}
+            span class=(false_class) title=(title("false", false_count, false_folded)) {}
         }
     )
 }
@@ -588,6 +596,8 @@ mod tests {
                 kind: RegionKind::Code,
                 true_count: tested as i64,
                 false_count: None,
+                true_folded: false,
+                false_folded: false,
             }],
         }
     }
@@ -608,6 +618,8 @@ mod tests {
                 kind: RegionKind::Branch,
                 true_count,
                 false_count: Some(false_count),
+                true_folded: false,
+                false_folded: false,
             }],
         }
     }
@@ -741,8 +753,28 @@ fn f(cond: bool) {
         assert_eq!(
             spans,
             vec![
-                (0, 1, Some(BranchCounts { true_count: 5, false_count: 3, annotated: false })),
-                (5, 6, Some(BranchCounts { true_count: 5, false_count: 0, annotated: false })),
+                (
+                    0,
+                    1,
+                    Some(BranchCounts {
+                        true_count: 5,
+                        false_count: 3,
+                        annotated: false,
+                        true_folded: false,
+                        false_folded: false
+                    })
+                ),
+                (
+                    5,
+                    6,
+                    Some(BranchCounts {
+                        true_count: 5,
+                        false_count: 0,
+                        annotated: false,
+                        true_folded: false,
+                        false_folded: false
+                    })
+                ),
             ]
         );
     }
@@ -768,13 +800,25 @@ fn f(cond: bool) {
                 LineSegment::Branch {
                     loc: loc(1, Some(2)),
                     content: vec![LineSegment::Text("a".to_string(), Highlight::Tested)],
-                    counts: Some(BranchCounts { true_count: 5, false_count: 3, annotated: false }),
+                    counts: Some(BranchCounts {
+                        true_count: 5,
+                        false_count: 3,
+                        annotated: false,
+                        true_folded: false,
+                        false_folded: false
+                    }),
                 },
                 LineSegment::Text("&& ".to_string(), Highlight::Tested),
                 LineSegment::Branch {
                     loc: loc(6, Some(7)),
                     content: vec![LineSegment::Text("b".to_string(), Highlight::Tested)],
-                    counts: Some(BranchCounts { true_count: 5, false_count: 0, annotated: false }),
+                    counts: Some(BranchCounts {
+                        true_count: 5,
+                        false_count: 0,
+                        annotated: false,
+                        true_folded: false,
+                        false_folded: false
+                    }),
                 },
             ]
         );
@@ -964,7 +1008,13 @@ id(id(
         .map(|(line_start, column_start, line_end, column_end)| {
             llvm_profparser::SourceLocation { line_start, column_start, line_end, column_end }
         });
-        let info = RegionInfo { kind: RegionKind::Branch, true_count: 1, false_count: Some(1) };
+        let info = RegionInfo {
+            kind: RegionKind::Branch,
+            true_count: 1,
+            false_count: Some(1),
+            true_folded: false,
+            false_folded: false,
+        };
         let infos: std::collections::BTreeMap<_, _> =
             locations.iter().map(|loc| (loc.clone(), vec![info])).collect();
         let mut coverage = llvm_profparser::CoverageResult::default();
@@ -998,6 +1048,8 @@ id(id(
                 true_count,
                 false_count,
                 annotated: false,
+                true_folded: false,
+                false_folded: false,
             }),
         };
 
@@ -1119,6 +1171,19 @@ id(id(
             // Only missed arms need an annotation.
             assert!(html.contains(r#"class="branch-marker-false tested""#), "{name}");
         }
+    }
+
+    #[test]
+    fn folded_branch_arm_is_marked_as_folded() {
+        let mut branch = branch_range(10, Some(15), 0, 2);
+        branch.regions[0].true_folded = true;
+        let html =
+            render_line("folded", "input && false", vec![branch], LineCoverageStatus::Tested);
+        assert!(
+            html.contains(r#"<span class="branch-marker-true folded" title="true: folded">"#),
+            "{html}"
+        );
+        assert!(html.contains(r#"<span class="branch-marker-false tested" title="false: 2">"#));
     }
 
     #[test]

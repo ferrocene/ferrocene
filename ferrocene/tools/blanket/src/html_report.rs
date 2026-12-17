@@ -66,10 +66,12 @@ pub(crate) fn generate(
     // Don't generate a report if there's nothing to report on: this means that something went wrong
     // when coverage was measured.
     anyhow::ensure!(total_lines > 0, "coverage data has no lines");
-    anyhow::ensure!(
-        total_branches > 0,
-        "coverage data has no branches, were the binaries built with `-Zcoverage-options=condition`?"
-    );
+    // A small program may consist of branchless functions only
+    if total_branches == 0 {
+        eprintln!(
+            "warning: coverage data has no branches, were the binaries built with `-Zcoverage-options=condition`?"
+        );
+    }
     let summary = maud::html!(
         header {
             div class="header-title" {
@@ -146,8 +148,10 @@ pub(crate) fn generate(
     Ok(html)
 }
 
-/// `total` can't be zero.
 fn format_coverage(tested: usize, total: usize, unit: &str) -> String {
+    if total == 0 {
+        return format!("n/a (0/0 {unit})");
+    }
     // Round down, so that incomplete coverage is never shown as 100%.
     let hundredths = tested * 10_000 / total;
     format!("{}.{:02}% ({tested}/{total} {unit})", hundredths / 100, hundredths % 100)
@@ -1040,11 +1044,11 @@ id(id(
     }
 
     #[test]
-    fn report_without_branches_is_an_error() {
+    fn report_without_branches_shows_branch_coverage_as_not_applicable() {
         let branches = BranchCoverage::default();
-        let error =
-            report("no-branches", LineCoverageStatus::Tested, branches).map(drop).unwrap_err();
-        assert!(error.contains("no branches"), "{error}");
+        let html = report("no-branches", LineCoverageStatus::Tested, branches).unwrap();
+        assert!(html.contains("n/a (0/0 branches)"), "{html}");
+        assert!(html.contains("100.00% (1/1 lines)"));
     }
 
     #[test]

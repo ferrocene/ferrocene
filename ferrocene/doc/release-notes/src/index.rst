@@ -13,6 +13,7 @@ in Ferrocene releases.
    :caption: Ferrocene 26.11 series
    :maxdepth: 1
 
+   26.11.1
    26.11.0
 
 .. toctree::

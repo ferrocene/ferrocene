@@ -1,12 +1,14 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::fs::File;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, bail};
 use build_helper::symbol_report::{Function, SymbolReport};
-use llvm_profparser::CoverageReport;
 
-use crate::{Annotation, FunctionCoverage, ShowCommand, Span};
+use crate::{
+    Annotation, FunctionCoverage, FunctionRecords, ShowCommand, Span, SymbolLocation,
+    absolute_source_path, assign_records, normalize_name, regions_by_location,
+};
 
 /// When a macro is defined in `core` but is used in `alloc` the resulting
 /// expanded items will have their paths in debuginfo in a form like this:
@@ -25,8 +27,8 @@ fn remap_filename(filename: PathBuf, path_remapping: Option<&str>) -> PathBuf {
 
 pub fn coverage(
     cmd: &ShowCommand,
-    report: &CoverageReport,
     path_remapping: Option<&str>,
+    records: &FunctionRecords,
 ) -> Result<Vec<FunctionCoverage>> {
     let SymbolReport { symbols, annotations }: SymbolReport = serde_json::from_reader(
         File::open(&cmd.symbol_report)
@@ -46,7 +48,42 @@ pub fn coverage(
             )
         })
         .collect::<BTreeMap<_, _>>();
-    for Function { qualified_name, filename, start_line, end_line, linkage_name: _ } in symbols {
+    let paths = symbols
+        .iter()
+        .map(|function| {
+            let filename = remap_filename(function.filename.clone().into(), path_remapping);
+            absolute_source_path(&cmd.ferrocene, &filename)
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let names: Vec<String> = symbols
+        .iter()
+        .map(|function| match function.linkage_name.as_str() {
+            "" => String::new(),
+            linkage_name => normalize_name(linkage_name),
+        })
+        .collect();
+    let locations: Vec<SymbolLocation<'_>> = symbols
+        .iter()
+        .zip(&paths)
+        .zip(&names)
+        .map(|((function, path), name)| SymbolLocation {
+            path,
+            start_line: function.start_line,
+            end_line: function.end_line,
+            name,
+        })
+        .collect();
+    let assigned = assign_records(&locations, &records.records);
+    let profiled_files: HashSet<&Path> = records
+        .records
+        .iter()
+        .flat_map(|record| &record.regions)
+        .map(|region| region.path.as_path())
+        .collect();
+
+    for (function, own) in symbols.into_iter().zip(assigned) {
+        let Function { qualified_name, filename, start_line, end_line, linkage_name: _ } = function;
+        let own_region_infos = regions_by_location(own.iter().map(|&i| &records.records[i]));
         let annotations = annotations.get_mut(&filename);
         let span = Span {
             filename: remap_filename(filename.into(), path_remapping),
@@ -54,11 +91,12 @@ pub fn coverage(
             end_line,
         };
         coverage.push(super::get_coverage(
-            report,
             span,
             &cmd.ferrocene,
             qualified_name,
             annotations,
+            &profiled_files,
+            &own_region_infos,
         )?);
     }
 

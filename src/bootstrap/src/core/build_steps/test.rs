@@ -49,7 +49,7 @@ use crate::ferrocene::code_coverage::{instrument_coverage, measure_coverage};
 use crate::ferrocene::doc::code_coverage::AllCoverageReports;
 use crate::ferrocene::secret_sauce::SecretSauceArtifacts;
 use crate::ferrocene::test_variants::{TestCondition, TestVariant};
-use crate::ferrocene::tool::SymbolReport;
+use crate::ferrocene::tool::{Blanket, SymbolReport};
 use crate::utils::build_stamp::{self, BuildStamp};
 use crate::utils::exec::{BootstrapCommand, command};
 use crate::utils::helpers::{
@@ -2515,9 +2515,10 @@ NOTE: if you're sure you want to do this, please open an issue as to why. In the
                     cmd.arg("--run-make-support-rmeta").arg(rmeta);
                 }
             }
-            // Ferrocene addition: ensure that `symbol-report` is available when running the
-            // `run-make` tests.
+            // Ferrocene addition: ensure that `symbol-report` and `blanket` are available when
+            // running the `run-make` tests.
             builder.ensure(SymbolReport { target_compiler: test_compiler });
+            builder.ensure(Blanket {});
         }
 
         if suite == "mir-opt" {

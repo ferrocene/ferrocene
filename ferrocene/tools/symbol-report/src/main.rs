@@ -246,8 +246,13 @@ fn extract_all_functions<'tcx>(tcx: TyCtxt<'tcx>, mut vis: Vis<'tcx>) -> Vis<'tc
 /// surrounding function, but neither has a linkage name to compute), returns an empty string.
 /// Later when a generic item is used by a dependent binary the compiler will
 /// produce a new monomorphized item with a new name.
+///
+/// Lifetime parameters don't count: lifetimes are erased before code generation, so an item
+/// with lifetimes only is compiled once and has a single name.
 fn get_linkage_name(tcx: TyCtxt<'_>, def: LocalDefId) -> String {
-    if !tcx.def_kind(def).is_fn_like() || tcx.generics_of(def.to_def_id()).count() != 0 {
+    if !tcx.def_kind(def).is_fn_like()
+        || tcx.generics_of(def.to_def_id()).requires_monomorphization(tcx)
+    {
         return String::new();
     }
     let instance = Instance::mono(tcx, def.to_def_id());

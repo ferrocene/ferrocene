@@ -15,7 +15,7 @@ use std::io::{self, Read, Seek, SeekFrom};
 use std::process::ExitCode;
 use std::sync::LazyLock;
 
-use build_helper::symbol_report::{Function, SymbolReport};
+use build_helper::symbol_report::{AnnotationSpan, Function, SymbolReport};
 use rustc_ast::attr::AttributeExt;
 use rustc_attr_ir::Attribute;
 use rustc_driver::{Callbacks, Compilation};
@@ -28,7 +28,7 @@ use rustc_middle::ty::print::{
 use rustc_middle::ty::{Instance, TyCtxt};
 use rustc_session::EarlyDiagCtxt;
 use rustc_session::config::ErrorOutputType;
-use rustc_span::{Span, Symbol};
+use rustc_span::{BytePos, Pos, Span, Symbol};
 
 static FERROCENE_ANNOTATION_PATH: LazyLock<[Symbol; 2]> =
     LazyLock::new(|| ["ferrocene", "annotation"].map(Symbol::intern));
@@ -53,6 +53,21 @@ impl<'tcx> Vis<'tcx> {
         (filename, start + 1, end + 1)
     }
 
+    /// Converts the span of the code that an annotation applies to, with columns in bytes like
+    /// `rustc` uses for coverage regions.
+    fn convert_annotation_span(&mut self, span: Span) -> (String, AnnotationSpan) {
+        let file = self.tcx.sess.source_map().lookup_source_file(span.lo());
+        let filename = file.name.prefer_local_unconditionally().to_string();
+        let line_and_byte_column = |pos: BytePos| {
+            let pos = file.relative_position(pos);
+            let line_index = file.lookup_line(pos).expect("failed to look up span");
+            (line_index + 1, (pos - file.lines()[line_index]).to_usize() + 1)
+        };
+        let (start_line, start_col) = line_and_byte_column(span.lo());
+        let (end_line, end_col) = line_and_byte_column(span.hi());
+        (filename, AnnotationSpan { start_line, start_col, end_line, end_col })
+    }
+
     fn find_hir_id_annotations(&mut self, hir_id: HirId, span: Span) {
         if let Some(attr) = self
             .tcx
@@ -60,8 +75,8 @@ impl<'tcx> Vis<'tcx> {
             .iter()
             .find(|attr| attr.path_matches(FERROCENE_ANNOTATION_PATH.as_slice()))
         {
-            let (filename, start, end) = self.convert_span(span);
-            self.report.add_annotation(filename, start, end);
+            let (filename, annotation_span) = self.convert_annotation_span(span);
+            self.report.add_annotation(filename, annotation_span);
             let (Attribute::Tool(attr_item) | Attribute::DeriveHelper(attr_item)) = attr else {
                 unreachable!()
             };
@@ -149,8 +164,8 @@ impl Callbacks for LoadSymbols {
                 let mut report = serde_json::from_str::<SymbolReport>(&existing)
                     .unwrap_or_else(|_| SymbolReport::new());
                 report.symbols.extend(vis.report.symbols);
-                for (filename, lines) in vis.report.annotations {
-                    report.annotations.entry(filename).or_default().extend(lines);
+                for (filename, spans) in vis.report.annotations {
+                    report.annotations.entry(filename).or_default().extend(spans);
                 }
 
                 file.set_len(0).expect(&format!("could not truncate file {p}"));
@@ -200,12 +215,14 @@ fn extract_all_functions<'tcx>(tcx: TyCtxt<'tcx>, mut vis: Vis<'tcx>) -> Vis<'tc
             continue;
         }
 
-        let (filename, mut start_line, end_line) = get_span(tcx, &mut vis, def);
+        let span = tcx.hir_span_with_body(tcx.local_def_id_to_hir_id(def));
+        let (filename, mut start_line, end_line) = vis.convert_span(span);
 
         // We don't check for annotations those inside the `Visitor` implementation so we do it
         // here.
         if let Some(attr) = has_ferrocene_annotation(tcx, def) {
-            vis.report.add_annotation(filename.clone(), start_line, end_line);
+            let (annotation_filename, annotation_span) = vis.convert_annotation_span(span);
+            vis.report.add_annotation(annotation_filename, annotation_span);
             let (Attribute::Tool(attr) | Attribute::DeriveHelper(attr)) = attr else {
                 unreachable!()
             };
@@ -262,12 +279,6 @@ fn should_filter_out(qualified_name: &str) -> bool {
         // Some symbols start with `<`, some without
         .flat_map(|s| [s.to_string(), format!("<{s}")])
         .any(|filter| qualified_name.starts_with(&filter))
-}
-
-fn get_span(tcx: TyCtxt<'_>, vis: &mut Vis<'_>, def: LocalDefId) -> (String, usize, usize) {
-    let span = tcx.hir_span_with_body(tcx.local_def_id_to_hir_id(def));
-    let (filename, start_line, end_line) = vis.convert_span(span);
-    (filename, start_line, end_line)
 }
 
 // This was removed upstream, so was saved here since we still use it

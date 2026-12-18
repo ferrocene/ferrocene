@@ -65,9 +65,36 @@ fn main() {
     let outside = "warning: 1 branch location(s) of fixture::chained_late end outside of its lines";
     assert!(output.contains(outside), "{output}");
 
-    let actual = functions(&rfs::read_to_string("report.html"));
+    let html = rfs::read_to_string("report.html");
+    let actual = functions(&html);
     let expected = BTreeMap::from(expected().map(|(name, coverage)| (name.to_owned(), coverage)));
     assert_eq!(actual, expected, "\n{output}");
+    assert_eq!(annotations(&html), BTreeMap::from(expected_annotations()), "\n{output}");
+}
+
+/// The functions with annotations, with their annotation class in the report, and their number of
+/// annotated lines and annotated branch arms.
+fn expected_annotations() -> [(String, (String, usize, usize)); 1] {
+    [("fixture::scoped".into(), ("partial-annotation".into(), 1, 1))]
+}
+
+fn annotations(html: &str) -> BTreeMap<String, (String, usize, usize)> {
+    let mut annotations = BTreeMap::new();
+    for details in html.split("<details ").skip(1) {
+        let class = &details[details.find("class=\"").unwrap() + 7..];
+        let class = &class[..class.find('"').unwrap()];
+        let class = class.split(' ').find(|class| class.ends_with("annotation")).unwrap_or("");
+        let name_start = details.find("<code>").unwrap() + "<code>".len();
+        let name = &details[name_start..name_start + details[name_start..].find('<').unwrap()];
+        let lines = details.matches(r#"class="line line-annotated""#).count();
+        let branches = details.find(" branch-annotated=\"").unwrap() + 19;
+        let branches =
+            details[branches..][..details[branches..].find('"').unwrap()].parse().unwrap();
+        if !class.is_empty() || lines > 0 || branches > 0 {
+            annotations.insert(name.to_owned(), (class.to_owned(), lines, branches));
+        }
+    }
+    annotations
 }
 
 /// Coverage of a function, as Blanket's HTML report gives it.
@@ -94,7 +121,7 @@ fn coverage(
 ///
 /// Branches are `(tested, untested)` arms, as `llvm-cov` counts them, except that the instances of
 /// a generic function are added up.
-fn expected() -> [(&'static str, Coverage); 19] {
+fn expected() -> [(&'static str, Coverage); 20] {
     [
         ("fixture::straight", coverage("fully-tested", (3, &[]), (0, 0))),
         // Only the inner function has branches.
@@ -132,6 +159,9 @@ fn expected() -> [(&'static str, Coverage); 19] {
         // the function.
         ("fixture::chained_late", coverage("partially-tested", (3, &[]), (2, 2))),
         ("fixture::after", coverage("fully-tested", (3, &[]), (0, 0))),
+        // The annotation applies to the `if`, not to the rest of its line: `b` is never false.
+        // The annotated lines and branch arms are in `expected_annotations`.
+        ("fixture::scoped", coverage("partially-tested", (2, &[]), (4, 1))),
     ]
 }
 

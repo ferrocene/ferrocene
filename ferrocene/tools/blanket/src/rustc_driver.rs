@@ -43,7 +43,7 @@ pub fn coverage(
                 filename,
                 annotations
                     .into_iter()
-                    .map(|(start, end)| Annotation { start, end, unused: true })
+                    .map(|span| Annotation { span, unused: true })
                     .collect::<Vec<_>>(),
             )
         })
@@ -102,9 +102,9 @@ pub fn coverage(
 
     let mut saw_unused = false;
     for (filename, annotations) in annotations {
-        for Annotation { start, end: _, unused } in annotations {
+        for Annotation { span, unused } in annotations {
             if unused {
-                eprintln!("Unused annotation in {filename}:{start}");
+                eprintln!("Unused annotation in {filename}:{}:{}", span.start_line, span.start_col);
             }
             saw_unused |= unused;
         }

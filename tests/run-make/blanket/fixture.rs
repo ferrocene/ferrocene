@@ -1,4 +1,4 @@
-#![feature(custom_inner_attributes)]
+#![feature(custom_inner_attributes, stmt_expr_attributes)]
 #![ferrocene::prevalidated]
 // formatter interferes with some of these tests
 #![rustfmt::skip]
@@ -93,3 +93,8 @@ macro_rules! chain_late {
     ($a:tt $o1:tt $b:tt $o2:tt $c:tt) => { $a $o1 $b && $b $o2 $c };
 }
 pub(crate) use chain_late;
+
+pub fn scoped(a: u8, b: bool) -> bool {
+    #[ferrocene::annotation("`a` is never 7")]
+    if a == 7 { return false; } a > 0 && b
+}

@@ -1,0 +1,16 @@
+{
+  "symbols": [
+    ["annotations::statements", "annotations/input.rs", 4, 7, "<mangled>"],
+    ["annotations::arm", "annotations/input.rs", 10, 16, "<mangled>"],
+    ["annotations::multiline", "annotations/input.rs", 19, 25, "<mangled>"],
+    ["annotations::function", "annotations/input.rs", 27, 31, "<mangled>"]
+  ],
+  "annotations": {
+    "annotations/input.rs": [
+      {"start_line": 6, "start_col": 5, "end_line": 6, "end_col": 28},
+      {"start_line": 14, "start_col": 9, "end_line": 14, "end_col": 31},
+      {"start_line": 21, "start_col": 5, "end_line": 23, "end_col": 6},
+      {"start_line": 29, "start_col": 1, "end_line": 31, "end_col": 2}
+    ]
+  }
+}

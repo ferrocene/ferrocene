@@ -6,12 +6,13 @@ use std::collections::{BTreeMap, BTreeSet};
 #[derive(Debug, Eq, PartialEq, serde_derive::Deserialize, serde_derive::Serialize)]
 pub struct SymbolReport {
     pub symbols: Vec<Function>,
-    pub annotations: BTreeMap<String, BTreeSet<(usize, usize)>>,
+    /// The code that each `#[ferrocene::annotation]` applies to, by file.
+    pub annotations: BTreeMap<String, BTreeSet<AnnotationSpan>>,
 }
 
 impl SymbolReport {
-    pub fn add_annotation(&mut self, filename: String, start: usize, end: usize) {
-        self.annotations.entry(filename).or_default().insert((start, end));
+    pub fn add_annotation(&mut self, filename: String, span: AnnotationSpan) {
+        self.annotations.entry(filename).or_default().insert(span);
     }
 
     pub fn new() -> Self {
@@ -36,4 +37,26 @@ pub struct Function {
     pub start_line: usize,
     pub end_line: usize,
     pub linkage_name: String,
+}
+
+/// Where the code that an annotation applies to is in its file.
+///
+/// Lines and columns are 1-based, and columns are in bytes. `end_col` is the column just past the
+/// last byte. This is how `rustc` describes coverage regions, so the two can be compared directly.
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    serde_derive::Deserialize,
+    serde_derive::Serialize
+)]
+pub struct AnnotationSpan {
+    pub start_line: usize,
+    pub start_col: usize,
+    pub end_line: usize,
+    pub end_col: usize,
 }

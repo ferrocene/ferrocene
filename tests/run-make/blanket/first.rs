@@ -20,4 +20,6 @@ fn main() {
     black_box(fixture::chained_overlap(1, 2, 3));
     black_box(fixture::chained_late(1, 2, 3));
     black_box(fixture::after(1));
+    black_box(fixture::scoped(1, true));
+    black_box(fixture::scoped(0, true));
 }

@@ -167,3 +167,7 @@ mod signed {
 
 // ferrocene-annotations: fls_2krxnq8q9ef1
 // Literal Patterns
+
+//@ reference: patterns.range.refutable
+//@ reference: patterns.range.refutable-char
+//@ reference: patterns.range.refutable-integer

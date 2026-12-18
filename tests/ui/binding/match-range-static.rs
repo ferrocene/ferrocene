@@ -16,3 +16,5 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_6tl1fx99yn6c
 // Range patterns
+
+//@ reference: patterns.range.path-value

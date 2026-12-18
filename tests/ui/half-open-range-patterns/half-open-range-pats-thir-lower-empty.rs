@@ -45,3 +45,5 @@ fn main() {
 
 // ferrocene-annotations: fls_2krxnq8q9ef1
 // Literal Patterns
+
+//@ reference: patterns.range.constraint-nonempty

@@ -206,3 +206,5 @@ fn unreachable_in_binding() {
 //
 // ferrocene-annotations: fls_urbr5rg9206v
 // Tuple Patterns
+
+//@ reference: patterns.constraints.exhaustiveness-or-pattern

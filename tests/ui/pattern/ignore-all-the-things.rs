@@ -60,3 +60,8 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_vlrto778v49m
 // Tuple Struct Patterns
+
+//@ reference: patterns.destructure.wildcard
+//@ reference: patterns.rest.intro
+//@ reference: patterns.rest.refutable
+//@ reference: patterns.struct.ignore-rest

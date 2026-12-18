@@ -19,3 +19,5 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_rce8bb7nz2jy
 // Tuple Pattern Matching
+
+//@ reference: patterns.ident.binding.auto-deref

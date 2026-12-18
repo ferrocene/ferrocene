@@ -50,3 +50,5 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_142vncdktbin
 // Reference Types
+
+//@ reference: patterns.ident.binding.non-reference

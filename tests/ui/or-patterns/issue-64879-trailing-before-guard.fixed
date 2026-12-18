@@ -22,3 +22,5 @@ fn main() {
 //
 // ferrocene-annotations: fls_uloyjbaso8pz
 // Path Patterns
+
+//@ reference: patterns.syntax

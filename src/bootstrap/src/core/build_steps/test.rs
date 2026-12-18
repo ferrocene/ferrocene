@@ -3572,7 +3572,7 @@ impl CommandLineStep for CrateLibrustc {
 /// Returns whether the test succeeded.
 // ferrocene change: changed privacy to pub(crate)
 pub(crate) fn run_cargo_test<'a>(
-    mut cargo: builder::Cargo,
+    cargo: builder::Cargo,
     libtest_args: &[&str],
     crates: &[String],
     description: impl Into<Option<&'a str>>,
@@ -3585,10 +3585,6 @@ pub(crate) fn run_cargo_test<'a>(
         Mode::Std => compiler.stage,
         _ => compiler.stage + 1,
     };
-
-    // FIXME(#160895): While the new solver is already enabled by default,
-    // we don't want to use it in our tests for now.
-    cargo.rustdocflag("-Znext-solver=coherence");
 
     let mut cargo = prepare_cargo_test(cargo, libtest_args, crates, target, builder);
     let _time = helpers::timeit(builder);

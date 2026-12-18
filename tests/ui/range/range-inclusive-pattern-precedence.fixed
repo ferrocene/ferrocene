@@ -26,3 +26,7 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_fyskeih6twyb
 // Range Pattern Matching
+
+//@ reference: patterns.paren.intro
+//@ reference: patterns.range.edition2021
+//@ reference: patterns.ref.syntax

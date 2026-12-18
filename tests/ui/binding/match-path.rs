@@ -17,3 +17,5 @@ pub fn main() { }
 //
 // ferrocene-annotations: fls_uloyjbaso8pz
 // Path patterns
+
+//@ reference: patterns.path.unqualified

@@ -88,3 +88,6 @@ fn main() {
 //
 // ferrocene-annotations: fls_fyskeih6twyb
 // Range Pattern Matching
+
+//@ reference: patterns.range.exclusive
+//@ reference: patterns.range.inclusive

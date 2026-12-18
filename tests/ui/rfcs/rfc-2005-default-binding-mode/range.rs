@@ -13,3 +13,6 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_6tl1fx99yn6c
 // Range Patterns
+
+//@ reference: patterns.ident.binding.nested-references
+//@ reference: patterns.ident.binding.non-reference

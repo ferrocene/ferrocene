@@ -29,3 +29,5 @@ pub fn main() {
 // Tuple Struct Patterns
 // ferrocene-annotations: fls_eexupzdsu7f
 // Tuple Struct Pattern Matching
+
+//@ reference: patterns.ident.binding.ref

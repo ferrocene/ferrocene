@@ -27,3 +27,5 @@ fn main() {
 //
 // ferrocene-annotations: fls_9ucqbbd0s2yo
 // Struct Types
+
+//@ reference: patterns.const.aggregate

@@ -257,3 +257,10 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_142vncdktbin
 // Reference Types
+
+//@ reference: patterns.ident.binding.auto-deref
+//@ reference: patterns.ident.binding.default-mode
+//@ reference: patterns.ident.binding.mixed
+//@ reference: patterns.ident.binding.move
+//@ reference: patterns.ident.binding.non-reference
+//@ reference: patterns.ident.binding.top-down

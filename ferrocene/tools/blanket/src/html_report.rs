@@ -348,12 +348,13 @@ enum LineSegment {
     Text(String, Highlight),
     /// `content` can itself contain branches, e.g. `foo(a && b) && c`.
     ///
-    /// `counts` is `None` if this is not the last part of the branch: hits are only shown once, where
-    /// the branch ends.
+    /// `counts` has the counts of every branch with this span, e.g. a macro can use the same
+    /// tokens for two separate branches. It is empty if this is not the last part of the span:
+    /// hits are only shown once, where the span ends.
     Branch {
         loc: SourceLocation,
         content: Vec<LineSegment>,
-        counts: Option<BranchCounts>,
+        counts: Vec<BranchCounts>,
     },
 }
 
@@ -370,7 +371,7 @@ struct BranchSpan {
     loc: SourceLocation,
     start: usize,
     end: usize,
-    counts: Option<BranchCounts>,
+    counts: Vec<BranchCounts>,
 }
 
 impl BranchSpan {
@@ -392,19 +393,25 @@ fn branch_spans_for_line(line: &str, regions: &[ColumnRange]) -> Vec<BranchSpan>
     let mut spans: Vec<BranchSpan> = regions
         .iter()
         .filter_map(|range| {
-            let info = range.regions.iter().find(|info| info.false_count.is_some())?;
-            let false_count = info.false_count?;
+            let mut branches = range.regions.iter().filter(|info| info.is_branch()).peekable();
+            branches.peek()?;
             let Range { start, end } = byte_range(line, range);
             // A branch that started on a previous line shouldn't include the indentation.
             let text = &line[start..end];
             let start = start + (text.len() - text.trim_start().len());
-            let counts = range.end_col.is_some().then_some(BranchCounts {
-                true_count: info.true_count,
-                false_count,
-                annotated: range.annotated,
-                true_folded: info.true_folded,
-                false_folded: info.false_folded,
-            });
+            let counts = if range.end_col.is_some() {
+                branches
+                    .map(|info| BranchCounts {
+                        true_count: info.true_count,
+                        false_count: info.false_count.unwrap_or_default(),
+                        annotated: range.annotated,
+                        true_folded: info.true_folded,
+                        false_folded: info.false_folded,
+                    })
+                    .collect()
+            } else {
+                vec![]
+            };
             Some(BranchSpan { loc: range.loc.clone(), start, end, counts })
         })
         .filter(|span| span.start < span.end)
@@ -437,7 +444,7 @@ fn split_overlapping(line: &str, sorted_spans: Vec<BranchSpan>) -> Vec<BranchSpa
                     start: span.end - rest_len,
                     end: span.end,
                     // Only the last part of a branch shows its hits.
-                    counts: span.counts.take(),
+                    counts: std::mem::take(&mut span.counts),
                 };
                 let index = pending.partition_point(|other| other.sort_key() < rest.sort_key());
                 pending.insert(index, rest);
@@ -492,7 +499,7 @@ fn segments_in_range(
     // There should be a space after `T F`
     let mut i = 0;
     while i < result.len() {
-        if matches!(result[i], LineSegment::Branch { counts: Some(_), .. })
+        if matches!(&result[i], LineSegment::Branch { counts, .. } if !counts.is_empty())
             && let Some(LineSegment::Text(text, _)) = result.get_mut(i + 1)
         {
             let trimmed = text.trim_start();
@@ -528,11 +535,11 @@ fn segments_markup(segments: &[LineSegment], highlight_regions: bool) -> maud::M
                 LineSegment::Branch { loc, content, counts } => {
                     span class="branch-group" data-branch=(branch_id(loc)) {
                         span class="branch-text" { (segments_markup(content, highlight_regions)) }
-                        @if let Some(counts) = counts {
+                        @for counts in counts {
                             (branch_marker_markup(*counts))
                         }
                     }
-                    @if counts.is_some() {
+                    @if !counts.is_empty() {
                         " "
                     }
                 },
@@ -756,24 +763,24 @@ fn f(cond: bool) {
                 (
                     0,
                     1,
-                    Some(BranchCounts {
+                    vec![BranchCounts {
                         true_count: 5,
                         false_count: 3,
                         annotated: false,
                         true_folded: false,
                         false_folded: false
-                    })
+                    }]
                 ),
                 (
                     5,
                     6,
-                    Some(BranchCounts {
+                    vec![BranchCounts {
                         true_count: 5,
                         false_count: 0,
                         annotated: false,
                         true_folded: false,
                         false_folded: false
-                    })
+                    }]
                 ),
             ]
         );
@@ -800,25 +807,25 @@ fn f(cond: bool) {
                 LineSegment::Branch {
                     loc: loc(1, Some(2)),
                     content: vec![LineSegment::Text("a".to_string(), Highlight::Tested)],
-                    counts: Some(BranchCounts {
+                    counts: vec![BranchCounts {
                         true_count: 5,
                         false_count: 3,
                         annotated: false,
                         true_folded: false,
                         false_folded: false
-                    }),
+                    }],
                 },
                 LineSegment::Text("&& ".to_string(), Highlight::Tested),
                 LineSegment::Branch {
                     loc: loc(6, Some(7)),
                     content: vec![LineSegment::Text("b".to_string(), Highlight::Tested)],
-                    counts: Some(BranchCounts {
+                    counts: vec![BranchCounts {
                         true_count: 5,
                         false_count: 0,
                         annotated: false,
                         true_folded: false,
                         false_folded: false
-                    }),
+                    }],
                 },
             ]
         );
@@ -961,6 +968,21 @@ fn f(cond: bool) -> bool {
     }
 
     #[test]
+    fn every_branch_with_the_same_span_gets_a_marker() {
+        // `twice!(flag)` for `macro_rules! twice { ($c:expr) => { if $c {..} + if $c {..} } }`
+        // gives two branches with the span of `flag`.
+        let mut range = branch_range(8, Some(12), 1, 0);
+        range.regions.push(RegionInfo { true_count: 0, false_count: Some(1), ..range.regions[0] });
+        let html =
+            render_line("same-span", "twice!(flag)", vec![range], LineCoverageStatus::Tested);
+        assert_eq!(html.matches(r#"class="branch-group""#).count(), 1);
+        assert_eq!(html.matches(r#"class="branch-marker""#).count(), 2);
+        for title in ["true: 1", "false: 0", "true: 0", "false: 1"] {
+            assert!(html.contains(&format!(r#"title="{title}""#)), "{title}");
+        }
+    }
+
+    #[test]
     fn multiline_branch_gets_its_marker_only_on_the_last_line() {
         // `id(..)` spans all three lines.
         let source = r"
@@ -1040,13 +1062,16 @@ id(id(
         let branch = |loc, counts: Option<(i64, i64)>, content| LineSegment::Branch {
             loc,
             content,
-            counts: counts.map(|(true_count, false_count)| BranchCounts {
-                true_count,
-                false_count,
-                annotated: false,
-                true_folded: false,
-                false_folded: false,
-            }),
+            counts: counts
+                .into_iter()
+                .map(|(true_count, false_count)| BranchCounts {
+                    true_count,
+                    false_count,
+                    annotated: false,
+                    true_folded: false,
+                    false_folded: false,
+                })
+                .collect(),
         };
 
         // `a && b` and `b && c`, on a line whose code ran.

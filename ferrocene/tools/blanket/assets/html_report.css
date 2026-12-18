@@ -175,6 +175,10 @@ details.partial-annotation summary::after {
     cursor: help;
     user-select: none;
 }
+/* Several branches can share a span, e.g. when a macro uses the same tokens twice. */
+.functions .branch-marker + .branch-marker {
+    margin-left: 0.4em;
+}
 .functions .branch-marker-true,
 .functions .branch-marker-false {
     padding: 0.05em 0.3em;

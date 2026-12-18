@@ -64,3 +64,32 @@ pub fn longest<'a>(a: &'a str, b: &'a str) -> &'a str {
 pub fn never_called(flag: bool) -> bool {
     flag && black_box(true)
 }
+
+macro_rules! chain {
+    ($a:tt $o1:tt $b:tt $o2:tt $c:tt) => { $a $o1 $b && $b $o2 $c };
+}
+
+pub fn between(x: u8) -> u8 {
+    x
+}
+
+pub fn chained(a: i32, b: i32, c: i32) -> bool {
+    chain!(a < b < c)
+}
+
+pub fn chained_overlap(a: i32, b: i32, c: i32) -> bool {
+    black_box(chain!(a < b < c)) && a < c
+}
+
+pub fn chained_late(a: i32, b: i32, c: i32) -> bool {
+    self::chain_late!(a < b < c)
+}
+
+pub fn after(x: u8) -> u8 {
+    x
+}
+
+macro_rules! chain_late {
+    ($a:tt $o1:tt $b:tt $o2:tt $c:tt) => { $a $o1 $b && $b $o2 $c };
+}
+pub(crate) use chain_late;

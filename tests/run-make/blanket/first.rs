@@ -15,4 +15,9 @@ fn main() {
     black_box(fixture::generic(false, 5u32));
     black_box(fixture::with_closure(&[1, 2]));
     black_box(fixture::longest("a", "bc"));
+    black_box(fixture::between(1));
+    black_box(fixture::chained(1, 2, 3));
+    black_box(fixture::chained_overlap(1, 2, 3));
+    black_box(fixture::chained_late(1, 2, 3));
+    black_box(fixture::after(1));
 }

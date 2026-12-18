@@ -2,8 +2,9 @@
 //!
 //! `fixture.rs` is a library with the kinds of functions that are hard to tell apart in a
 //! coverage profile, e.g. nested functions, functions on the same line, functions from the same
-//! macro, and instances of a generic function. `first.rs` and `second.rs` are two executables
-//! that link the library and call its functions.
+//! macro, instances of a generic function, and branches that span from a macro's definition to its
+//! call. `first.rs` and `second.rs` are two executables that link the library and call its
+//! functions.
 //!
 //! This test compiles them with coverage instrumentation, runs them to get a profile, makes
 //! a symbol report for the library, and checks the coverage that Blanket reports for each function.
@@ -60,6 +61,9 @@ fn main() {
         .run()
         .stdout_utf8();
     assert!(!output.contains("warning: no coverage records"), "{output}");
+    // See `fixture::chained_late` below.
+    let outside = "warning: 1 branch location(s) of fixture::chained_late end outside of its lines";
+    assert!(output.contains(outside), "{output}");
 
     let actual = functions(&rfs::read_to_string("report.html"));
     let expected = BTreeMap::from(expected().map(|(name, coverage)| (name.to_owned(), coverage)));
@@ -90,7 +94,7 @@ fn coverage(
 ///
 /// Branches are `(tested, untested)` arms, as `llvm-cov` counts them, except that the instances of
 /// a generic function are added up.
-fn expected() -> [(&'static str, Coverage); 14] {
+fn expected() -> [(&'static str, Coverage); 19] {
     [
         ("fixture::straight", coverage("fully-tested", (3, &[]), (0, 0))),
         // Only the inner function has branches.
@@ -107,16 +111,27 @@ fn expected() -> [(&'static str, Coverage); 14] {
         ("fixture::literal", coverage("fully-tested", (3, &[]), (3, 0))),
         // Functions from the same macro have the same lines, but separate counters. `rustc` doesn't
         // record branches in code from macros.
-        ("fixture::thing_u8", coverage("partially-tested", (4, &[41]), (0, 0))),
-        ("fixture::thing_u32", coverage("partially-tested", (4, &[39]), (0, 0))),
+        ("fixture::thing_u8", coverage("partially-tested", (4, &[43]), (0, 0))),
+        ("fixture::thing_u32", coverage("partially-tested", (4, &[41]), (0, 0))),
         // `first` calls the instance for `u8` with `true`, and the one for `u32` with `false`.
         ("fixture::generic", coverage("fully-tested", (3, &[]), (2, 0))),
         // The closure belongs to the function.
         ("fixture::with_closure", coverage("fully-tested", (3, &[]), (0, 0))),
         // A function with only lifetime parameters is compiled once, and has a linkage name. `a` is
         // never returned.
-        ("fixture::longest", coverage("partially-tested", (2, &[59]), (1, 1))),
-        ("fixture::never_called", coverage("fully-untested", (0, &[62, 63, 64]), (0, 4))),
+        ("fixture::longest", coverage("partially-tested", (2, &[61]), (1, 1))),
+        ("fixture::never_called", coverage("fully-untested", (0, &[64, 65, 66]), (0, 4))),
+        // `chain!` uses `$b` twice. `rustc` gives the second `$b` its position in the macro
+        // definition, so the branch for `b < c` starts there and ends at `c` in the call. It
+        // belongs to the function that calls the macro, not to the ones in between.
+        ("fixture::between", coverage("fully-tested", (3, &[]), (0, 0))),
+        ("fixture::chained", coverage("partially-tested", (3, &[]), (2, 2))),
+        // The branch from the macro also overlaps the one for `black_box(...)`.
+        ("fixture::chained_overlap", coverage("partially-tested", (3, &[]), (4, 4))),
+        // A macro defined after its call gives a branch that ends in the macro definition, after
+        // the function.
+        ("fixture::chained_late", coverage("partially-tested", (3, &[]), (2, 2))),
+        ("fixture::after", coverage("fully-tested", (3, &[]), (0, 0))),
     ]
 }
 

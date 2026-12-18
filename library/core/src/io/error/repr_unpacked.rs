@@ -13,6 +13,7 @@ impl Repr {
     pub(super) fn new_custom(b: CustomOwner) -> Self {
         Self(Inner::Custom(b))
     }
+    #[ferrocene::prevalidated]
     #[inline]
     pub(super) fn new_os(code: RawOsError) -> Self {
         Self(Inner::Os(code))
@@ -21,6 +22,7 @@ impl Repr {
     pub(super) fn new_simple(kind: ErrorKind) -> Self {
         Self(Inner::Simple(kind))
     }
+    #[ferrocene::prevalidated]
     #[inline]
     pub(super) const fn new_simple_message(m: &'static SimpleMessage) -> Self {
         Self(Inner::SimpleMessage(m))
@@ -29,6 +31,7 @@ impl Repr {
     pub(super) fn into_data(self) -> ErrorData<CustomOwner> {
         self.0
     }
+    #[ferrocene::prevalidated]
     #[inline]
     pub(super) fn data(&self) -> ErrorData<&Custom> {
         match &self.0 {

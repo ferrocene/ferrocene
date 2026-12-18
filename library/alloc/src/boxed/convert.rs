@@ -34,6 +34,7 @@ impl<T> From<T> for Box<T> {
     }
 }
 
+#[ferrocene::prevalidated]
 #[stable(feature = "pin", since = "1.33.0")]
 impl<T: ?Sized, A: Allocator> From<Box<T, A>> for Pin<Box<T, A>>
 where
@@ -132,6 +133,7 @@ impl From<&str> for Box<str> {
     /// let boxed: Box<str> = Box::from("hello");
     /// println!("{boxed}");
     /// ```
+    #[ferrocene::prevalidated]
     #[inline]
     fn from(s: &str) -> Box<str> {
         Box::clone_from_ref(s)

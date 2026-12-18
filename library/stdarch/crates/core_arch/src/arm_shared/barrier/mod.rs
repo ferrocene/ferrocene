@@ -135,6 +135,7 @@ where
 ///
 /// The only supported argument for the __isb() intrinsic is 15, corresponding to the SY (full
 /// system) scope of the ISB instruction.
+#[ferrocene::prevalidated]
 #[inline(always)]
 #[unstable(feature = "stdarch_arm_barrier", issue = "117219")]
 pub unsafe fn __isb<A>(arg: A)
@@ -159,6 +160,7 @@ unsafe extern "llvm-intrinsic" {
     #[cfg_attr(target_arch = "arm", link_name = "llvm.arm.dsb")]
     fn dsb(_: i32);
 
+    #[ferrocene::prevalidated]
     #[cfg_attr(
         any(target_arch = "aarch64", target_arch = "arm64ec"),
         link_name = "llvm.aarch64.isb"

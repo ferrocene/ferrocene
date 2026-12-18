@@ -120,6 +120,7 @@ use crate::{io, panicking};
 /// [`channels`]: crate::sync::mpsc
 /// [`join`]: JoinHandle::join
 /// [`Err`]: crate::result::Result::Err
+#[ferrocene::prevalidated]
 #[stable(feature = "rust1", since = "1.0.0")]
 #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
 pub fn spawn<F, T>(f: F) -> JoinHandle<T>
@@ -163,6 +164,7 @@ where
 /// [`join`]: JoinHandle::join
 /// [`Condvar`]: crate::sync::Condvar
 /// [`Mutex`]: crate::sync::Mutex
+#[ferrocene::prevalidated]
 #[stable(feature = "rust1", since = "1.0.0")]
 pub fn yield_now() {
     imp::yield_now()
@@ -214,6 +216,7 @@ pub fn yield_now() {
 /// ```
 ///
 /// [Mutex]: crate::sync::Mutex
+#[ferrocene::prevalidated]
 #[inline]
 #[must_use]
 #[stable(feature = "rust1", since = "1.0.0")]

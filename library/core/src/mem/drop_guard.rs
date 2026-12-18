@@ -53,6 +53,7 @@ where
     /// let value = String::from("Chashu likes tuna");
     /// let guard = DropGuard::new(value, |s| println!("{s}"));
     /// ```
+    #[ferrocene::prevalidated]
     #[stable(feature = "drop_guard", since = "1.100.0")]
     #[rustc_const_unstable(feature = "const_drop_guard", issue = "none")]
     #[must_use]
@@ -111,6 +112,7 @@ where
 {
     type Target = T;
 
+    #[ferrocene::prevalidated]
     fn deref(&self) -> &T {
         &self.inner
     }
@@ -127,6 +129,7 @@ where
     }
 }
 
+#[ferrocene::prevalidated]
 #[stable(feature = "drop_guard", since = "1.100.0")]
 #[rustc_const_unstable(feature = "const_drop_guard", issue = "none")]
 const impl<T, F> Drop for DropGuard<T, F>

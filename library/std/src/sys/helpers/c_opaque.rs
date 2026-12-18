@@ -60,6 +60,7 @@ impl<T> COpaque<T> {
     /// ```ignore (for-illustration-purposes-only)
     /// let var = pin!(COpaque::uninit());
     /// ```
+    #[ferrocene::prevalidated]
     pub fn uninit() -> COpaque<T> {
         COpaque { inner: UnsafePinned::new(MaybeUninit::uninit()) }
     }
@@ -74,6 +75,7 @@ impl<T> COpaque<T> {
     /// ```ignore (for-illustration-purposes-only)
     /// let var = pin!(COpaque::zeroed());
     /// ```
+    #[ferrocene::prevalidated]
     pub fn zeroed() -> COpaque<T> {
         COpaque { inner: UnsafePinned::new(MaybeUninit::zeroed()) }
     }
@@ -88,6 +90,7 @@ impl<T> COpaque<T> {
     /// ```ignore (for-illustration-purposes-only)
     /// let var = pin!(COpaque::new(T_INITIALIZER));
     /// ```
+    #[ferrocene::prevalidated]
     pub fn new(initializer: T) -> COpaque<T> {
         COpaque { inner: UnsafePinned::new(MaybeUninit::new(initializer)) }
     }
@@ -95,6 +98,7 @@ impl<T> COpaque<T> {
     /// Gets a pointer to the value.
     ///
     /// Use this as a replacement for C's ampersand operator.
+    #[ferrocene::prevalidated]
     pub fn get(self: Pin<&Self>) -> *mut T {
         self.inner.get().cast_init()
     }

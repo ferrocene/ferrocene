@@ -91,6 +91,30 @@ fn main() {
             _ => {}
         }
     }
+
+    // Ferrocene addition
+    let target = env::var("TARGET").expect("TARGET was not set");
+    println!("cargo:rustc-check-cfg=cfg(ferrocene_unvalidated)");
+    match target.as_str() {
+        // qualified; libstd is not built for bare metal (`none`) targets
+        "aarch64-rhivos2-linux-gnu"
+        // | "aarch64-unknown-none"
+        | "aarch64-unknown-nto-qnx710"
+        | "aarch64-unknown-qnx"
+        // | "armv7r-none-eabihf"
+        // | "thumbv7em-none-eabi"
+        // | "thumbv7em-none-eabihf"
+        // | "thumbv8m.main-none-eabi"
+        // | "thumbv8m.main-none-eabihf"
+        | "x86_64-pc-nto-qnx710"
+        | "x86_64-pc-qnx"
+        | "x86_64-unknown-linux-gnu" => {
+            println!("cargo:rustc-cfg=ferrocene_unvalidated");
+        }
+
+        // not qualified
+        _ => {}
+    }
 }
 
 /// Retrieve the VxWorks release version from the environment variable set by the VxWorks build

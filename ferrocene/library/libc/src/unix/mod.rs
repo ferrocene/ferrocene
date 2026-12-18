@@ -773,12 +773,16 @@ extern "C" {
     pub fn strtoll(s: *const c_char, endp: *mut *mut c_char, base: c_int) -> c_longlong;
     pub fn strtoul(s: *const c_char, endp: *mut *mut c_char, base: c_int) -> c_ulong;
     pub fn strtoull(s: *const c_char, endp: *mut *mut c_char, base: c_int) -> c_ulonglong;
+    #[ferrocene::prevalidated]
     #[cfg_attr(target_os = "aix", link_name = "vec_calloc")]
     pub fn calloc(nobj: size_t, size: size_t) -> *mut c_void;
+    #[ferrocene::prevalidated]
     #[cfg_attr(target_os = "aix", link_name = "vec_malloc")]
     pub fn malloc(size: size_t) -> *mut c_void;
     pub fn realloc(p: *mut c_void, size: size_t) -> *mut c_void;
+    #[ferrocene::prevalidated]
     pub fn free(p: *mut c_void);
+    #[ferrocene::prevalidated]
     pub fn abort() -> !;
     pub fn exit(status: c_int) -> !;
     pub fn _exit(status: c_int) -> !;
@@ -1204,8 +1208,10 @@ extern "C" {
         all(target_os = "macos", target_arch = "x86"),
         link_name = "pause$UNIX2003"
     )]
+    #[ferrocene::prevalidated]
     pub fn pause() -> c_int;
     pub fn pipe(fds: *mut c_int) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn posix_memalign(memptr: *mut *mut c_void, align: size_t, size: size_t) -> c_int;
     pub fn aligned_alloc(alignment: size_t, size: size_t) -> *mut c_void;
     #[cfg_attr(
@@ -1258,6 +1264,7 @@ extern "C" {
         link_name = "waitpid$UNIX2003"
     )]
     pub fn waitpid(pid: pid_t, status: *mut c_int, options: c_int) -> pid_t;
+    #[ferrocene::prevalidated]
     #[cfg_attr(
         all(target_os = "macos", target_arch = "x86"),
         link_name = "write$UNIX2003"
@@ -1310,6 +1317,7 @@ extern "C" {
         fd: c_int,
         offset: off_t,
     ) -> *mut c_void;
+    #[ferrocene::prevalidated]
     #[cfg_attr(
         all(target_os = "macos", target_arch = "x86"),
         link_name = "munmap$UNIX2003"
@@ -1374,6 +1382,7 @@ extern "C" {
     #[cfg_attr(target_os = "netbsd", link_name = "__times13")]
     pub fn times(buf: *mut crate::tms) -> crate::clock_t;
 
+    #[ferrocene::prevalidated]
     pub fn pthread_self() -> crate::pthread_t;
     pub fn pthread_equal(t1: crate::pthread_t, t2: crate::pthread_t) -> c_int;
     #[cfg_attr(
@@ -1382,50 +1391,67 @@ extern "C" {
     )]
     pub fn pthread_join(native: crate::pthread_t, value: *mut *mut c_void) -> c_int;
     pub fn pthread_exit(value: *mut c_void) -> !;
+    #[ferrocene::prevalidated]
     pub fn pthread_attr_init(attr: *mut crate::pthread_attr_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_attr_destroy(attr: *mut crate::pthread_attr_t) -> c_int;
     pub fn pthread_attr_getstacksize(
         attr: *const crate::pthread_attr_t,
         stacksize: *mut size_t,
     ) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_attr_setstacksize(attr: *mut crate::pthread_attr_t, stack_size: size_t)
         -> c_int;
     pub fn pthread_attr_setdetachstate(attr: *mut crate::pthread_attr_t, state: c_int) -> c_int;
     pub fn pthread_detach(thread: crate::pthread_t) -> c_int;
+    #[ferrocene::prevalidated]
     #[cfg_attr(target_os = "netbsd", link_name = "__libc_thr_yield")]
     pub fn sched_yield() -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_key_create(
         key: *mut crate::pthread_key_t,
         dtor: Option<unsafe extern "C" fn(*mut c_void)>,
     ) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_key_delete(key: crate::pthread_key_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_getspecific(key: crate::pthread_key_t) -> *mut c_void;
+    #[ferrocene::prevalidated]
     pub fn pthread_setspecific(key: crate::pthread_key_t, value: *const c_void) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_mutex_init(
         lock: *mut crate::pthread_mutex_t,
         attr: *const crate::pthread_mutexattr_t,
     ) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_mutex_destroy(lock: *mut crate::pthread_mutex_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_mutex_lock(lock: *mut crate::pthread_mutex_t) -> c_int;
     pub fn pthread_mutex_trylock(lock: *mut crate::pthread_mutex_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_mutex_unlock(lock: *mut crate::pthread_mutex_t) -> c_int;
 
+    #[ferrocene::prevalidated]
     pub fn pthread_mutexattr_init(attr: *mut crate::pthread_mutexattr_t) -> c_int;
+    #[ferrocene::prevalidated]
     #[cfg_attr(
         all(target_os = "macos", target_arch = "x86"),
         link_name = "pthread_mutexattr_destroy$UNIX2003"
     )]
     pub fn pthread_mutexattr_destroy(attr: *mut crate::pthread_mutexattr_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_mutexattr_settype(attr: *mut crate::pthread_mutexattr_t, _type: c_int) -> c_int;
 
     #[cfg_attr(
         all(target_os = "macos", target_arch = "x86"),
         link_name = "pthread_cond_init$UNIX2003"
     )]
+    #[ferrocene::prevalidated]
     pub fn pthread_cond_init(
         cond: *mut crate::pthread_cond_t,
         attr: *const crate::pthread_condattr_t,
     ) -> c_int;
+    #[ferrocene::prevalidated]
     #[cfg_attr(
         all(target_os = "macos", target_arch = "x86"),
         link_name = "pthread_cond_wait$UNIX2003"
@@ -1445,10 +1471,14 @@ extern "C" {
         lock: *mut crate::pthread_mutex_t,
         abstime: *const crate::timespec,
     ) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_cond_signal(cond: *mut crate::pthread_cond_t) -> c_int;
     pub fn pthread_cond_broadcast(cond: *mut crate::pthread_cond_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_cond_destroy(cond: *mut crate::pthread_cond_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_condattr_init(attr: *mut crate::pthread_condattr_t) -> c_int;
+    #[ferrocene::prevalidated]
     pub fn pthread_condattr_destroy(attr: *mut crate::pthread_condattr_t) -> c_int;
     #[cfg_attr(
         all(target_os = "macos", target_arch = "x86"),
@@ -1513,6 +1543,7 @@ extern "C" {
     pub fn dlopen(filename: *const c_char, flag: c_int) -> *mut c_void;
     pub fn dlerror() -> *mut c_char;
     #[cfg_attr(musl_redir_time64, link_name = "__dlsym_time64")]
+    #[ferrocene::prevalidated]
     pub fn dlsym(handle: *mut c_void, symbol: *const c_char) -> *mut c_void;
     pub fn dlclose(handle: *mut c_void) -> c_int;
 
@@ -1693,6 +1724,7 @@ extern "C" {
     pub fn sigpending(set: *mut sigset_t) -> c_int;
 
     #[cfg_attr(target_os = "solaris", link_name = "__sysconf_xpg7")]
+    #[ferrocene::prevalidated]
     pub fn sysconf(name: c_int) -> c_long;
 
     pub fn mkfifo(path: *const c_char, mode: mode_t) -> c_int;

@@ -13,6 +13,7 @@ use crate::sync::atomic::{Atomic, AtomicUsize, Ordering};
 use crate::sys::{AsInner, IntoInner, thread as imp};
 use crate::{env, io, panic};
 
+#[ferrocene::prevalidated]
 #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
 pub(super) unsafe fn spawn_unchecked<'scope, F, T>(
     name: Option<String>,
@@ -34,7 +35,11 @@ where
             n => return n - 1,
         }
 
-        let amt = env::var_os("RUST_MIN_STACK")
+        // Ferrocene modification: Users are not allowed to use RUST_MIN_STACK
+        // to modify the stack size. This is to reduce the certification effort.
+        #[expect(ferrocene::unvalidated, reason = "usage of RUST_MIN_STACK is not allowed")]
+        let rust_min_stack = env::var_os("RUST_MIN_STACK");
+        let amt = rust_min_stack
             .and_then(|s| s.to_str().and_then(|s| s.parse().ok()))
             .unwrap_or(imp::DEFAULT_MIN_STACK_SIZE);
 
@@ -131,6 +136,7 @@ pub(crate) struct ThreadInit {
 impl ThreadInit {
     /// Initialize the 'current thread' mechanism on this thread, returning the
     /// Rust entry point.
+    #[ferrocene::prevalidated]
     pub(crate) fn init(self: Box<Self>) -> Box<dyn FnOnce() + Send> {
         // Set the current thread before any (de)allocations on the global allocator occur,
         // so that it may call std::thread::current() in its implementation. This is also

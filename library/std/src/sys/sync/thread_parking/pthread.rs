@@ -21,6 +21,7 @@ impl Parker {
     ///
     /// # Safety
     /// The constructed parker must never be moved.
+    #[ferrocene::prevalidated]
     pub unsafe fn new_in_place(parker: *mut Parker) {
         parker.write(Parker {
             state: AtomicUsize::new(EMPTY),
@@ -31,10 +32,12 @@ impl Parker {
         Pin::new_unchecked(&mut (*parker).cvar).init();
     }
 
+    #[ferrocene::prevalidated]
     fn lock(self: Pin<&Self>) -> Pin<&Mutex> {
         unsafe { self.map_unchecked(|p| &p.lock) }
     }
 
+    #[ferrocene::prevalidated]
     fn cvar(self: Pin<&Self>) -> Pin<&Condvar> {
         unsafe { self.map_unchecked(|p| &p.cvar) }
     }
@@ -43,6 +46,7 @@ impl Parker {
     // may assume this is only called by the thread that owns the Parker.
     //
     // For memory ordering, see futex.rs
+    #[ferrocene::prevalidated]
     pub unsafe fn park(self: Pin<&Self>) {
         // If we were previously notified then we consume this notification and
         // return quickly.
@@ -131,6 +135,7 @@ impl Parker {
         }
     }
 
+    #[ferrocene::prevalidated]
     pub fn unpark(self: Pin<&Self>) {
         // To ensure the unparked thread will observe any writes we made
         // before this call, we must perform a release operation that `park`

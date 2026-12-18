@@ -1663,11 +1663,15 @@ supported_targets! {
 
     ("aarch64-unknown-nto-qnx700", aarch64_unknown_nto_qnx700),
     ("aarch64-unknown-nto-qnx710", aarch64_unknown_nto_qnx710),
+    ("aarch64-certified-nto-qnx710", aarch64_certified_nto_qnx710),
     ("aarch64-unknown-nto-qnx710_iosock", aarch64_unknown_nto_qnx710_iosock),
     ("aarch64-unknown-qnx", aarch64_unknown_qnx),
+    ("aarch64-certified-qnx", aarch64_certified_qnx),
     ("x86_64-pc-nto-qnx710", x86_64_pc_nto_qnx710),
+    ("x86_64-pc.certified-nto-qnx710", x86_64_pc_certified_nto_qnx710),
     ("x86_64-pc-nto-qnx710_iosock", x86_64_pc_nto_qnx710_iosock),
     ("x86_64-pc-qnx", x86_64_pc_qnx),
+    ("x86_64-pc.certified-qnx", x86_64_pc_certified_qnx),
     ("i686-pc-nto-qnx700", i686_pc_nto_qnx700),
 
     ("i386-lynx-lynxos178", i386_lynx_lynxos178),
@@ -1682,6 +1686,7 @@ supported_targets! {
     ("thumbv8m.main-ferrocene.facade-eabihf", thumbv8m_main_ferrocene_facade_eabihf),
     ("thumbv7em-ferrocene.facade-eabihf", thumbv7em_ferrocene_facade_eabihf),
     ("aarch64-rhivos2-linux-gnu", aarch64_rhivos2_linux_gnu),
+    ("aarch64-rhivos2.certified-linux-gnu", aarch64_rhivos2_certified_linux_gnu),
 
     ("aarch64-unknown-linux-ohos", aarch64_unknown_linux_ohos),
     ("armv7-unknown-linux-ohos", armv7_unknown_linux_ohos),

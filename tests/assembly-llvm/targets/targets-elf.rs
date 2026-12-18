@@ -916,6 +916,21 @@
 //@ revisions: aarch64_rhivos2_linux_gnu
 //@ [aarch64_rhivos2_linux_gnu] compile-flags: --target aarch64-rhivos2-linux-gnu
 //@ [aarch64_rhivos2_linux_gnu] needs-llvm-components: aarch64
+//@ revisions: aarch64_certified_nto_qnx710
+//@ [aarch64_certified_nto_qnx710] compile-flags: --target aarch64-certified-nto-qnx710
+//@ [aarch64_certified_nto_qnx710] needs-llvm-components: aarch64
+//@ revisions: aarch64_certified_qnx
+//@ [aarch64_certified_qnx] compile-flags: --target aarch64-certified-qnx
+//@ [aarch64_certified_qnx] needs-llvm-components: aarch64
+//@ revisions: aarch64_rhivos2_certified_linux_gnu
+//@ [aarch64_rhivos2_certified_linux_gnu] compile-flags: --target aarch64-rhivos2.certified-linux-gnu
+//@ [aarch64_rhivos2_certified_linux_gnu] needs-llvm-components: aarch64
+//@ revisions: x86_64_pc_certified_nto_qnx710
+//@ [x86_64_pc_certified_nto_qnx710] compile-flags: --target x86_64-pc.certified-nto-qnx710
+//@ [x86_64_pc_certified_nto_qnx710] needs-llvm-components: x86
+//@ revisions: x86_64_pc_certified_qnx
+//@ [x86_64_pc_certified_qnx] compile-flags: --target x86_64-pc.certified-qnx
+//@ [x86_64_pc_certified_qnx] needs-llvm-components: x86
 
 // Sanity-check that each target can produce assembly code.
 

@@ -81,6 +81,7 @@ subset = "default"
 targets = [
   # tidy-alphabetical-start
   "aarch64-rhivos2-linux-gnu",
+  "aarch64-rhivos2.certified-linux-gnu",
   "aarch64-unknown-ferrocene.facade",
   "aarch64-unknown-linux-musl",
   "aarch64-unknown-none",
@@ -115,9 +116,13 @@ subset = "default"
 [groups.qnx]
 targets = [
   "aarch64-unknown-nto-qnx710",
+  "aarch64-certified-nto-qnx710",
   "aarch64-unknown-qnx",
+  "aarch64-certified-qnx",
   "x86_64-pc-nto-qnx710",
+  "x86_64-pc.certified-nto-qnx710",
   "x86_64-pc-qnx",
+  "x86_64-pc.certified-qnx",
 ]
 
 [[groups.qnx.packages]]

@@ -41,6 +41,9 @@ const STAGE0_MISSING_TARGETS: &[&str] = &[
     "armv7-vega-linux-gnueabihf",
     "x86_64-vega-linux-gnu",
     // Ferrocene additions
+    "aarch64-certified-nto-qnx710",
+    "x86_64-pc.certified-nto-qnx710",
+    "aarch64-certified-qnx",
     "aarch64-unknown-ferrocene.facade",
     "aarch64r82-unknown-ferrocene.facade",
     "aarch64r82-unknown-none",
@@ -48,10 +51,12 @@ const STAGE0_MISSING_TARGETS: &[&str] = &[
     "aarch64v8r-unknown-ferrocene.facade",
     "armv7r-ferrocene.facade-eabihf",
     "aarch64-rhivos2-linux-gnu",
+    "aarch64-rhivos2.certified-linux-gnu",
     "thumbv7em-ferrocene.facade-eabi",
     "thumbv7em-ferrocene.facade-eabihf",
     "thumbv8m.main-ferrocene.facade-eabi",
     "thumbv8m.main-ferrocene.facade-eabihf",
+    "x86_64-pc.certified-qnx",
 ];
 
 /// Minimum version threshold for libstdc++ required when using prebuilt LLVM

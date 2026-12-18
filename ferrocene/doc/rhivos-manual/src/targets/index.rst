@@ -28,13 +28,31 @@ Qualified Red Hat In-Vehicle Operating System targets
      - ``aarch64-unknown-linux-gnu``
      - Host platform
      - Full
-     - Only qualified when cross-compiling to :ref:`aarch64-rhivos2-linux-gnu`.
+     - Only qualified when cross-compiling to :ref:`aarch64-rhivos2.certified-linux-gnu`.
+
+   * - :ref:`aarch64-rhivos2.certified-linux-gnu`
+     - ``aarch64-rhivos2.certified-linux-gnu``
+     - Cross-compilation
+     - Full
+     - This is a variant of the generic :target:`aarch64-unknown-linux-gnu` target that specifically targets Red Hat In-Vehicle Operating System 2 automotive Linux (RHIVOS 2). As per the RHIVOS 2 guidelines, qualified use requires compilation on the matching host platform RedHat Enterprise Linux 10 using the :ref:`aarch64-unknown-linux-gnu` host compiler.
+
+Supported Red Hat In-Vehicle Operating System targets
+-----------------------------------------------------------
+
+.. list-table::
+   :header-rows: 1
+
+   * - Target
+     - Tuple
+     - Kind
+     - Standard library
+     - Notes
 
    * - :ref:`aarch64-rhivos2-linux-gnu`
      - ``aarch64-rhivos2-linux-gnu``
      - Cross-compilation
      - Full
-     - This is a variant of the generic :target:`aarch64-unknown-linux-gnu` target that specifically targets Red Hat In-Vehicle Operating System 2 automotive Linux (RHIVOS 2). As per the RHIVOS 2 guidelines, qualified use requires compilation on the matching host platform RedHat Enterprise Linux 10 using the :ref:`aarch64-unknown-linux-gnu` host compiler.
+     - This is a variant of the generic :target:`aarch64-unknown-linux-gnu` target that specifically targets Red Hat In-Vehicle Operating System 2 automotive Linux (RHIVOS 2).
 
 
 Unsupported targets

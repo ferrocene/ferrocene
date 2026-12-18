@@ -19,7 +19,9 @@ QNX 7 Manual
 
    targets/index
    targets/aarch64-unknown-nto-qnx710
+   targets/aarch64-certified-nto-qnx710
    targets/x86_64-pc-nto-qnx710
+   targets/x86_64-pc.certified-nto-qnx710
 
 .. toctree::
    :caption: rustc test results:
@@ -27,8 +29,8 @@ QNX 7 Manual
    :maxdepth: 2
 
    rustc/index
-   rustc/aarch64-unknown-nto-qnx710
-   rustc/x86_64-pc-nto-qnx710
+   rustc/aarch64-certified-nto-qnx710
+   rustc/x86_64-pc.certified-nto-qnx710
 
 Indices and tables
 ------------------

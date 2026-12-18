@@ -8,6 +8,8 @@ aarch64-apple-visionos
 aarch64-apple-visionos-sim
 aarch64-apple-watchos
 aarch64-apple-watchos-sim
+aarch64-certified-nto-qnx710
+aarch64-certified-qnx
 aarch64-kmc-solid_asp3
 aarch64-linux-android
 aarch64-nintendo-switch-freestanding
@@ -15,6 +17,7 @@ aarch64-oe-linux-gnu
 aarch64-pc-windows-gnullvm
 aarch64-pc-windows-msvc
 aarch64-rhivos2-linux-gnu
+aarch64-rhivos2.certified-linux-gnu
 aarch64-unknown-ferrocene.facade
 aarch64-unknown-freebsd
 aarch64-unknown-fuchsia
@@ -315,6 +318,8 @@ x86_64-pc-solaris
 x86_64-pc-windows-gnu
 x86_64-pc-windows-gnullvm
 x86_64-pc-windows-msvc
+x86_64-pc.certified-nto-qnx710
+x86_64-pc.certified-qnx
 x86_64-unikraft-linux-musl
 x86_64-unknown-dragonfly
 x86_64-unknown-freebsd

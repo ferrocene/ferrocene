@@ -49,7 +49,9 @@ REBUILD_IMAGES_OLDER_THAN_DAYS = 7
 # They must be excluded on, for example, aarch64 Mac
 QNX71_TARGETS = [
     "aarch64-unknown-nto-qnx710",
+    "aarch64-certified-nto-qnx710",
     "x86_64-pc-nto-qnx710",
+    "x86_64-pc.certified-nto-qnx710",
     # the QNX 8.0 targets require a different SDP (QNX toolchain) so they'll go
     # into different CI jobs (dist & self-test). we cannot list them together
     # with the QNX7.1 targets here
@@ -87,6 +89,7 @@ X86_64_LINUX_BUILD_STD_TARGETS = [
     "x86_64-unknown-linux-musl",
     "aarch64-unknown-linux-musl",
     "aarch64-rhivos2-linux-gnu",
+    "aarch64-rhivos2.certified-linux-gnu",
     "s390x-unknown-linux-gnu",
     "powerpc64le-unknown-linux-gnu",
 ]

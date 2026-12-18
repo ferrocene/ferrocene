@@ -23,7 +23,7 @@ This qualification is restricted to the following environment:
      - Qualified Libraries
 
    * - :target:`aarch64-unknown-linux-gnu`
-     - :target:`aarch64-rhivos2-linux-gnu`
+     - :target:`aarch64-rhivos2.certified-linux-gnu`
      - ``core``, ``alloc``
      - ``std``, ``test``
      - ``proc_macro``

@@ -14,10 +14,6 @@ ARMv8-A processors operating in AArch64 mode.
     QNX SDP 8.0 only supports :ref:`x86_64-unknown-linux-gnu` and
     :ref:`x86_64-pc-windows-msvc` as host platforms.
 
-    Currently, Ferrocene only qualifies cross compilation to this target from
-    :ref:`x86_64-unknown-linux-gnu`. Cross-compilation from
-    :ref:`x86_64-pc-windows-msvc` is experimental and cross-compilation from
-    :ref:`aarch64-apple-darwin` is unsupported.
 
 Prerequisites
 -------------
@@ -86,7 +82,5 @@ To use the target, the following additional flags must be provided to
 ``rustc``:
 
 * ``--target=aarch64-unknown-qnx``
-
-.. _aarch64-ferrocene-qnx:
 
 .. NOTE: this is a std target so we redirect to a no-std equivalent for library certification.

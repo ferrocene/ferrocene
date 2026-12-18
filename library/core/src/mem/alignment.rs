@@ -527,7 +527,7 @@ enum AlignmentEnum {
 // Ferrocene addition: Do not derive PartialEq because this triggers a
 // ferrocene::unvalidated lint bug.
 #[ferrocene::prevalidated]
-#[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
+#[unstable(feature = "ptr_alignment_type", issue = "102070")]
 #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
 const impl ::core::cmp::PartialEq for Alignment {
     #[inline]

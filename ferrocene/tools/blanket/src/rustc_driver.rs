@@ -1,14 +1,13 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::fs::File;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, bail};
 use build_helper::symbol_report::{Function, SymbolReport};
-use llvm_profparser::CoverageReport;
 
 use crate::{
-    Annotation, FunctionCoverage, FunctionRecords, RegionsByLocation, ShowCommand, Span,
-    SymbolLocation, absolute_source_path, assign_records, normalize_name, regions_by_location,
+    Annotation, FunctionCoverage, FunctionRecords, ShowCommand, Span, SymbolLocation,
+    absolute_source_path, assign_records, normalize_name, regions_by_location,
 };
 
 /// When a macro is defined in `core` but is used in `alloc` the resulting
@@ -28,9 +27,7 @@ fn remap_filename(filename: PathBuf, path_remapping: Option<&str>) -> PathBuf {
 
 pub fn coverage(
     cmd: &ShowCommand,
-    report: &CoverageReport,
     path_remapping: Option<&str>,
-    region_infos: &RegionsByLocation,
     records: &FunctionRecords,
 ) -> Result<Vec<FunctionCoverage>> {
     let SymbolReport { symbols, annotations }: SymbolReport = serde_json::from_reader(
@@ -77,6 +74,12 @@ pub fn coverage(
         })
         .collect();
     let assigned = assign_records(&locations, &records.records);
+    let profiled_files: HashSet<&Path> = records
+        .records
+        .iter()
+        .flat_map(|record| &record.regions)
+        .map(|region| region.path.as_path())
+        .collect();
 
     for (function, own) in symbols.into_iter().zip(assigned) {
         let Function { qualified_name, filename, start_line, end_line, linkage_name: _ } = function;
@@ -88,12 +91,11 @@ pub fn coverage(
             end_line,
         };
         coverage.push(super::get_coverage(
-            report,
             span,
             &cmd.ferrocene,
             qualified_name,
             annotations,
-            region_infos,
+            &profiled_files,
             &own_region_infos,
         )?);
     }

@@ -1,6 +1,6 @@
 // Derived from https://github.com/xd009642/llvm-profparser/blob/f12a20d33b371f62a3b63f3a19d2320c25aa48b9/src/bin/cov.rs
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fmt;
 use std::path::{Path, PathBuf};
 
@@ -280,23 +280,25 @@ impl FunctionCoverage {
     }
 }
 
-/// Counts branch arms (true/false, counted separately) within `lines`, split
+/// Counts the branch arms of a function (true/false, counted separately), split
 /// into `(tested, untested, annotated)`.
 /// An untested arm counts as `annotated` instead of `untested` when the branch
 /// starts on an annotated line. Folded arms aren't counted at all.
+///
+/// `file_region_infos` must only have the function's own regions. They are all counted, even the
+/// ones outside the function's lines: a branch from a macro can start in the macro's definition.
 fn count_branches(
     file_region_infos: &BTreeMap<SourceLocation, Vec<RegionInfo>>,
-    lines: std::ops::RangeInclusive<usize>,
     annotations: &mut [Annotation],
 ) -> BranchCoverage {
     let mut branches = BranchCoverage::default();
     for (loc, infos) in file_region_infos {
-        if !lines.contains(&loc.line_start) {
-            continue;
-        }
         for info in infos {
             if info.is_branch() {
                 for count in info.measurable_arms() {
+                    // In a function where you hit `panic!` before a condition
+                    // the initial counters for `Branch` region may be `-1`,
+                    // so a tested arm must have a positive count.
                     if count > 0 {
                         branches.tested += 1;
                     } else if use_annotation(annotations, loc.line_start) {
@@ -385,16 +387,20 @@ fn absolute_source_path(ferrocene: &Path, filename: &Path) -> Result<PathBuf> {
     }
 }
 
-/// Regions by file and location, with the counts of regions at the same location added up.
+/// Regions by file and location. See [`regions_by_location`] for which regions of different
+/// function records are merged into one.
 type RegionsByLocation = BTreeMap<PathBuf, BTreeMap<SourceLocation, Vec<RegionInfo>>>;
 
+/// Computes the coverage of one function from the regions of its own function records.
+///
+/// `profiled_files` are the files that have regions of any function. If the function's file
+/// isn't one of them, nothing in the file was compiled for the profile, so every line is untested.
 fn get_coverage(
-    report: &CoverageReport,
     span: Span,
     ferrocene: &std::path::Path,
     source_name: String,
     annotations: Option<&mut Vec<Annotation>>,
-    region_infos: &RegionsByLocation,
+    profiled_files: &HashSet<&Path>,
     own_region_infos: &RegionsByLocation,
 ) -> Result<FunctionCoverage> {
     let Span { filename, start_line, end_line } = span;
@@ -405,7 +411,7 @@ fn get_coverage(
 
     // we didn't get any hits from the tool, so we don't know which lines shouldn't be
     // considered. report them all as considered and missing coverage.
-    let Some(func_coverage) = report.files.get(&absolute_path) else {
+    if !profiled_files.contains(absolute_path.as_path()) {
         let mut no_coverage = LineCoverage {
             lines: source_lines.clone().map(|i| (i, LineCoverageStatus::Untested)).collect(),
         };
@@ -427,17 +433,23 @@ fn get_coverage(
             annotated,
             branches,
         ));
-    };
+    }
+
+    let empty = BTreeMap::new();
+    let file_region_infos = own_region_infos.get(&absolute_path).unwrap_or(&empty);
+    if file_region_infos.is_empty() {
+        println!(
+            "warning: no coverage records for {source_name} in {}, so all of its lines are ignored",
+            filename.display()
+        );
+    }
 
     let mut covered = vec![];
     let mut regions = BTreeMap::new();
-    let file_region_infos = region_infos.get(&absolute_path);
-
-    for line in source_lines {
+    for line in source_lines.clone() {
         // one more thing to do: within a function, some lines will always be uncovered (e.g. }
         // closing braces). so we do have to trust the coverage tool to report those accurately.
-        let line_regions =
-            column_ranges_for_line(func_coverage, line, file_region_infos, annotations);
+        let line_regions = column_ranges_for_line(file_region_infos, line, annotations);
         let mut code_regions = line_regions.iter().filter(|range| range.is_code()).peekable();
         let status = if code_regions.peek().is_none() {
             LineCoverageStatus::Ignored
@@ -455,10 +467,21 @@ fn get_coverage(
     }
 
     annotate_lines(annotations, &mut covered);
-    let branches = own_region_infos
-        .get(&absolute_path)
-        .map(|infos| count_branches(infos, start_line..=end_line, annotations))
-        .unwrap_or_default();
+    let branches = count_branches(file_region_infos, annotations);
+    // The report draws the counts of a branch on the line where it ends.
+    let hidden = file_region_infos
+        .iter()
+        .filter(|(loc, infos)| {
+            !source_lines.contains(&loc.line_end) && infos.iter().any(RegionInfo::is_branch)
+        })
+        .count();
+    if hidden > 0 {
+        println!(
+            "warning: {hidden} branch location(s) of {source_name} end outside of its lines \
+            {start_line}-{end_line} in {}, so the report counts them without showing them",
+            filename.display()
+        );
+    }
     let annotated = get_annotation_status(&covered, &branches);
 
     Ok(FunctionCoverage::new(
@@ -636,31 +659,45 @@ impl FunctionRecords {
             }
         }
     }
-
-    /// The regions of all records, merged by location.
-    fn regions_by_location(&self) -> RegionsByLocation {
-        regions_by_location(&self.records)
-    }
 }
 
-/// The regions of `records`, merged by location.
+/// The regions of `records`, with the counts of the same region in different records added up.
+///
+/// Regions are the same if they have the same location and kind, and the same position among
+/// the regions of that location and kind in their records. Positions matter because a macro can
+/// put several regions at one location of the same function, e.g. a `tt` argument used twice
+/// gives two separate branches with the same span:
+///
+/// ```rust ignore
+/// macro_rules! twice { ($c:expr) => { if $c { 1 } else { 0 } + if $c { 1 } else { 0 } } }
+/// ```
+///
+/// Instances of a generic function have their regions in the same order, so their counts are
+/// added up position by position.
 fn regions_by_location<'a>(
     records: impl IntoIterator<Item = &'a FunctionRecord>,
 ) -> RegionsByLocation {
     let mut region_infos = RegionsByLocation::new();
-    for Region { path, loc, info } in records.into_iter().flat_map(|record| &record.regions) {
-        let by_loc = region_infos.entry(path.clone()).or_default().entry(loc.clone()).or_default();
-        match by_loc.iter_mut().find(|existing| existing.kind == info.kind) {
-            Some(existing) => {
-                existing.true_count += info.true_count;
-                if let Some(fc) = info.false_count {
-                    *existing.false_count.get_or_insert(0) += fc;
+    for record in records {
+        let mut seen: HashMap<(&Path, &SourceLocation, RegionKind), usize> = HashMap::new();
+        for Region { path, loc, info } in &record.regions {
+            let position = seen.entry((path, loc, info.kind)).or_default();
+            let nth = *position;
+            *position += 1;
+            let by_loc =
+                region_infos.entry(path.clone()).or_default().entry(loc.clone()).or_default();
+            match by_loc.iter_mut().filter(|existing| existing.kind == info.kind).nth(nth) {
+                Some(existing) => {
+                    existing.true_count += info.true_count;
+                    if let Some(fc) = info.false_count {
+                        *existing.false_count.get_or_insert(0) += fc;
+                    }
+                    // An arm is only untestable if every copy of this region agrees.
+                    existing.true_folded &= info.true_folded;
+                    existing.false_folded &= info.false_folded;
                 }
-                // An arm is only untestable if every copy of this region agrees.
-                existing.true_folded &= info.true_folded;
-                existing.false_folded &= info.false_folded;
+                None => by_loc.push(*info),
             }
-            None => by_loc.push(*info),
         }
     }
     region_infos
@@ -761,27 +798,31 @@ fn remap_coverage_path(path: PathBuf, path_remapping: Option<&str>) -> PathBuf {
 }
 
 fn column_ranges_for_line(
-    func_coverage: &CoverageResult,
+    region_infos: &BTreeMap<SourceLocation, Vec<RegionInfo>>,
     line: usize,
-    region_infos: Option<&BTreeMap<SourceLocation, Vec<RegionInfo>>>,
     annotations: &[Annotation],
 ) -> Vec<ColumnRange> {
-    let mut ranges: Vec<ColumnRange> = func_coverage
-        .hits
+    let mut ranges: Vec<ColumnRange> = region_infos
         .iter()
         .filter(|(loc, _)| loc.line_start <= line && loc.line_end >= line)
-        .map(|(loc, &count)| {
+        .map(|(loc, regions)| {
             let start_col = if loc.line_start == line { loc.column_start } else { 1 };
             let end_col = if loc.line_end == line { Some(loc.column_end) } else { None };
-            let regions =
-                region_infos.and_then(|infos| infos.get(loc)).cloned().unwrap_or_default();
+            // Code was executed if its `Code` region was. For a branch, the code
+            // was executed if its true arm was taken.
+            let mut code = regions.iter().filter(|info| info.kind == RegionKind::Code).peekable();
+            let tested = if code.peek().is_some() {
+                code.any(|info| info.true_count > 0)
+            } else {
+                regions.iter().any(|info| info.true_count > 0)
+            };
             ColumnRange {
                 start_col,
                 end_col,
-                tested: count > 0,
+                tested,
                 loc: loc.clone(),
                 annotated: annotations.iter().any(|annotation| annotation.contains(loc.line_start)),
-                regions,
+                regions: regions.clone(),
             }
         })
         .collect();
@@ -802,27 +843,15 @@ impl ShowCommand {
             panic!("Must provide an instrumentation profile");
         };
         let mapping = CoverageMapping::new(&self.objects, &instr_prof, false)?;
-        let mut report = mapping.generate_report()?;
-        let remapping = self
-            .path_remapping
-            .as_ref()
-            .map(|s| s.parse::<PathRemapping>())
-            .transpose()
-            .map_err(|e| anyhow::anyhow!("invalid --path-equivalence value: {e:?}"))?;
-        if let Some(remapping) = remapping.as_ref() {
-            report.apply_remapping(remapping);
+        if let Some(remapping) = &self.path_remapping {
+            remapping
+                .parse::<PathRemapping>()
+                .map_err(|e| anyhow::anyhow!("invalid --path-equivalence value: {e:?}"))?;
         }
 
         let records = self.load_function_records(&instr_prof, mapping)?;
-        let region_infos = records.regions_by_location();
 
-        let mut coverage = rustc_driver::coverage(
-            self,
-            &report,
-            self.path_remapping.as_deref(),
-            &region_infos,
-            &records,
-        )?;
+        let mut coverage = rustc_driver::coverage(self, self.path_remapping.as_deref(), &records)?;
         coverage.sort_by(|f1, f2| f1.source_name.cmp(&f2.source_name));
         let coverage = coverage;
 
@@ -1070,7 +1099,7 @@ mod tests {
 
     /// Counts of the only branch on line 2.
     fn branch_counts(records: &FunctionRecords) -> (i64, Option<i64>) {
-        let by_location = records.regions_by_location();
+        let by_location = regions_by_location(&records.records);
         let [info] = by_location[Path::new("lib.rs")][&loc(2, 2)][..] else {
             panic!("expected exactly one region");
         };
@@ -1114,6 +1143,36 @@ mod tests {
         records.insert(1, 10, branch_record("f::<u8>", 1, 0));
         records.insert(2, 10, branch_record("f::<u16>", 0, 1));
         assert_eq!(branch_counts(&records), (1, Some(1)));
+    }
+
+    #[test]
+    fn the_same_region_twice_in_one_record_stays_separate() {
+        // `twice!(c)` for `macro_rules! twice { ($c:expr) => { if $c {..} + if $c {..} } }`
+        let mut record = branch_record("f", 1, 0);
+        record.regions.push(record.regions[0].clone());
+        let by_location = regions_by_location([&record]);
+        let infos = &by_location[Path::new("lib.rs")];
+        assert_eq!(infos[&loc(2, 2)].len(), 2);
+        assert_eq!(
+            count_branches(infos, &mut []),
+            BranchCoverage { tested: 2, untested: 2, annotated: 0 }
+        );
+    }
+
+    #[test]
+    fn instances_of_a_generic_function_are_added_up_region_by_region() {
+        let instance = |name: &str, first: (i64, i64), second: (i64, i64)| {
+            let mut record = branch_record(name, first.0, first.1);
+            record.regions.push(branch_record(name, second.0, second.1).regions.remove(0));
+            record
+        };
+        let records = [instance("f::<u8>", (1, 0), (0, 0)), instance("f::<u16>", (0, 1), (2, 0))];
+        let by_location = regions_by_location(&records);
+        let counts: Vec<_> = by_location[Path::new("lib.rs")][&loc(2, 2)]
+            .iter()
+            .map(|info| (info.true_count, info.false_count))
+            .collect();
+        assert_eq!(counts, [(1, Some(1)), (2, Some(0))]);
     }
 
     /// A record whose regions are given as `(kind, first line, last line)`, all in `path`.
@@ -1254,7 +1313,7 @@ mod tests {
         );
 
         assert_eq!(
-            count_branches(&infos, 1..=5, &mut []),
+            count_branches(&infos, &mut []),
             BranchCoverage { tested: 1, untested: 1, annotated: 0 }
         );
     }
@@ -1275,27 +1334,22 @@ mod tests {
         let mut annotations = [Annotation { start: 2, end: 2, unused: true }];
 
         assert_eq!(
-            count_branches(&infos, 1..=5, &mut annotations),
+            count_branches(&infos, &mut annotations),
             BranchCoverage { tested: 1, untested: 0, annotated: 0 }
         );
         assert!(annotations[0].unused);
     }
 
     #[test]
-    fn count_branches_ignores_locations_outside_the_function() {
+    fn count_branches_counts_regions_outside_the_function_lines() {
+        // A branch from a macro can start in the macro's definition, before the function.
         let mut infos = BTreeMap::new();
-        infos.insert(
-            loc(10, 10),
-            vec![RegionInfo {
-                kind: RegionKind::Branch,
-                true_count: 1,
-                false_count: Some(1),
-                true_folded: false,
-                false_folded: false,
-            }],
-        );
+        infos.insert(loc(10, 10), vec![branch_info(1, 0)]);
 
-        assert_eq!(count_branches(&infos, 1..=5, &mut []), BranchCoverage::default());
+        assert_eq!(
+            count_branches(&infos, &mut []),
+            BranchCoverage { tested: 1, untested: 1, annotated: 0 }
+        );
     }
 
     #[test]
@@ -1315,7 +1369,7 @@ mod tests {
         );
 
         assert_eq!(
-            count_branches(&infos, 1..=5, &mut []),
+            count_branches(&infos, &mut []),
             BranchCoverage { tested: 2, untested: 0, annotated: 0 }
         );
     }
@@ -1335,7 +1389,7 @@ mod tests {
         );
 
         assert_eq!(
-            count_branches(&infos, 1..=5, &mut [Annotation { start: 2, end: 2, unused: true }]),
+            count_branches(&infos, &mut [Annotation { start: 2, end: 2, unused: true }]),
             BranchCoverage { tested: 1, untested: 0, annotated: 1 }
         );
     }
@@ -1349,6 +1403,48 @@ mod tests {
         branches: &[(usize, i64, i64)],
         annotations: &mut Vec<Annotation>,
     ) -> FunctionCoverage {
+        let mut regions = vec![];
+        for &(line, count) in lines {
+            regions.push(Region {
+                path: "lib.rs".into(),
+                loc: loc(line, line),
+                info: RegionInfo { true_count: count as i64, ..code_info() },
+            });
+        }
+        for &(line, true_count, false_count) in branches {
+            regions.push(Region {
+                path: "lib.rs".into(),
+                loc: SourceLocation {
+                    line_start: line,
+                    column_start: 5,
+                    line_end: line,
+                    column_end: 9,
+                },
+                info: branch_info(true_count, false_count),
+            });
+        }
+        let record = FunctionRecord { name: "f".into(), regions };
+        coverage_of(test_name, 1..=5, &[record], annotations)
+    }
+
+    fn code_info() -> RegionInfo {
+        RegionInfo {
+            kind: RegionKind::Code,
+            true_count: 1,
+            false_count: None,
+            true_folded: false,
+            false_folded: false,
+        }
+    }
+
+    /// Computes the coverage of `lines` of a temporary `lib.rs` from `records`, the records of
+    /// the function. Their regions must be in `lib.rs`.
+    fn coverage_of(
+        test_name: &str,
+        lines: std::ops::RangeInclusive<usize>,
+        records: &[FunctionRecord],
+        annotations: &mut Vec<Annotation>,
+    ) -> FunctionCoverage {
         let dir =
             std::env::temp_dir().join(format!("blanket-test-{test_name}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
@@ -1356,39 +1452,18 @@ mod tests {
         let file = dir.join("lib.rs");
         std::fs::write(&file, "").unwrap();
 
-        let mut infos = BTreeMap::new();
-        let mut hits = CoverageResult::default();
-        for &(line, count) in lines {
-            hits.insert(loc(line, line), count);
+        let mut records = records.to_vec();
+        for region in records.iter_mut().flat_map(|record| &mut record.regions) {
+            assert_eq!(region.path, Path::new("lib.rs"));
+            region.path = file.clone();
         }
-        for &(line, true_count, false_count) in branches {
-            let loc =
-                SourceLocation { line_start: line, column_start: 5, line_end: line, column_end: 9 };
-            hits.insert(loc.clone(), true_count as usize);
-            infos.insert(
-                loc,
-                vec![RegionInfo {
-                    kind: RegionKind::Branch,
-                    true_count,
-                    false_count: Some(false_count),
-                    true_folded: false,
-                    false_folded: false,
-                }],
-            );
-        }
-        let mut report = CoverageReport::default();
-        report.files.insert(file.clone(), hits);
-
-        // All branches belong to this function.
-        let region_infos = BTreeMap::from([(file, infos)]);
         let coverage = get_coverage(
-            &report,
-            Span { filename: "lib.rs".into(), start_line: 1, end_line: 5 },
+            Span { filename: "lib.rs".into(), start_line: *lines.start(), end_line: *lines.end() },
             &dir,
             "f".into(),
             Some(annotations),
-            &region_infos,
-            &region_infos,
+            &HashSet::from([file.as_path()]),
+            &regions_by_location(&records),
         )
         .unwrap();
         std::fs::remove_dir_all(&dir).ok();
@@ -1506,5 +1581,94 @@ mod tests {
             );
             assert_eq!(coverage.status, FunctionCoverageStatus::PartiallyTested);
         }
+    }
+
+    /// A record with a `Code` region on each of `lines`, given as `(line, count)`.
+    fn lines_record(name: &str, lines: &[(usize, i64)]) -> FunctionRecord {
+        let regions = lines
+            .iter()
+            .map(|&(line, count)| Region {
+                path: "lib.rs".into(),
+                loc: loc(line, line),
+                info: RegionInfo { true_count: count, ..code_info() },
+            })
+            .collect();
+        FunctionRecord { name: name.into(), regions }
+    }
+
+    #[test]
+    fn functions_from_the_same_macro_get_their_own_line_coverage() {
+        // From https://github.com/ferrocene/ferrocene/pull/2569:
+        //
+        // 1 macro_rules! make_thing {
+        // 2     ($name:ident, $t:ty) => {
+        // 3         pub fn $name(flag: bool, x: $t) -> $t {
+        // 4             if flag {
+        // 5                 x.wrapping_add(1)
+        // 6             } else {
+        // 7                 x.wrapping_sub(1)
+        // 8             }
+        // 9         }
+        //   ..
+        //   make_thing!(thing_u8, u8);   // only called with `true`
+        //   make_thing!(thing_u32, u32); // only called with `false`
+        let symbols = [symbol("sample::thing_u8", 3..=9), symbol("sample::thing_u32", 3..=9)];
+        let records = [
+            lines_record("sample::thing_u8", &[(3, 1), (4, 1), (5, 1), (7, 0), (9, 1)]),
+            lines_record("sample::thing_u32", &[(3, 1), (4, 1), (5, 0), (7, 1), (9, 1)]),
+        ];
+        let assigned = assign_records(&symbols, &records);
+        let coverage = |index: usize| {
+            let own: Vec<_> = assigned[index].iter().map(|&i| records[i].clone()).collect();
+            coverage_of(&format!("make-thing-{index}"), 3..=9, &own, &mut vec![]).lines.lines
+        };
+
+        let thing_u8 = coverage(0);
+        assert!(thing_u8.contains(&(5, LineCoverageStatus::Tested)));
+        assert!(thing_u8.contains(&(7, LineCoverageStatus::Untested)));
+        let thing_u32 = coverage(1);
+        assert!(thing_u32.contains(&(5, LineCoverageStatus::Untested)));
+        assert!(thing_u32.contains(&(7, LineCoverageStatus::Tested)));
+    }
+
+    #[test]
+    fn lines_of_a_nested_function_do_not_count_for_the_outer_one() {
+        // 1 fn outer() {
+        // 2     fn inner() {
+        // 3         ..
+        // 4     }
+        // 5 }
+        let outer = lines_record("outer", &[(1, 1), (5, 1)]);
+        let coverage = coverage_of("nested-lines", 1..=5, &[outer], &mut vec![]);
+        assert_eq!(
+            coverage.lines.lines[1..4].iter().map(|(_, status)| status).collect::<Vec<_>>(),
+            [
+                &LineCoverageStatus::Ignored,
+                &LineCoverageStatus::Ignored,
+                &LineCoverageStatus::Ignored
+            ]
+        );
+        assert_eq!(coverage.status, FunctionCoverageStatus::FullyTested);
+    }
+
+    #[test]
+    fn function_without_records_is_ignored() {
+        let coverage = coverage_of("no-records", 1..=5, &[], &mut vec![]);
+        assert_eq!(coverage.status, FunctionCoverageStatus::FullyIgnored);
+    }
+
+    #[test]
+    fn branches_of_a_function_outside_its_lines_count() {
+        // A branch from a macro that starts in the macro's definition, before the function.
+        let mut record = lines_record("f", &[(10, 1), (11, 1)]);
+        record.regions.push(Region {
+            path: "lib.rs".into(),
+            loc: loc(2, 3),
+            info: branch_info(1, 0),
+        });
+        let coverage = coverage_of("outside-lines", 10..=11, &[record], &mut vec![]);
+        assert_eq!(coverage.branches, BranchCoverage { tested: 1, untested: 1, annotated: 0 });
+        assert_eq!(coverage.status, FunctionCoverageStatus::PartiallyTested);
+        assert!(coverage.regions.values().flatten().all(|range| range.loc != loc(2, 3)));
     }
 }

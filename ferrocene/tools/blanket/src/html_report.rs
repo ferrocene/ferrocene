@@ -1017,14 +1017,10 @@ id(id(
         };
         let infos: std::collections::BTreeMap<_, _> =
             locations.iter().map(|loc| (loc.clone(), vec![info])).collect();
-        let mut coverage = llvm_profparser::CoverageResult::default();
-        for loc in &locations {
-            coverage.insert(loc.clone(), 1);
-        }
 
         let mut ids = vec![];
         for (i, line) in source.lines().enumerate() {
-            let regions = crate::column_ranges_for_line(&coverage, i + 1, Some(&infos), &[]);
+            let regions = crate::column_ranges_for_line(&infos, i + 1, &[]);
             let html = render_line("multiline-id", line, regions, LineCoverageStatus::Tested);
             ids.push(
                 html.split("data-branch=\"")

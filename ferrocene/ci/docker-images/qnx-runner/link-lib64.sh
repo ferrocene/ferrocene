@@ -16,9 +16,13 @@ else
     exit 1
 fi
 
-mkdir -p /usr/lib64
-src=/usr/lib/$GNU_TRIPLE
-echo "linking from $src to /usr/lib64"
-for p in $src/*; do
-    [ -x "$p" ] || ln -s "$p" "/usr/lib64/$(basename "$p")"
+
+srcdir=/usr/lib/$GNU_TRIPLE
+dstdir=/usr/lib64
+mkdir -p $dstdir
+
+echo "linking from $srcdir to $dstdir"
+for src in $srcdir/*; do
+    dst="/usr/lib64/$(basename "$src")"
+    [ -e "$dst" ] || ln -s "$src" "$dst"
 done

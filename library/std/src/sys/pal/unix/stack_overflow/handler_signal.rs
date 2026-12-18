@@ -147,6 +147,7 @@ pub unsafe fn init() {
     }
 }
 
+#[ferrocene::prevalidated]
 pub fn make_handler() -> Handler {
     if cfg!(panic = "immediate-abort") || !NEED_ALTSTACK.load(Ordering::Acquire) {
         return Handler::null();
@@ -159,6 +160,7 @@ pub fn make_handler() -> Handler {
     install_sigaltstack()
 }
 
+#[ferrocene::prevalidated]
 fn get_stack() -> libc::stack_t {
     // OpenBSD requires this flag for stack mapping
     // otherwise the said mapping will fail as a no-op on most systems
@@ -186,7 +188,13 @@ fn get_stack() -> libc::stack_t {
         mmap64(ptr::null_mut(), sigstack_size + page_size, PROT_READ | PROT_WRITE, flags, -1, 0)
     };
     if stackp == MAP_FAILED {
-        panic!("failed to allocate an alternative stack: {}", io::Error::last_os_error());
+        #[allow(
+            ferrocene::unvalidated,
+            reason = "false-positive: validated function possibly calls an unvalidated method"
+        )]
+        {
+            panic!("failed to allocate an alternative stack: {}", io::Error::last_os_error());
+        }
     }
     // SAFETY: this only affects the memory we just allocated.
     let guard_result = unsafe { libc::mprotect(stackp, page_size, PROT_NONE) };
@@ -201,6 +209,7 @@ fn get_stack() -> libc::stack_t {
     libc::stack_t { ss_sp: stackp, ss_flags: 0, ss_size: sigstack_size }
 }
 
+#[ferrocene::prevalidated]
 fn install_sigaltstack() -> Handler {
     // Load the current alternate signal stack to see if we need to install
     // our own.
@@ -236,6 +245,7 @@ fn install_sigaltstack() -> Handler {
 /// # Safety
 /// Must only be called with a pointer returned by `make_handler`, and only
 /// once per `Handler`.
+#[ferrocene::prevalidated]
 pub unsafe fn drop_handler(data: *mut libc::c_void) {
     if cfg!(panic = "immediate-abort") || !NEED_ALTSTACK.load(Ordering::Relaxed) {
         debug_assert!(data.is_null());
@@ -281,6 +291,7 @@ pub unsafe fn drop_handler(data: *mut libc::c_void) {
 }
 
 /// Modern kernels on modern hardware can have dynamic signal stack sizes.
+#[ferrocene::prevalidated]
 #[cfg(all(any(target_os = "linux", target_os = "android"), not(target_env = "uclibc")))]
 fn sigstack_size() -> usize {
     // SAFETY: `getauxval` is always safe to call.
@@ -572,6 +583,7 @@ fn current_guard() -> Option<Range<usize>> {
     Some(stackaddr - PAGE_SIZE.load(Ordering::Relaxed)..stackaddr)
 }
 
+#[ferrocene::prevalidated]
 #[cfg(any(
     target_os = "android",
     target_os = "freebsd",

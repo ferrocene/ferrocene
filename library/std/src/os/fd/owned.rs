@@ -170,6 +170,7 @@ impl AsRawFd for BorrowedFd<'_> {
     }
 }
 
+#[ferrocene::prevalidated]
 #[stable(feature = "io_safety", since = "1.63.0")]
 impl AsRawFd for OwnedFd {
     #[inline]
@@ -186,6 +187,7 @@ impl IntoRawFd for OwnedFd {
     }
 }
 
+#[ferrocene::prevalidated]
 #[stable(feature = "io_safety", since = "1.63.0")]
 impl FromRawFd for OwnedFd {
     /// Constructs a new instance of `Self` from the given raw file descriptor.

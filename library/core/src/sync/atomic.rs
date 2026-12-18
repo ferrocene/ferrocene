@@ -1718,6 +1718,7 @@ impl<T> AtomicPtr<T> {
     /// *atomic_ptr.get_mut() = &mut other_data;
     /// assert_eq!(unsafe { *atomic_ptr.load(Ordering::SeqCst) }, 5);
     /// ```
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "atomic_access", since = "1.15.0")]
     #[rustc_const_unstable(feature = "const_atomic", issue = "160078")]
@@ -2070,6 +2071,7 @@ impl<T> AtomicPtr<T> {
     ///
     /// let value = some_ptr.swap(other_ptr, Ordering::Relaxed);
     /// ```
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[rustc_const_unstable(feature = "const_atomic", issue = "160078")]
@@ -2254,6 +2256,7 @@ impl<T> AtomicPtr<T> {
     ///
     /// [ABA Problem]: https://en.wikipedia.org/wiki/ABA_problem
     /// [compare-and-swap operation]: https://en.wikipedia.org/wiki/Compare-and-swap
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "extended_compare_and_swap", since = "1.10.0")]
     #[cfg(target_has_atomic = "ptr")]

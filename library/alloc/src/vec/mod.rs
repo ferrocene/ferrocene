@@ -1031,6 +1031,7 @@ impl<T, A: Allocator> Vec<T, A> {
     ///
     /// let vec: Vec<i32, System> = Vec::new_in(System);
     /// ```
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "allocator_api", since = "1.100.0")]
     #[rustc_const_unstable(feature = "allocator_ext", issue = "163177")]
@@ -2856,6 +2857,7 @@ impl<T, A: Allocator> Vec<T, A> {
     /// # Time complexity
     ///
     /// Takes *O*(1) time.
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[rustc_diagnostic_item = "vec_pop"]

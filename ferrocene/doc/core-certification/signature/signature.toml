@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-FileCopyrightText: The Ferrocene Developers
+
+[files]
+"pinned.toml" = "62ba2e58-e1a1-4c23-b23c-f42dd267628f"
+"safety-manager.cosign-bundle" = "c9e76d6c-2c90-4d19-a019-821da1fd9b9f"

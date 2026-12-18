@@ -46,6 +46,7 @@ impl Parker {
     // may assume this is only called by the thread that owns the Parker.
     //
     // For memory ordering, see futex.rs
+    #[ferrocene::prevalidated]
     pub unsafe fn park(self: Pin<&Self>) {
         // If we were previously notified then we consume this notification and
         // return quickly.

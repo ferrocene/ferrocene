@@ -15,6 +15,7 @@ impl Mutex {
         Mutex { pal: OnceBox::new() }
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     fn get(&self) -> Pin<&pal::Mutex> {
         // If the initialization race is lost, the new mutex is destroyed.
@@ -27,6 +28,7 @@ impl Mutex {
         })
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     // Make this a diagnostic item for Miri's concurrency model checker.
     #[cfg_attr(not(test), rustc_diagnostic_item = "sys_mutex_lock")]
@@ -36,6 +38,7 @@ impl Mutex {
         unsafe { self.get().lock() }
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     // Make this a diagnostic item for Miri's concurrency model checker.
     #[cfg_attr(not(test), rustc_diagnostic_item = "sys_mutex_unlock")]

@@ -40,6 +40,7 @@ impl<F: FnPtr> DlsymWeak<F> {
     /// If the signature of `F` does not match the signature of the symbol (if
     /// it exists), calling the function pointer returned by `get()` is
     /// undefined behaviour.
+    #[ferrocene::prevalidated]
     pub const unsafe fn new(name: &'static CStr) -> Self {
         DlsymWeak {
             name: name.as_ptr(),
@@ -48,6 +49,7 @@ impl<F: FnPtr> DlsymWeak<F> {
         }
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     pub fn get(&self) -> Option<F> {
         // The caller is presumably going to read through this value
@@ -82,6 +84,7 @@ impl<F: FnPtr> DlsymWeak<F> {
         }
     }
 
+    #[ferrocene::prevalidated]
     // Cold because it should only happen during first-time initialization.
     #[cold]
     fn initialize(&self) -> Option<F> {

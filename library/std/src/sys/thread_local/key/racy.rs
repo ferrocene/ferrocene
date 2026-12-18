@@ -29,6 +29,7 @@ const KEY_SENTVAL: usize = 0;
 #[cfg(any(target_os = "nto", target_os = "qnx"))]
 const KEY_SENTVAL: usize = libc::PTHREAD_KEYS_MAX + 1;
 
+#[ferrocene::prevalidated]
 impl LazyKey {
     pub const fn new(dtor: Option<unsafe extern "C" fn(*mut u8)>) -> LazyKey {
         LazyKey { key: AtomicUsize::new(KEY_SENTVAL), dtor }

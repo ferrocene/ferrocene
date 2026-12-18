@@ -488,6 +488,7 @@ impl CStr {
     ///
     /// assert_eq!(unsafe { CStr::from_ptr(ptr) }, c"HI!");
     /// ```
+    #[ferrocene::prevalidated]
     #[inline]
     #[must_use]
     #[stable(feature = "rust1", since = "1.0.0")]

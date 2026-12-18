@@ -294,6 +294,17 @@ RUN <<-EOF
     adduser --uid 1001 --gid 1001 --gecos "" --disabled-password ci-user
     chown -R ci: /home/ci
 EOF
+
+# we build the worktree in centos, and restore it in this ubuntu container.
+# when the paths to the worktrees didn't match, cmake would rebuild the build
+# graph, and then rebuild the world.
+# after fixing the worktree path mismatch, cmake would no longer rebuild the
+# build graph, but ninja would try to rebuild artifacts due to dependency path
+# changes (eg /usr/lib64/libz.so on centos, but /usr/lib/x86_64-linux-gnu/libz.so
+# in ubuntu).
+COPY ./ferrocene/ci/docker-images/qnx-runner/link-lib64.sh ./link-lib64.sh
+RUN ./link-lib64.sh $TARGETPLATFORM
+
 USER ci
 WORKDIR /home/ci
 

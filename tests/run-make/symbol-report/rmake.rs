@@ -9,6 +9,7 @@ use std::path::PathBuf;
 /// - An `input.rs` file that will be passed to the symbol-report binary.
 /// - A `expected.json` file that contains the expected symbol report, serialized as JSON. This file
 /// has all its paths relative to the testcases folder.
+/// Its non-empty linkage names should be written as`<mangled>`.
 ///
 /// Then this run-make test will automatically traverse each testcase directory and check that the
 /// output of the symbol-report command coincides with the expected symbol report.
@@ -82,7 +83,13 @@ fn main() {
             let expected_text = std::fs::read_to_string(expected_path).unwrap();
             let expected_report: SymbolReport = serde_json::from_str(&expected_text).unwrap();
 
-            actual_report.symbols.iter_mut().for_each(|sym| sym.linkage_name = "".into());
+            // Mangled names contain crate hashes that change between compilations, so only check
+            // whether a function has one.
+            for function in &mut actual_report.symbols {
+                if !function.linkage_name.is_empty() {
+                    function.linkage_name = "<mangled>".into();
+                }
+            }
 
             // Assert that both reports are equal.
             assert_eq!(expected_report, actual_report);

@@ -1,0 +1,13 @@
+{
+  "symbols": [
+    ["linkage_names::plain", "linkage_names/input.rs", 5, 5, "<mangled>"],
+    ["linkage_names::late_bound_lifetime", "linkage_names/input.rs", 8, 10, "<mangled>"],
+    ["linkage_names::early_bound_lifetime", "linkage_names/input.rs", 13, 15, "<mangled>"],
+    ["linkage_names::by_type", "linkage_names/input.rs", 27, 29, ""],
+    ["linkage_names::by_const", "linkage_names/input.rs", 32, 34, ""],
+    ["linkage_names::by_impl_trait", "linkage_names/input.rs", 37, 37, ""],
+    ["linkage_names::Borrowed::<'a>::get", "linkage_names/input.rs", 21, 23, "<mangled>"],
+    ["linkage_names::Owned::<T>::get", "linkage_names/input.rs", 43, 45, ""]
+  ],
+  "annotations": {}
+}

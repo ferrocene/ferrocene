@@ -579,6 +579,91 @@ fn region_info(region: &CounterMappingRegion, resolved: &HashMap<Counter, i64>) 
     }
 }
 
+/// Coverage data of one compiled function: a monomorphic function, or one instance of a generic one.
+#[derive(Debug, Clone)]
+struct FunctionRecord {
+    /// The function's name, without crate hashes: see [`normalize_name`]. Empty if the profile
+    /// doesn't know the name, which is the case for generic functions that were never instantiated.
+    #[expect(dead_code, reason = "records will be matched to symbols by name")]
+    name: String,
+    regions: Vec<Region>,
+}
+
+#[derive(Debug, Clone)]
+struct Region {
+    path: PathBuf,
+    loc: SourceLocation,
+    info: RegionInfo,
+}
+
+/// Makes the mangled names of a function from separate compilations equal.
+///
+/// Mangled names contain hashes of crates, and those change between compilations. For example,
+/// Cargo can link a library built for an earlier command into a test executable, while the symbol
+/// report comes from a separate compilation. Demangling without the hashes keeps the rest of the
+/// name intact, so different functions keep different names.
+fn normalize_name(name: &str) -> String {
+    match rustc_demangle::try_demangle(name) {
+        Ok(demangled) => format!("{demangled:#}"),
+        Err(_) => name.to_owned(),
+    }
+}
+
+/// Function records of all object files, with each compiled function only once.
+#[derive(Debug, Default)]
+struct FunctionRecords {
+    records: Vec<FunctionRecord>,
+    /// Position in `records` by name hash, and whether that record is of a compiled function.
+    by_name_hash: HashMap<u64, (usize, bool)>,
+}
+
+impl FunctionRecords {
+    /// Adds a record unless it's for a function that was already added from another object file.
+    ///
+    /// Every executable that links a library contains records for its functions, while the profile
+    /// has only one set of counters for each function, so adding all of them would count every
+    /// hit once per executable. A zero `fn_hash` marks a placeholder that `rustc` emits for a
+    /// function it didn't compile, so the record of the compiled function replaces it.
+    fn insert(&mut self, name_hash: u64, fn_hash: u64, record: FunctionRecord) {
+        let compiled = fn_hash != 0;
+        match self.by_name_hash.get_mut(&name_hash) {
+            Some((index, existing_compiled)) => {
+                if compiled && !*existing_compiled {
+                    self.records[*index] = record;
+                    *existing_compiled = true;
+                }
+            }
+            None => {
+                self.by_name_hash.insert(name_hash, (self.records.len(), compiled));
+                self.records.push(record);
+            }
+        }
+    }
+
+    /// The regions of all records, merged by location.
+    fn regions_by_location(&self) -> BTreeMap<PathBuf, BTreeMap<SourceLocation, Vec<RegionInfo>>> {
+        let mut region_infos: BTreeMap<PathBuf, BTreeMap<SourceLocation, Vec<RegionInfo>>> =
+            BTreeMap::new();
+        for Region { path, loc, info } in self.records.iter().flat_map(|record| &record.regions) {
+            let by_loc =
+                region_infos.entry(path.clone()).or_default().entry(loc.clone()).or_default();
+            match by_loc.iter_mut().find(|existing| existing.kind == info.kind) {
+                Some(existing) => {
+                    existing.true_count += info.true_count;
+                    if let Some(fc) = info.false_count {
+                        *existing.false_count.get_or_insert(0) += fc;
+                    }
+                    // An arm is only untestable if every copy of this region agrees.
+                    existing.true_folded &= info.true_folded;
+                    existing.false_folded &= info.false_folded;
+                }
+                None => by_loc.push(*info),
+            }
+        }
+        region_infos
+    }
+}
+
 // Ported from `CoverageReport::apply_remapping` in `llvm_profparser`.
 fn remap_coverage_path(path: PathBuf, path_remapping: Option<&str>) -> PathBuf {
     let Some(path_remapping) = path_remapping else { return path };
@@ -642,7 +727,7 @@ impl ShowCommand {
             report.apply_remapping(remapping);
         }
 
-        let region_infos = self.gather_region_infos(&instr_prof, mapping)?;
+        let region_infos = self.load_function_records(&instr_prof, mapping)?.regions_by_location();
 
         let mut coverage =
             rustc_driver::coverage(self, &report, self.path_remapping.as_deref(), &region_infos)?;
@@ -690,13 +775,12 @@ impl ShowCommand {
         Ok(())
     }
 
-    fn gather_region_infos(
+    fn load_function_records(
         &self,
         instr_prof: &InstrumentationProfile,
         mapping: CoverageMapping<'_>,
-    ) -> Result<BTreeMap<PathBuf, BTreeMap<SourceLocation, Vec<RegionInfo>>>, anyhow::Error> {
-        let mut region_infos: BTreeMap<PathBuf, BTreeMap<SourceLocation, Vec<RegionInfo>>> =
-            BTreeMap::new();
+    ) -> Result<FunctionRecords> {
+        let mut records = FunctionRecords::default();
         for info in mapping.mapping_info_iter() {
             let info = info?;
             for func in &info.cov_fun {
@@ -705,32 +789,30 @@ impl ShowCommand {
                     continue;
                 }
                 let resolved = resolve_all_counters(instr_prof, func);
-                for region in &func.regions {
-                    let Some(path) = paths.get(region.file_id) else { continue };
-                    let path = remap_coverage_path(path.clone(), self.path_remapping.as_deref());
-                    let info = region_info(region, &resolved);
-
-                    let by_loc = region_infos
-                        .entry(path)
-                        .or_default()
-                        .entry(region.loc.clone())
-                        .or_default();
-                    match by_loc.iter_mut().find(|info| info.kind == region.kind) {
-                        Some(existing) => {
-                            existing.true_count += info.true_count;
-                            if let Some(fc) = info.false_count {
-                                *existing.false_count.get_or_insert(0) += fc;
-                            }
-                            // An arm is only untestable if every copy of this region agrees.
-                            existing.true_folded &= info.true_folded;
-                            existing.false_folded &= info.false_folded;
-                        }
-                        None => by_loc.push(info),
-                    }
-                }
+                let regions: Vec<Region> = func
+                    .regions
+                    .iter()
+                    .filter_map(|region| {
+                        let path = paths.get(region.file_id)?;
+                        Some(Region {
+                            path: remap_coverage_path(path.clone(), self.path_remapping.as_deref()),
+                            loc: region.loc.clone(),
+                            info: region_info(region, &resolved),
+                        })
+                    })
+                    .collect();
+                let name = instr_prof
+                    .symtab
+                    .get(func.header.name_hash)
+                    .map_or_else(String::new, |name| normalize_name(name));
+                records.insert(
+                    func.header.name_hash,
+                    func.header.fn_hash,
+                    FunctionRecord { name, regions },
+                );
             }
         }
-        Ok(region_infos)
+        Ok(records)
     }
 }
 
@@ -907,6 +989,104 @@ mod tests {
 
     fn loc(line_start: usize, line_end: usize) -> SourceLocation {
         SourceLocation { line_start, column_start: 1, line_end, column_end: 1 }
+    }
+
+    #[test]
+    fn normalize_name_removes_crate_hashes() {
+        // `<u32>::abs_diff` from two separate compilations of `core`.
+        let first = normalize_name("_RNvMs6_NtCslH8vsGE0CQU_4core3numm8abs_diff");
+        let second = normalize_name("_RNvMs6_NtCs7JbMdGCVdSh_4core3numm8abs_diff");
+        assert_eq!(first, second);
+        assert_eq!(first, "<u32>::abs_diff");
+    }
+
+    #[test]
+    #[allow(non_snake_case)]
+    fn normalize_name_keeps_names_that_contain_Cs() {
+        // From the review of https://github.com/ferrocene/ferrocene/pull/2569.
+        assert_ne!(
+            normalize_name("_RNvCs8tNMEVSyZi6_4boop8wonkyCsa"),
+            normalize_name("_RNvCs8tNMEVSyZi6_4boop8wonkyCsb")
+        );
+        assert_ne!(
+            normalize_name("_RNvMCs8tNMEVSyZi6_4boopNtB2_11CsIsADegree10university"),
+            normalize_name("_RNvMCs8tNMEVSyZi6_4boopNtB2_11CsIsADegree3fun")
+        );
+    }
+
+    #[test]
+    fn normalize_name_keeps_names_that_are_not_mangled() {
+        assert_eq!(normalize_name("main"), "main");
+    }
+
+    fn branch_info(true_count: i64, false_count: i64) -> RegionInfo {
+        RegionInfo {
+            kind: RegionKind::Branch,
+            true_count,
+            false_count: Some(false_count),
+            true_folded: false,
+            false_folded: false,
+        }
+    }
+
+    /// A record with a single branch on line 2 of `lib.rs`.
+    fn branch_record(name: &str, true_count: i64, false_count: i64) -> FunctionRecord {
+        FunctionRecord {
+            name: name.into(),
+            regions: vec![Region {
+                path: "lib.rs".into(),
+                loc: loc(2, 2),
+                info: branch_info(true_count, false_count),
+            }],
+        }
+    }
+
+    /// Counts of the only branch on line 2.
+    fn branch_counts(records: &FunctionRecords) -> (i64, Option<i64>) {
+        let by_location = records.regions_by_location();
+        let [info] = by_location[Path::new("lib.rs")][&loc(2, 2)][..] else {
+            panic!("expected exactly one region");
+        };
+        (info.true_count, info.false_count)
+    }
+
+    #[test]
+    fn function_from_two_object_files_is_counted_once() {
+        // Both executables link the same function, and the profile has one set of counters for it.
+        let mut records = FunctionRecords::default();
+        records.insert(1, 10, branch_record("shared", 1, 1));
+        records.insert(1, 10, branch_record("shared", 1, 1));
+        assert_eq!(records.records.len(), 1);
+        assert_eq!(branch_counts(&records), (1, Some(1)));
+    }
+
+    #[test]
+    fn compiled_function_replaces_placeholder_for_unused_function() {
+        // `rustc` emits a placeholder with a zero function hash for functions it didn't compile.
+        for placeholder_first in [true, false] {
+            let mut records = FunctionRecords::default();
+            let placeholder = (1, 0, branch_record("f", 0, 0));
+            let compiled = (1, 10, branch_record("f", 3, 0));
+            let (first, second) =
+                if placeholder_first { (placeholder, compiled) } else { (compiled, placeholder) };
+            records.insert(first.0, first.1, first.2);
+            records.insert(second.0, second.1, second.2);
+            assert_eq!(records.records.len(), 1, "placeholder first: {placeholder_first}");
+            assert_eq!(
+                branch_counts(&records),
+                (3, Some(0)),
+                "placeholder first: {placeholder_first}"
+            );
+        }
+    }
+
+    #[test]
+    fn different_functions_at_the_same_location_are_added_up() {
+        // For example two instances of a generic function.
+        let mut records = FunctionRecords::default();
+        records.insert(1, 10, branch_record("f::<u8>", 1, 0));
+        records.insert(2, 10, branch_record("f::<u16>", 0, 1));
+        assert_eq!(branch_counts(&records), (1, Some(1)));
     }
 
     #[test]

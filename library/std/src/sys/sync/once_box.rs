@@ -38,6 +38,7 @@ impl<T> OnceBox<T> {
     ///
     /// # Safety
     /// This causes undefined behavior if the assumption above is violated.
+    #[ferrocene::prevalidated]
     #[inline]
     pub unsafe fn get_unchecked(&self) -> Pin<&T> {
         unsafe { Pin::new_unchecked(&*self.ptr.load(Relaxed)) }

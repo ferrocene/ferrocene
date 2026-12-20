@@ -160,6 +160,7 @@ unsafe extern "llvm-intrinsic" {
     #[cfg_attr(target_arch = "arm", link_name = "llvm.arm.dsb")]
     fn dsb(_: i32);
 
+    #[ferrocene::prevalidated]
     #[cfg_attr(
         any(target_arch = "aarch64", target_arch = "arm64ec"),
         link_name = "llvm.aarch64.isb"

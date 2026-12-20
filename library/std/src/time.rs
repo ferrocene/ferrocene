@@ -51,6 +51,7 @@ pub(crate) mod ops {
 
     type Timeval = (i64, Nanoseconds);
 
+    #[ferrocene::prevalidated]
     pub(crate) fn add((secs, nanos): Timeval, dur: Duration) -> Option<Timeval> {
         let mut secs = secs.checked_add_unsigned(dur.as_secs())?;
 

@@ -197,6 +197,7 @@ impl Repr {
         res
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     pub(super) const fn new_simple_message(m: &'static SimpleMessage) -> Self {
         // SAFETY: References are never null.

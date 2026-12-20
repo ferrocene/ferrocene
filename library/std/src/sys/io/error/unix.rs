@@ -39,12 +39,14 @@ unsafe extern "C" {
     #[cfg_attr(any(target_os = "freebsd", target_vendor = "apple"), link_name = "__error")]
     #[cfg_attr(target_os = "haiku", link_name = "_errnop")]
     #[cfg_attr(target_os = "aix", link_name = "_Errno")]
+    #[ferrocene::prevalidated]
     // SAFETY: this will always return the same pointer on a given thread.
     #[unsafe(ffi_const)]
     pub safe fn errno_location() -> *mut c_int;
 }
 
 /// Returns the platform-specific value of errno
+#[ferrocene::prevalidated]
 #[cfg(not(any(
     target_os = "dragonfly",
     target_os = "vxworks",
@@ -230,7 +232,10 @@ pub fn format_error(errno: i32, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let p = p as *const _;
         // We can't always expect a UTF-8 environment. When we don't get that luxury,
         // it's better to give a low-quality error message than none at all.
-        #[allow(ferrocene::unvalidated, reason = "false-positive")]
+        #[allow(
+            ferrocene::unvalidated,
+            reason = "false-positive: validated function possibly calls an unvalidated method"
+        )]
         {
             write!(f, "{}", CStr::from_ptr(p).display())
         }

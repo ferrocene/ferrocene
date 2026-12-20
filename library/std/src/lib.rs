@@ -444,29 +444,7 @@
 //
 // Ferrocene added lints/features:
 // tidy-alphabetical-start
-#![cfg_attr(
-    any(
-        // aarch64-unknown-linux-gnu OR aarch64-rhivos2-linux-gnu OR x86_64-unknown-linux-gnu
-        all(
-            any(target_arch = "aarch64", target_arch = "x86_64"),
-            target_os = "linux",
-            target_env = "gnu",
-            target_pointer_width = "64"
-        ),
-        // aarch64-unknown-nto-qnx710 OR x86_64-pc-nto-qnx710
-        all(
-            any(target_arch = "aarch64", target_arch = "x86_64"),
-            target_os = "nto",
-            target_env = "nto71"
-        ),
-        // aarch64-unknown-qnx OR x86_64-pc-qnx
-        all(
-            any(target_arch = "aarch64", target_arch = "x86_64"),
-            target_os = "qnx"
-        ),
-    ),
-    warn(ferrocene::unvalidated)
-)]
+#![cfg_attr(ferrocene_unvalidated, warn(ferrocene::unvalidated))]
 #![feature(coverage_attribute)]
 // tidy-alphabetical-end
 //

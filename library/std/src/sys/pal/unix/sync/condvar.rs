@@ -12,10 +12,12 @@ pub struct Condvar {
 }
 
 impl Condvar {
+    #[ferrocene::prevalidated]
     pub fn new() -> Condvar {
         Condvar { inner: COpaque::new(libc::PTHREAD_COND_INITIALIZER) }
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     fn raw(self: Pin<&Self>) -> *mut libc::pthread_cond_t {
         let inner = unsafe { self.map_unchecked(|c| &c.inner) };
@@ -24,6 +26,7 @@ impl Condvar {
 
     /// # Safety
     /// `init` must have been called on this instance.
+    #[ferrocene::prevalidated]
     #[inline]
     pub unsafe fn notify_one(self: Pin<&Self>) {
         let r = unsafe { libc::pthread_cond_signal(self.raw()) };
@@ -42,6 +45,7 @@ impl Condvar {
     /// * `init` must have been called on this instance.
     /// * `mutex` must be locked by the current thread.
     /// * This condition variable may only be used with the same mutex.
+    #[ferrocene::prevalidated]
     #[inline]
     pub unsafe fn wait(self: Pin<&Self>, mutex: Pin<&Mutex>) {
         let r = unsafe { libc::pthread_cond_wait(self.raw(), mutex.raw()) };
@@ -150,6 +154,7 @@ impl Condvar {
 
     /// # Safety
     /// May only be called once per instance of `Self`.
+    #[ferrocene::prevalidated]
     pub unsafe fn init(self: Pin<&mut Self>) {
         use crate::pin::pin;
 
@@ -224,6 +229,7 @@ impl !Unpin for Condvar {}
 unsafe impl Sync for Condvar {}
 unsafe impl Send for Condvar {}
 
+#[ferrocene::prevalidated]
 impl Drop for Condvar {
     #[inline]
     fn drop(&mut self) {

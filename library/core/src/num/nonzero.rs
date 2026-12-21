@@ -298,6 +298,7 @@ where
     }
 }
 
+#[ferrocene::prevalidated]
 #[stable(feature = "from_nonzero", since = "1.31.0")]
 #[rustc_const_unstable(feature = "const_convert", issue = "143773")]
 const impl<T> From<NonZero<T>> for T

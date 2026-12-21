@@ -1609,6 +1609,7 @@ impl<T> AtomicPtr<T> {
     /// let ptr = &mut 5;
     /// let atomic_ptr = AtomicPtr::new(ptr);
     /// ```
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[rustc_const_stable(feature = "const_atomic_new", since = "1.24.0")]
@@ -1709,6 +1710,7 @@ impl<T> AtomicPtr<T> {
     /// *atomic_ptr.get_mut() = &mut other_data;
     /// assert_eq!(unsafe { *atomic_ptr.load(Ordering::SeqCst) }, 5);
     /// ```
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "atomic_access", since = "1.15.0")]
     #[rustc_const_unstable(feature = "const_atomic", issue = "160078")]
@@ -1867,6 +1869,7 @@ impl<T> AtomicPtr<T> {
     ///
     /// let value = some_ptr.load(Ordering::Relaxed);
     /// ```
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[rustc_const_unstable(feature = "const_atomic", issue = "160078")]
@@ -1964,6 +1967,7 @@ impl<T> AtomicPtr<T> {
     ///
     /// some_ptr.store(other_ptr, Ordering::Relaxed);
     /// ```
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[rustc_const_unstable(feature = "const_atomic", issue = "160078")]
@@ -2059,6 +2063,7 @@ impl<T> AtomicPtr<T> {
     ///
     /// let value = some_ptr.swap(other_ptr, Ordering::Relaxed);
     /// ```
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[rustc_const_unstable(feature = "const_atomic", issue = "160078")]
@@ -2178,6 +2183,7 @@ impl<T> AtomicPtr<T> {
     ///
     /// [ABA Problem]: https://en.wikipedia.org/wiki/ABA_problem
     /// [compare-and-swap operation]: https://en.wikipedia.org/wiki/Compare-and-swap
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "extended_compare_and_swap", since = "1.10.0")]
     #[cfg(target_has_atomic = "ptr")]
@@ -2242,6 +2248,7 @@ impl<T> AtomicPtr<T> {
     ///
     /// [ABA Problem]: https://en.wikipedia.org/wiki/ABA_problem
     /// [compare-and-swap operation]: https://en.wikipedia.org/wiki/Compare-and-swap
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "extended_compare_and_swap", since = "1.10.0")]
     #[cfg(target_has_atomic = "ptr")]
@@ -2766,6 +2773,7 @@ impl<T> AtomicPtr<T> {
     /// ```
     ///
     /// [memory model]: self#memory-model-for-atomic-accesses
+    #[ferrocene::prevalidated]
     #[inline]
     #[stable(feature = "atomic_as_ptr", since = "1.70.0")]
     #[rustc_const_stable(feature = "atomic_as_ptr", since = "1.70.0")]

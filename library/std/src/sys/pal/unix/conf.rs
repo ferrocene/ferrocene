@@ -1,6 +1,7 @@
 #[cfg(test)]
 mod tests;
 
+#[ferrocene::prevalidated]
 #[cfg(not(target_os = "espidf"))]
 pub fn page_size() -> usize {
     unsafe { libc::sysconf(libc::_SC_PAGESIZE) as usize }

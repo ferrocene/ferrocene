@@ -107,6 +107,7 @@ impl<T: PointeeSized> *mut T {
     /// // This dereference is UB. The pointer only has provenance for `x` but points to `y`.
     /// println!("{:?}", unsafe { &*bad });
     /// ```
+    #[ferrocene::prevalidated]
     #[unstable(feature = "set_ptr_value", issue = "75091")]
     #[must_use = "returns a new pointer rather than modifying its argument"]
     #[inline]
@@ -260,6 +261,7 @@ impl<T: PointeeSized> *mut T {
     /// [`as_uninit_ref`]: #method.as_uninit_ref-1
     /// [`as_ref_unchecked`]: #method.as_ref_unchecked-1
     /// [`as_mut`]: #method.as_mut
+    #[ferrocene::prevalidated]
     #[stable(feature = "ptr_as_ref", since = "1.9.0")]
     #[rustc_const_stable(feature = "const_ptr_is_null", since = "1.84.0")]
     #[inline]
@@ -536,6 +538,7 @@ impl<T: PointeeSized> *mut T {
     /// unsafe { *masked_ptr = 0 };
     /// assert_eq!(v, 0);
     /// ```
+    #[ferrocene::prevalidated]
     #[unstable(feature = "ptr_mask", issue = "98290")]
     #[must_use = "returns a new pointer rather than modifying its argument"]
     #[inline(always)]
@@ -1173,6 +1176,7 @@ impl<T: PointeeSized> *mut T {
     ///
     /// For non-`Sized` pointees this operation changes only the data pointer,
     /// leaving the metadata untouched.
+    #[ferrocene::prevalidated]
     #[must_use]
     #[inline(always)]
     #[stable(feature = "pointer_byte_offsets", since = "1.75.0")]
@@ -1229,6 +1233,7 @@ impl<T: PointeeSized> *mut T {
     ///     ptr = ptr.wrapping_sub(step);
     /// }
     /// ```
+    #[ferrocene::prevalidated]
     #[stable(feature = "pointer_methods", since = "1.26.0")]
     #[must_use = "returns a new pointer rather than modifying its argument"]
     #[rustc_const_stable(feature = "const_ptr_offset", since = "1.61.0")]
@@ -1249,6 +1254,7 @@ impl<T: PointeeSized> *mut T {
     ///
     /// For non-`Sized` pointees this operation changes only the data pointer,
     /// leaving the metadata untouched.
+    #[ferrocene::prevalidated]
     #[must_use]
     #[inline(always)]
     #[stable(feature = "pointer_byte_offsets", since = "1.75.0")]
@@ -1753,6 +1759,7 @@ impl<T> *mut MaybeUninit<T> {
     ///
     /// This is always safe, since UB can only occur if the pointer is read
     /// before being initialized.
+    #[ferrocene::prevalidated]
     #[must_use]
     #[inline(always)]
     #[unstable(feature = "cast_maybe_uninit", issue = "145036")]

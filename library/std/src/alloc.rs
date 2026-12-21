@@ -148,6 +148,7 @@ use crate::{hint, mem, ptr};
 /// still allocate memory using `malloc` and `HeapAlloc`.
 ///
 /// [global_allocator]: GlobalAlloc#the-global_allocator-attribute
+#[ferrocene::prevalidated]
 #[stable(feature = "alloc_system_type", since = "1.28.0")]
 #[derive(Copy, Debug)]
 #[derive_const(Clone, Default)]
@@ -160,6 +161,7 @@ unsafe impl core::alloc::AllocatorClone for System {}
 unsafe impl core::alloc::StaticAllocator for System {}
 
 impl System {
+    #[ferrocene::prevalidated]
     #[inline]
     fn alloc_impl(&self, layout: Layout, zeroed: bool) -> Result<NonNull<[u8]>, AllocError> {
         match layout.size() {
@@ -226,6 +228,7 @@ impl System {
 // platform functions in `std::sys::*::alloc`.
 #[stable(feature = "allocator_api", since = "1.100.0")]
 unsafe impl Allocator for System {
+    #[ferrocene::prevalidated]
     #[inline]
     fn allocate(&self, layout: Layout) -> Result<NonNull<[u8]>, AllocError> {
         self.alloc_impl(layout, false)
@@ -236,6 +239,7 @@ unsafe impl Allocator for System {
         self.alloc_impl(layout, true)
     }
 
+    #[ferrocene::prevalidated]
     #[inline]
     unsafe fn deallocate(&self, ptr: NonNull<u8>, layout: Layout) {
         if layout.size() != 0 {

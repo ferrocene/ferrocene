@@ -446,6 +446,7 @@ impl Condvar {
     ///     started = cvar.wait(started).unwrap();
     /// }
     /// ```
+    #[ferrocene::prevalidated]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[lint::should_not_be_called_on_const_items]
     pub fn notify_one(&self) {

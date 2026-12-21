@@ -441,7 +441,10 @@
 // tidy-alphabetical-end
 //
 // Ferrocene added lints/features:
+// tidy-alphabetical-start
+#![cfg_attr(ferrocene_unvalidated, warn(ferrocene::unvalidated))]
 #![feature(coverage_attribute)]
+// tidy-alphabetical-end
 //
 #![default_lib_allocator]
 // Removed features

@@ -20,6 +20,7 @@ mod thread_name_string {
     }
 
     impl From<String> for ThreadNameString {
+        #[ferrocene::prevalidated]
         fn from(s: String) -> Self {
             Self {
                 inner: CString::new(s).expect("thread name may not contain interior null bytes"),
@@ -27,6 +28,7 @@ mod thread_name_string {
         }
     }
 
+    #[ferrocene::prevalidated]
     impl ThreadNameString {
         pub(crate) fn as_cstr(&self) -> &CStr {
             &self.inner
@@ -55,11 +57,14 @@ struct Inner {
 }
 
 impl Inner {
+    #[ferrocene::prevalidated]
     fn parker(self: Pin<&Self>) -> Pin<&Parker> {
         unsafe { Pin::map_unchecked(self, |inner| &inner.parker) }
     }
 }
 
+#[ferrocene::prevalidated]
+#[allow(ferrocene::unvalidated, reason = "false-positive in derived Clone implementation")]
 #[derive(Clone)]
 #[stable(feature = "rust1", since = "1.0.0")]
 /// A handle to a thread.
@@ -92,8 +97,15 @@ pub struct Thread {
 }
 
 impl Thread {
+    #[ferrocene::prevalidated]
     pub(crate) fn new(id: ThreadId, name: Option<String>) -> Thread {
-        let name = name.map(ThreadNameString::from);
+        // Ferrocene modification: Don't call `.map` but `match` to work around
+        // `ferrocene::unvalidated` bug.
+        // let name = name.map(ThreadNameString::from);
+        let name = match name {
+            Some(name) => Some(ThreadNameString::from(name)),
+            None => None,
+        };
 
         // We have to use `unsafe` here to construct the `Parker` in-place,
         // which is required for the UNIX implementation.
@@ -119,6 +131,7 @@ impl Thread {
     ///
     /// Takes no name because passing one into `Thread::new` allocates with the
     /// global allocator, which `thread::current` is documented never to use.
+    #[ferrocene::prevalidated]
     pub(crate) fn new_current(id: ThreadId) -> Thread {
         let thread = Thread::new(id, None);
         thread.set_os_id_to_current();
@@ -134,6 +147,7 @@ impl Thread {
     ///
     /// `imp::current_os_id` must not allocate with the global allocator or call
     /// `thread::current`.
+    #[ferrocene::prevalidated]
     pub(crate) fn set_os_id_to_current(&self) {
         if let Some(os_id) = imp::current_os_id() {
             if self.inner.os_id.set(os_id).is_err() {
@@ -149,6 +163,7 @@ impl Thread {
     /// May only be called from the thread to which this handle belongs.
     ///
     /// [`park`]: super::park
+    #[ferrocene::prevalidated]
     pub(crate) unsafe fn park(&self) {
         unsafe { self.inner.as_ref().parker().park() }
     }
@@ -210,10 +225,14 @@ impl Thread {
     ///
     /// [`park`]: super::park
     /// [park documentation]: super::park
+    #[ferrocene::prevalidated]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[inline]
     pub fn unpark(&self) {
-        self.inner.as_ref().parker().unpark();
+        // Ferrocene modification: Split `unpark` call apart in order to skip
+        // it from validation.
+        let parker = self.inner.as_ref().parker();
+        parker.unpark();
     }
 
     /// Gets the thread's unique identifier.
@@ -230,6 +249,7 @@ impl Thread {
     /// let other_thread_id = other_thread.join().unwrap();
     /// assert!(thread::current().id() != other_thread_id);
     /// ```
+    #[ferrocene::prevalidated]
     #[stable(feature = "thread_id", since = "1.19.0")]
     #[must_use]
     pub fn id(&self) -> ThreadId {
@@ -307,6 +327,7 @@ impl Thread {
     /// ```
     ///
     /// [naming-threads]: ./index.html#naming-threads
+    #[ferrocene::prevalidated]
     #[stable(feature = "rust1", since = "1.0.0")]
     #[must_use]
     pub fn name(&self) -> Option<&str> {
@@ -339,6 +360,7 @@ impl Thread {
     ///     assert_eq!(Thread::from_raw(ptr).id(), id);
     /// }
     /// ```
+    #[ferrocene::prevalidated]
     #[unstable(feature = "thread_raw", issue = "97523")]
     pub fn into_raw(self) -> *const () {
         // Safety: We only expose an opaque pointer, which maintains the `Pin` invariant.
@@ -362,6 +384,7 @@ impl Thread {
     ///
     /// Calling this function twice on the same raw pointer can lead
     /// to a double-free if both `Thread` instances are dropped.
+    #[ferrocene::prevalidated]
     #[unstable(feature = "thread_raw", issue = "97523")]
     pub unsafe fn from_raw(ptr: *const ()) -> Thread {
         // Safety: Upheld by caller.
@@ -370,6 +393,7 @@ impl Thread {
         }
     }
 
+    #[ferrocene::prevalidated]
     pub(crate) fn cname(&self) -> Option<&CStr> {
         if let Some(name) = &self.inner.name {
             Some(name.as_cstr())

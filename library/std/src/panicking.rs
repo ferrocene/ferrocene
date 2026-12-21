@@ -437,6 +437,7 @@ pub mod panic_count {
         });
     }
 
+    #[ferrocene::prevalidated]
     pub fn decrease() {
         GLOBAL_PANIC_COUNT.fetch_sub(1, Ordering::Relaxed);
         LOCAL_PANIC_COUNT.with(|c| {
@@ -456,6 +457,7 @@ pub mod panic_count {
     }
 
     // Disregards ALWAYS_ABORT_FLAG
+    #[ferrocene::prevalidated]
     #[must_use]
     #[inline]
     pub fn count_is_zero() -> bool {
@@ -477,6 +479,7 @@ pub mod panic_count {
 
     // Slow path is in a separate function to reduce the amount of code
     // inlined from `count_is_zero`.
+    #[ferrocene::prevalidated]
     #[inline(never)]
     #[cold]
     fn is_zero_slow_path() -> bool {
@@ -494,6 +497,7 @@ pub unsafe fn catch_unwind<R, F: FnOnce() -> R>(f: F) -> Result<R, Box<dyn Any +
 }
 
 /// Invoke a closure, capturing the cause of an unwinding panic if one occurs.
+#[ferrocene::prevalidated]
 #[cfg(not(panic = "immediate-abort"))]
 pub(crate) unsafe fn catch_unwind<R, F: FnOnce() -> R>(f: F) -> Result<R, Box<dyn Any + Send>> {
     union Data<F, R> {
@@ -598,6 +602,7 @@ pub(crate) unsafe fn catch_unwind<R, F: FnOnce() -> R>(f: F) -> Result<R, Box<dy
 }
 
 /// Determines whether the current thread is unwinding because of panic.
+#[ferrocene::prevalidated]
 #[inline]
 pub(crate) fn panicking() -> bool {
     !panic_count::count_is_zero()

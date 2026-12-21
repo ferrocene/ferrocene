@@ -47,3 +47,5 @@ fn main() {
 //
 // ferrocene-annotations: fls_7dbd5t2750ce
 // Struct Patterns
+
+//@ reference: patterns.behavior.nested-or-patterns

@@ -41,3 +41,5 @@ fn tuple() {
 //
 // ferrocene-annotations: fls_qfsfnql1t7m
 // Underscore Patterns
+
+//@ reference: patterns.ident.binding.mixed

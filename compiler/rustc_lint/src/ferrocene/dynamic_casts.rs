@@ -184,16 +184,16 @@ impl<'tcx> LintState<'tcx> {
             ty::FnDef(maybe_trait_fn, generic_args) => {
                 // Indeterminate results are handled later by a post-mono pass that checks the
                 // instantiation is validated. For now just ignore errors.
-                try_instantiate(*maybe_trait_fn, generic_args.no_bound_vars().unwrap()).instance()
+                try_instantiate(maybe_trait_fn, generic_args.no_bound_vars().unwrap()).instance()
             }
             ty::Closure(def_id, args) => {
-                Some(Instance::resolve_closure(tcx, *def_id, *args, ty::ClosureKind::FnOnce))
+                Some(Instance::resolve_closure(tcx, def_id, args, ty::ClosureKind::FnOnce))
             }
             ty::CoroutineClosure(def_id, args) => {
-                let coroutine_closure_def_id = *def_id;
+                let coroutine_closure_def_id = def_id;
                 // See comment in `rustc_ty_utils::instance::resolve_associated_item`.
                 let instance = if ty::ClosureKind::FnOnce == args.as_coroutine_closure().kind() {
-                    Instance::new_raw(coroutine_closure_def_id, *args)
+                    Instance::new_raw(coroutine_closure_def_id, args)
                 } else {
                     let trait_id = fn_trait_ref.unwrap().def_id();
                     let target_kind = tcx.fn_trait_kind_from_def_id(trait_id).unwrap();
@@ -202,7 +202,7 @@ impl<'tcx> LintState<'tcx> {
                             coroutine_closure_def_id,
                             receiver_by_ref: target_kind != ty::ClosureKind::FnOnce,
                         }),
-                        args: *args,
+                        args,
                     }
                 };
                 Some(instance)
@@ -212,7 +212,7 @@ impl<'tcx> LintState<'tcx> {
             // `find_trait_impl(fn_trait_ref.with_self_ty(ty)`.
             ty::Adt(..) => None,
             // Reference to a function or function pointer.
-            ty::Ref(_, ty, _) => self.instance_of_ty(*ty, fn_trait_ref, try_instantiate, span),
+            ty::Ref(_, ty, _) => self.instance_of_ty(ty, fn_trait_ref, try_instantiate, span),
             // We assume that all functions pointers are valid. Proof:
             // 1. If the function was validated, no problem.
             // 2. If the function was unvalidated, and is a literal or assigned to a local
@@ -288,13 +288,13 @@ impl<'tcx> LintState<'tcx> {
                  * `Array` (handled above). */
                 (ty::Ref(_, a, _), ty::Ref(_, b, _)) | (ty::RawPtr(a, _), ty::RawPtr(b, _)) => {
                     (src_inner, dst_inner) =
-                        tcx.struct_lockstep_tails_for_codegen(*a, *b, typing_env);
+                        tcx.struct_lockstep_tails_for_codegen(a, b, typing_env);
                 }
 
                 /* Handle CoerceUnsized.
                  * This is the only part of the loop that recurses more than once. */
                 (ty::Pat(a, _), ty::Pat(b, _)) => {
-                    (src_inner, dst_inner) = (*a, *b);
+                    (src_inner, dst_inner) = (a, b);
                 }
 
                 (ty::Adt(src_def, src_args), ty::Adt(dst_def, dst_args)) => {
@@ -314,7 +314,7 @@ impl<'tcx> LintState<'tcx> {
                             for (idx, def) in
                                 dst_def.variant(VariantIdx::ZERO).fields.iter_enumerated()
                             {
-                                if !def.ty(tcx, *dst_args).skip_norm_wip().is_sized(tcx, typing_env)
+                                if !def.ty(tcx, dst_args).skip_norm_wip().is_sized(tcx, typing_env)
                                 {
                                     unsized_field = Some(idx);
                                     break;
@@ -325,8 +325,8 @@ impl<'tcx> LintState<'tcx> {
                             })
                         }
                     };
-                    src_inner = get_adt_field(*src_def, *src_args, field);
-                    dst_inner = get_adt_field(*dst_def, *dst_args, field);
+                    src_inner = get_adt_field(src_def, src_args, field);
+                    dst_inner = get_adt_field(dst_def, dst_args, field);
                 }
                 _ => span_bug!(
                     span,
@@ -479,7 +479,7 @@ impl<'tcx> LintState<'tcx> {
                 match t.kind() {
                     ty::Dynamic(bound_predicates, _lifetime) => {
                         let mut traits = vec![];
-                        for predicate in *bound_predicates {
+                        for predicate in bound_predicates {
                             debug!("considering {predicate:?}");
                             let trait_ = predicate
                                 .map_bound(|p| match p {

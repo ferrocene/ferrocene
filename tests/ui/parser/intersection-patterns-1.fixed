@@ -37,3 +37,5 @@ fn main() {
 
 // ferrocene-annotations: fls_7bxv8lybxm18
 // Identifier Patterns
+
+//@ reference: patterns.ident.syntax

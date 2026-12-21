@@ -107,3 +107,5 @@ fn main() {
 //
 // ferrocene-annotations: fls_vlrto778v49m
 // Tuple Struct Patterns
+
+//@ reference: patterns.ident.binding.mixed

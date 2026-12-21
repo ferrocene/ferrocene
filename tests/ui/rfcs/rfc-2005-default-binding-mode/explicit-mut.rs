@@ -31,3 +31,7 @@ fn main() {
 // Match Expressions
 // ferrocene-annotations: fls_142vncdktbin
 // Reference Types
+
+//@ reference: patterns.ident.binding.nested-references
+//@ reference: patterns.ident.binding.ref
+//@ reference: patterns.ident.binding.ref-mut

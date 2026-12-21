@@ -58,3 +58,5 @@ fn main() {
 //
 // ferrocene-annotations: fls_vlrto778v49m
 // Tuple struct patterns
+
+//@ reference: patterns.rest.intro

@@ -749,6 +749,21 @@ impl<'tcx> Body<'tcx> {
             None => panic!("mentioned_items for {:?} have not yet been set", self.source.def_id()),
         }
     }
+
+    pub fn can_unwind(&self) -> bool {
+        // If we don't find an unwinding terminator, the function cannot unwind.
+        self.basic_blocks.iter().any(|block| {
+            // Tail calls unwind if the callee unwinds, so we have to defensively assume that the
+            // callee can unwind.
+            if let TerminatorKind::TailCall { .. } = block.terminator.kind {
+                return true;
+            }
+            match block.terminator.unwind() {
+                Some(UnwindAction::Cleanup(_) | UnwindAction::Continue) => true,
+                None | Some(UnwindAction::Unreachable | UnwindAction::Terminate(_)) => false,
+            }
+        })
+    }
 }
 
 impl<'tcx> Index<BasicBlock> for Body<'tcx> {
@@ -1677,7 +1692,7 @@ pub fn find_self_call<'tcx>(
     if let Terminator { kind: TerminatorKind::Call { func, args, .. }, .. } =
         &body[block].terminator
         && let Operand::Constant(ConstOperand { const_, .. }) = func
-        && let ty::FnDef(def_id, fn_args) = *const_.ty().kind()
+        && let ty::FnDef(def_id, fn_args) = const_.ty().kind()
         && let Some(item) = tcx.opt_associated_item(def_id)
         && item.is_method()
         && let [Spanned { node: Operand::Move(self_place) | Operand::Copy(self_place), .. }, ..] =

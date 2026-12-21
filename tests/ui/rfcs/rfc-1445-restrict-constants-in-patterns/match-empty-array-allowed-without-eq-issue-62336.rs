@@ -18,3 +18,5 @@ fn main() {
 
 // ferrocene-annotations: fls_uj0kpjwyld60
 // Array Types
+
+//@ reference: patterns.const.builtin-aggregate

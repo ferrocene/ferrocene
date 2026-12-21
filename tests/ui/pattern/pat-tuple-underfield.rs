@@ -83,3 +83,5 @@ fn main() {
 //
 // ferrocene-annotations: fls_qfsfnql1t7m
 // Underscore Patterns
+
+//@ reference: patterns.destructure.wildcard

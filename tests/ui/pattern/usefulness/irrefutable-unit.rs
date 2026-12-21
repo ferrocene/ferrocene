@@ -6,3 +6,5 @@ pub fn main() {
 
 // ferrocene-annotations: fls_uh76pw6ykd57
 // Refutability
+
+//@ reference: patterns.tuple.refutable

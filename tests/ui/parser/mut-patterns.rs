@@ -53,3 +53,5 @@ pub fn main() {
 
 // ferrocene-annotations: fls_yivm43r5wnp1
 // Let Statements
+
+//@ reference: patterns.ident.syntax

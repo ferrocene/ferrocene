@@ -226,3 +226,7 @@ fn main() {
 
 // ferrocene-annotations: fls_2krxnq8q9ef1
 // Literal Patterns
+
+//@ reference: patterns.range.from
+//@ reference: patterns.range.to-exclusive
+//@ reference: patterns.range.to-inclusive

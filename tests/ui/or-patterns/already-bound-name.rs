@@ -56,3 +56,5 @@ fn main() {
 //
 // ferrocene-annotations: fls_qfsfnql1t7m
 // Wildcard Patterns
+
+//@ reference: patterns.ident.unique

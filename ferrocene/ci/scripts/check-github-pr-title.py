@@ -27,7 +27,7 @@ def is_automated_pr(pr_source_branch):
 
 
 def is_valid_pr_title(pr_title):
-    ticket_reference = re.match(r"\[[0-9a-z]+\]", pr_title)
+    ticket_reference = re.search(r"\[[0-9a-z]+\]", pr_title)
     return ticket_reference is not None
 
 

@@ -223,6 +223,14 @@ fn main() {
     range_to();
     range_from();
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_2krxnq8q9ef1
 // Literal Patterns
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.range.from
+//@ reference: patterns.range.to-exclusive
+//@ reference: patterns.range.to-inclusive
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

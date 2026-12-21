@@ -736,9 +736,9 @@ fn render_markdown(
             content: md_text,
             links: &links,
             ids: &mut cx.id_map.borrow_mut(),
-            error_codes: cx.shared.codes,
-            edition: cx.shared.edition(),
-            playground: &cx.shared.playground,
+            error_codes: cx.codes,
+            edition: cx.edition(),
+            playground: &cx.playground,
             heading_offset,
         }
         .write_into(&mut *f)?;
@@ -903,6 +903,11 @@ enum ShortItemInfo {
         feature: String,
         tracking: Option<(String, u32)>,
     },
+    /// An internal-only feature, and optionally a tracking issue URL and number.
+    Internal {
+        feature: String,
+        tracking: Option<(String, u32)>,
+    },
     Portability {
         message: String,
     },
@@ -921,7 +926,7 @@ fn short_item_info(
 ) -> Vec<ShortItemInfo> {
     let mut extra_info = vec![];
 
-    if let Some(depr @ Deprecation { note, since, suggestion: _ }) = item.deprecation(cx.tcx()) {
+    if let Some(depr @ Deprecation { note, since, suggestion: _ }) = item.deprecation(cx.tcx) {
         // We display deprecation messages for #[deprecated], but only display
         // the future-deprecation messages for rustc versions.
         let mut message = match since {
@@ -952,19 +957,22 @@ fn short_item_info(
 
     // Render unstable items. But don't render "rustc_private" crates (internal compiler crates).
     // Those crates are permanently unstable so it makes no sense to render "unstable" everywhere.
-    if let Some((StabilityLevel::Unstable { reason: _, issue, .. }, feature)) = item
-        .stability(cx.tcx())
+    if let Some((StabilityLevel::Unstable { reason: _, issue, internal, .. }, feature)) = item
+        .stability(cx.tcx)
         .as_ref()
         .filter(|stab| stab.feature != sym::rustc_private)
         .map(|stab| (stab.level, stab.feature))
     {
-        let tracking = if let (Some(url), Some(issue)) = (&cx.shared.issue_tracker_base_url, issue)
-        {
+        let tracking = if let (Some(url), Some(issue)) = (&cx.issue_tracker_base_url, issue) {
             Some((url.clone(), issue.get()))
         } else {
             None
         };
-        extra_info.push(ShortItemInfo::Unstable { feature: feature.to_string(), tracking });
+        if internal {
+            extra_info.push(ShortItemInfo::Internal { feature: feature.to_string(), tracking });
+        } else {
+            extra_info.push(ShortItemInfo::Unstable { feature: feature.to_string(), tracking });
+        }
     }
 
     if let Some(message) = portability(item, parent) {
@@ -1014,7 +1022,7 @@ fn render_impls<'a, 'cx>(
             .map(|i| {
                 fmt::from_fn(|f| {
                     let did = i.trait_did().unwrap();
-                    let provided_trait_methods = i.inner_impl().provided_trait_methods(cx.tcx());
+                    let provided_trait_methods = i.inner_impl().provided_trait_methods(cx.tcx);
                     let assoc_link = AssocItemLink::GotoSource(did.into(), &provided_trait_methods);
                     render_impl(
                         cx,
@@ -1113,7 +1121,7 @@ fn assoc_const(
     ending: Ending,
     cx: &Context<'_>,
 ) -> impl fmt::Display {
-    let tcx = cx.tcx();
+    let tcx = cx.tcx;
     fmt::from_fn(move |w| {
         render_attributes_in_code(w, it, &" ".repeat(indent), cx)?;
         write!(
@@ -1183,7 +1191,7 @@ fn assoc_fn(
     render_mode: RenderMode,
     cx: &Context<'_>,
 ) -> impl fmt::Display {
-    let tcx = cx.tcx();
+    let tcx = cx.tcx;
     let header = it.fn_header(tcx).expect("Trying to get header from a non-function item");
     let name = it.name.as_ref().unwrap();
     let vis = visibility_print_with_space(it, cx).to_string();
@@ -1434,13 +1442,13 @@ fn aliased_type_deref_impl<'a>(
     alias_def_id: DefId,
     aliased_def_id: DefId,
 ) -> Option<(&'a Impl, bool)> {
-    let tcx = cx.tcx();
+    let tcx = cx.tcx;
     let applies = |impl_: &Impl| {
         impl_.impl_item.item_id.as_def_id().is_some_and(|impl_def_id| {
             clean::types::impl_may_apply_to_type_alias(tcx, alias_def_id, impl_def_id)
         })
     };
-    let impls = cx.cache().impls.get(&aliased_def_id)?;
+    let impls = cx.cache.impls.get(&aliased_def_id)?;
     let mut deref_impl = None;
     let mut has_deref_mut = false;
 
@@ -1465,7 +1473,7 @@ fn get_deref_impls<'a, I: Borrow<Impl>>(
     item: DefId,
     aliased_type: Option<DefId>,
 ) -> Option<(&'a Impl, bool)> {
-    let tcx = cx.tcx();
+    let tcx = cx.tcx;
     let mut impls = trait_impls.iter().map(|t| t.borrow());
     if let Some(impl_) =
         impls.clone().find(|t| t.is_deref_trait(tcx) && !t.is_negative_trait_impl())
@@ -1513,7 +1521,7 @@ fn render_assoc_items_inner(
     aliased_type: Option<DefId>,
 ) -> fmt::Result {
     info!("Documenting associated items of {:?}", containing_item.name);
-    let cache = &cx.shared.cache;
+    let cache = &cx.cache;
     let impls = match cache.impls.get(&it) {
         Some(impls) => impls.as_slice(),
         None if aliased_type.is_some() => &[],
@@ -1522,7 +1530,7 @@ fn render_assoc_items_inner(
     let (mut inherent_impls, trait_impls): (Vec<_>, _) =
         impls.iter().partition(|i| i.inner_impl().trait_.is_none());
     if !inherent_impls.is_empty() {
-        let render_mode = what.render_mode(cx.tcx());
+        let render_mode = what.render_mode(cx.tcx);
         let class_html = what
             .class()
             .map(|class| fmt::from_fn(move |f| write!(f, r#" class="{class}""#)))
@@ -1547,7 +1555,7 @@ fn render_assoc_items_inner(
                 inherent_impls
                     .retain(|impl_| resolved_type.is_doc_subtype_of(&impl_.inner_impl().for_, &cx));
                 let derived_id = cx.derive_id(&id);
-                if let Some(def_id) = type_.def_id(cx.cache()) {
+                if let Some(def_id) = type_.def_id(&cx.cache) {
                     cx.deref_id_map.borrow_mut().insert(def_id, id.clone());
                 }
                 (
@@ -1635,7 +1643,7 @@ fn render_deref_methods(
     deref_mut: bool,
     derefs: &mut DefIdSet,
 ) -> fmt::Result {
-    let cache = cx.cache();
+    let cache = &cx.cache;
     let deref_type = impl_.inner_impl().trait_.as_ref().unwrap();
     let (target, real_target) = impl_
         .inner_impl()
@@ -1704,7 +1712,7 @@ fn should_render_item_for_deref(
 /// as being notably an `Iterator` (etc), though, so we exempt it. `Pin` has the same
 /// issue, with a pass-through impl for `Future`.
 fn is_notable_trait_passthrough(did: DefId, cx: &Context<'_>) -> bool {
-    let lang_items = cx.tcx().lang_items();
+    let lang_items = cx.tcx.lang_items();
     Some(did) == lang_items.owned_box() || Some(did) == lang_items.pin_type()
 }
 
@@ -1714,13 +1722,13 @@ fn notable_traits_button(ty: &clean::Type, cx: &Context<'_>) -> Option<impl fmt:
         return None;
     }
 
-    let did = ty.def_id(cx.cache())?;
+    let did = ty.def_id(&cx.cache)?;
 
     if is_notable_trait_passthrough(did, cx) {
         return None;
     }
 
-    let impls = cx.cache().impls.get(&did)?;
+    let impls = cx.cache.impls.get(&did)?;
     let has_notable_trait = impls
         .iter()
         .map(Impl::inner_impl)
@@ -1731,8 +1739,8 @@ fn notable_traits_button(ty: &clean::Type, cx: &Context<'_>) -> Option<impl fmt:
                 && ty.is_doc_subtype_of(&impl_.for_, cx)
         })
         .filter_map(|impl_| impl_.trait_.as_ref())
-        .filter_map(|trait_| cx.cache().traits.get(&trait_.def_id()))
-        .any(|t| t.is_notable_trait(cx.tcx()));
+        .filter_map(|trait_| cx.cache.traits.get(&trait_.def_id()))
+        .any(|t| t.is_notable_trait(cx.tcx));
 
     has_notable_trait.then(|| {
         cx.types_with_notable_traits.borrow_mut().insert(ty.clone());
@@ -1786,9 +1794,9 @@ fn notable_traits_decl_write_html<'cx>(
 }
 
 fn notable_traits_decl_for_type(ty: &clean::Type, cx: &Context<'_>) -> (String, String) {
-    let did = ty.def_id(cx.cache()).expect("notable_traits_button already checked this");
+    let did = ty.def_id(&cx.cache).expect("notable_traits_button already checked this");
 
-    let impls = cx.cache().impls.get(&did).expect("notable_traits_button already checked this");
+    let impls = cx.cache.impls.get(&did).expect("notable_traits_button already checked this");
 
     let out = fmt::from_fn(|f| {
         let notable_impls = impls
@@ -1802,8 +1810,8 @@ fn notable_traits_decl_for_type(ty: &clean::Type, cx: &Context<'_>) -> (String, 
             .filter_map(|impl_| {
                 if let Some(trait_) = &impl_.trait_
                     && let trait_did = trait_.def_id()
-                    && let Some(trait_) = cx.cache().traits.get(&trait_did)
-                    && trait_.is_notable_trait(cx.tcx())
+                    && let Some(trait_) = cx.cache.traits.get(&trait_did)
+                    && trait_.is_notable_trait(cx.tcx)
                 {
                     Some((impl_, trait_did))
                 } else {
@@ -1822,7 +1830,7 @@ fn notable_traits_decl_for_item(item: &clean::Item, cx: &Context<'_>) -> Option<
     let out = fmt::from_fn(|f| {
         let notable_impls = if let Some(def_id) = item.def_id()
             && !is_notable_trait_passthrough(def_id, cx)
-            && let Some(impls) = cx.cache().impls.get(&def_id)
+            && let Some(impls) = cx.cache.impls.get(&def_id)
         {
             impls
                 .iter()
@@ -1831,8 +1839,8 @@ fn notable_traits_decl_for_item(item: &clean::Item, cx: &Context<'_>) -> Option<
                 .filter_map(|impl_| {
                     if let Some(trait_) = &impl_.trait_
                         && let trait_did = trait_.def_id()
-                        && let Some(trait_) = cx.cache().traits.get(&trait_did)
-                        && trait_.is_notable_trait(cx.tcx())
+                        && let Some(trait_) = cx.cache.traits.get(&trait_did)
+                        && trait_.is_notable_trait(cx.tcx)
                     {
                         Some((impl_, trait_did))
                     } else {
@@ -1876,10 +1884,10 @@ pub(crate) struct NotableTraitBadge {
 /// Returns all `#[doc(notable_trait)]` traits that `item` implements, to be
 /// rendered as badges at the top of the item's page.
 pub(crate) fn notable_trait_badges(item: &clean::Item, cx: &Context<'_>) -> Vec<NotableTraitBadge> {
-    let tcx = cx.tcx();
+    let tcx = cx.tcx;
     if let Some(def_id) = item.def_id()
         && !is_notable_trait_passthrough(def_id, cx)
-        && let Some(impls) = cx.cache().impls.get(&def_id)
+        && let Some(impls) = cx.cache.impls.get(&def_id)
     {
         impls
             .iter()
@@ -1888,7 +1896,7 @@ pub(crate) fn notable_trait_badges(item: &clean::Item, cx: &Context<'_>) -> Vec<
             .filter_map(|impl_| {
                 if let Some(trait_) = &impl_.trait_
                     && let trait_did = trait_.def_id()
-                    && cx.cache().traits.contains_key(&trait_did)
+                    && cx.cache.traits.contains_key(&trait_did)
                     && let Some(&color) = tcx.doc_notable_trait(trait_did)
                 {
                     let name = tcx.item_name(trait_did).to_string();
@@ -1929,7 +1937,7 @@ fn render_impl(
     rendering_params: ImplRenderingParameters,
 ) -> impl fmt::Display {
     fmt::from_fn(move |w| {
-        let cache = &cx.shared.cache;
+        let cache = &cx.cache;
         let traits = &cache.traits;
         let trait_ = i.trait_did().map(|did| &traits[&did]);
         let mut close_tags = <Vec<&str>>::with_capacity(2);
@@ -1958,12 +1966,7 @@ fn render_impl(
                 && match render_mode {
                     RenderMode::Normal => true,
                     RenderMode::ForDeref { mut_: deref_mut_, is_deref_target_copy } => {
-                        should_render_item_for_deref(
-                            item,
-                            deref_mut_,
-                            cx.tcx(),
-                            is_deref_target_copy,
-                        )
+                        should_render_item_for_deref(item, deref_mut_, cx.tcx, is_deref_target_copy)
                     }
                 };
 
@@ -1980,7 +1983,7 @@ fn render_impl(
                         // The trait item may have been stripped so we might not
                         // find any documentation or stability for it.
                         if let Some(it) = t.items.iter().find(|i| i.name == item.name) {
-                            trait_item_deprecated = it.is_deprecated(cx.tcx());
+                            trait_item_deprecated = it.is_deprecated(cx.tcx);
                             // We need the stability of the item from the trait
                             // because impls can't have a stability.
                             if !item.doc_value().is_empty() {
@@ -2020,7 +2023,7 @@ fn render_impl(
                 Either::Right(boring)
             };
 
-            let mut deprecation_class = if trait_item_deprecated || item.is_deprecated(cx.tcx()) {
+            let mut deprecation_class = if trait_item_deprecated || item.is_deprecated(cx.tcx) {
                 " deprecated"
             } else {
                 ""
@@ -2224,7 +2227,7 @@ fn render_impl(
                 // (e.g. if it has a `Self: Sized` bound on an unsized type).
                 if let Some(impl_def_id) = parent.item_id.as_def_id()
                     && let Some(trait_item_def_id) = trait_item.item_id.as_def_id()
-                    && cx.tcx().is_impossible_associated_item((impl_def_id, trait_item_def_id))
+                    && cx.tcx.is_impossible_associated_item((impl_def_id, trait_item_def_id))
                 {
                     continue;
                 }
@@ -2234,7 +2237,7 @@ fn render_impl(
                     continue;
                 }
                 let did = i.trait_.as_ref().unwrap().def_id();
-                let provided_methods = i.provided_trait_methods(cx.tcx());
+                let provided_methods = i.provided_trait_methods(cx.tcx);
                 let assoc_link = AssocItemLink::GotoSource(did.into(), &provided_methods);
 
                 doc_impl_item(
@@ -2274,7 +2277,7 @@ fn render_impl(
         }
         if render_mode == RenderMode::Normal {
             let deprecation_attr = if impl_.is_deprecated
-                || trait_.is_some_and(|trait_| trait_.is_deprecated(cx.tcx()))
+                || trait_.is_some_and(|trait_| trait_.is_deprecated(cx.tcx))
             {
                 " deprecated"
             } else {
@@ -2289,9 +2292,9 @@ fn render_impl(
                         content: &dox,
                         links: &i.impl_item.links(cx),
                         ids: &mut cx.id_map.borrow_mut(),
-                        error_codes: cx.shared.codes,
-                        edition: cx.shared.edition(),
-                        playground: &cx.shared.playground,
+                        error_codes: cx.codes,
+                        edition: cx.edition(),
+                        playground: &cx.playground,
                         heading_offset: HeadingOffset::H4,
                     }
                     .split_summary_and_content()
@@ -2357,7 +2360,7 @@ fn render_rightside(
     item: &clean::Item,
     render_mode: RenderMode,
 ) -> impl fmt::Display {
-    let tcx = cx.tcx();
+    let tcx = cx.tcx;
 
     fmt::from_fn(move |w| {
         // FIXME: Once https://github.com/rust-lang/rust/issues/143874 is implemented, we can remove
@@ -2405,7 +2408,7 @@ fn render_impl_summary(
 ) -> impl fmt::Display {
     fmt::from_fn(move |w| {
         let inner_impl = i.inner_impl();
-        let id = cx.derive_id(get_id_for_impl(cx.tcx(), i.impl_item.item_id));
+        let id = cx.derive_id(get_id_for_impl(cx.tcx, i.impl_item.item_id));
         let aliases = (!aliases.is_empty())
             .then_some(fmt::from_fn(|f| {
                 write!(f, " data-aliases=\"{}\"", fmt::from_fn(|f| aliases.iter().joined(",", f)))
@@ -2553,10 +2556,7 @@ fn extract_for_impl_name(item: &clean::Item, cx: &Context<'_>) -> Option<(String
         clean::ItemKind::Impl(ref i) if i.trait_.is_some() => {
             // Alternative format produces no URLs,
             // so this parameter does nothing.
-            Some((
-                format!("{:#}", print_type(&i.for_, cx)),
-                get_id_for_impl(cx.tcx(), item.item_id),
-            ))
+            Some((format!("{:#}", print_type(&i.for_, cx)), get_id_for_impl(cx.tcx, item.item_id)))
         }
         _ => None,
     }
@@ -2566,12 +2566,12 @@ fn extract_for_impl_name(item: &clean::Item, cx: &Context<'_>) -> Option<(String
 /// implementations that are on concrete or partially generic types, only keeping implementations
 /// of the form `impl<T> Trait for &T`.
 pub(crate) fn get_filtered_impls_for_reference<'a>(
-    shared: &'a SharedContext<'_>,
+    cx: &'a Context<'_>,
     it: &clean::Item,
 ) -> (Vec<&'a Impl>, Vec<&'a Impl>, Vec<&'a Impl>) {
     let def_id = it.item_id.expect_def_id();
     // If the reference primitive is somehow not defined, exit early.
-    let Some(v) = shared.cache.impls.get(&def_id) else {
+    let Some(v) = cx.cache.impls.get(&def_id) else {
         return (Vec::new(), Vec::new(), Vec::new());
     };
     // Since there is no "direct implementation" on the reference primitive type, we filter out
@@ -2813,10 +2813,10 @@ fn render_call_locations<W: fmt::Write>(
     cx: &Context<'_>,
     item: &clean::Item,
 ) -> fmt::Result {
-    let tcx = cx.tcx();
+    let tcx = cx.tcx;
     let def_id = item.item_id.expect_def_id();
     let key = tcx.def_path_hash(def_id);
-    let Some(call_locations) = cx.shared.call_locations.get(&key) else { return Ok(()) };
+    let Some(call_locations) = cx.call_locations.get(&key) else { return Ok(()) };
 
     // Generate a unique ID so users can link to this section for a given method
     let id = cx.derive_id("scraped-examples");
@@ -3046,7 +3046,7 @@ pub(super) fn render_attributes_in_code_with_options(
     }
 
     if let Some(def_id) = item.def_id()
-        && let Some(repr) = repr_attribute(cx.tcx(), cx.cache(), def_id)
+        && let Some(repr) = repr_attribute(cx.tcx, &cx.cache, def_id)
     {
         render_code_attribute(prefix, &repr, w)?;
     }
@@ -3058,7 +3058,7 @@ fn render_repr_attribute_in_code(
     cx: &Context<'_>,
     def_id: DefId,
 ) -> fmt::Result {
-    if let Some(repr) = repr_attribute(cx.tcx(), cx.cache(), def_id) {
+    if let Some(repr) = repr_attribute(cx.tcx, &cx.cache, def_id) {
         render_code_attribute("", &repr, w)?;
     }
     Ok(())
@@ -3145,7 +3145,10 @@ fn repr_attribute<'tcx>(
         result.push("simd".into());
     }
     if let Some(int) = repr.int {
-        let prefix = if int.is_signed() { 'i' } else { 'u' };
+        let prefix = match int.signedness() {
+            rustc_abi::Signedness::Signed => 'i',
+            rustc_abi::Signedness::Unsigned => 'u',
+        };
         let int = match int {
             rustc_abi::IntegerType::Pointer(_) => format!("{prefix}size"),
             rustc_abi::IntegerType::Fixed(int, _) => {

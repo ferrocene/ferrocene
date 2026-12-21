@@ -129,6 +129,7 @@ pub(crate) struct Config {
     /// Path to an external checkout of rustc-perf, for running custom benchmarks.
     pub rustc_perf_path: Option<PathBuf>,
     pub rustc_perf_prepare_jobs: Option<usize>,
+    pub rustc_perf_benchmark_jobs: Option<usize>,
 
     pub stdout_is_tty: bool,
     pub stderr_is_tty: bool,
@@ -760,8 +761,11 @@ impl Config {
             llvm: pgo_llvm,
         } = toml_pgo.unwrap_or_default();
 
-        let Perf { rustc_perf_path: perf_rustc_perf_path, prepare_jobs: perf_prepare_jobs } =
-            toml_perf.unwrap_or_default();
+        let Perf {
+            rustc_perf_path: perf_rustc_perf_path,
+            prepare_jobs: perf_prepare_jobs,
+            benchmark_jobs: perf_benchmark_jobs,
+        } = toml_perf.unwrap_or_default();
 
         // Backcompat: flags have priority over config
         if flags_rust_profile_use.is_some() || flags_rust_profile_generate.is_some() {
@@ -949,7 +953,7 @@ impl Config {
 
         let rust_info = git_info(&exec_ctx, omit_git_hash, &src);
 
-        if !is_user_configured_rust_channel && rust_info.is_from_tarball() {
+        if cfg!(not(test)) && !is_user_configured_rust_channel && rust_info.is_from_tarball() {
             channel = ci_channel.into();
         }
 
@@ -1333,7 +1337,7 @@ impl Config {
         let is_host_system_llvm =
             target_config.get(&host_target).and_then(|c| c.llvm_config.as_ref()).is_some();
 
-        for (target, linker_override) in default_linux_linker_overrides(&channel) {
+        for (target, linker_override) in default_linux_linker_overrides() {
             // If the user overrode the default Linux linker, do not apply bootstrap defaults
             if targets_with_user_linker_override.contains(&target) {
                 continue;
@@ -1807,6 +1811,7 @@ NOTE: Please add `--stage 2` to your command line, or if you're sure you want to
             rustc_debug_assertions: rust_rustc_debug_assertions.unwrap_or(rust_debug == Some(true)),
             rustc_default_linker: rust_default_linker,
             rustc_error_format: flags_rustc_error_format,
+            rustc_perf_benchmark_jobs: perf_benchmark_jobs,
             rustc_perf_path: perf_rustc_perf_path,
             rustc_perf_prepare_jobs: perf_prepare_jobs,
             rustdoc_pgo: pgo_rustdoc,
@@ -2407,7 +2412,8 @@ fn postprocess_toml(
 ) {
     let git_info = GitInfo::new(false, src_dir, exec_ctx);
 
-    if git_info.is_from_tarball() && toml.profile.is_none() {
+    // Unit tests expect the same defaults in a source tarball as in a Git checkout.
+    if cfg!(not(test)) && git_info.is_from_tarball() && toml.profile.is_none() {
         toml.profile = Some("dist".into());
     }
 

@@ -42,6 +42,7 @@ pub fn main() {
         [a, .., b] => { }
     }
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_nruvg0es3kx7
 // Record Struct Patterns
@@ -60,3 +61,11 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_vlrto778v49m
 // Tuple Struct Patterns
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.destructure.wildcard
+//@ reference: patterns.rest.intro
+//@ reference: patterns.rest.refutable
+//@ reference: patterns.struct.ignore-rest
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

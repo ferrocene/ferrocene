@@ -22,11 +22,20 @@ mod offload;
 mod partitioning;
 mod util;
 
+<<<<<<< ferrocene/release/1.102
 // Ferrocene addition
 pub use collector::ferrocene::collect_validated_roots;
 // Exposed so `rustc_codegen_ssa::base::codegen_crate` can trigger the
 // host-metadata manifest write.
 pub use offload::manifest::write_host_metadata_offload_manifest;
+||||||| 1a70eb840fb
+// Exposed so `rustc_codegen_ssa::base::codegen_crate` can trigger the
+// host-metadata manifest write.
+pub use offload::manifest::write_host_metadata_offload_manifest;
+=======
+// Exposed so the offload manifest write can be triggered during codegen.
+pub use offload::manifest::pick_kernels_and_write_manifest;
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream
 
 fn custom_coerce_unsize_info<'tcx>(
     tcx: TyCtxtAt<'tcx>,

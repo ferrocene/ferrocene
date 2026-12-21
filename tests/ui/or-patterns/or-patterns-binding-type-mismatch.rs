@@ -64,6 +64,7 @@ fn main() {
     //~^ ERROR mismatched types
     //~| ERROR mismatched types
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_d44aflefat88
 // Path Pattern Matching
@@ -82,3 +83,8 @@ fn main() {
 //
 // ferrocene-annotations: fls_exe4zodlwfez
 // Type Unification
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.constraints.pattern
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

@@ -1699,6 +1699,13 @@ impl<T: PointeeSized> *mut T {
 }
 
 impl<T> *mut T {
+    /// Casts from a pointer-to-`T` to a pointer-to-`[T; N]`.
+    #[inline]
+    #[unstable(feature = "ptr_cast_array", issue = "144514")]
+    pub const fn cast_array<const N: usize>(self) -> *mut [T; N] {
+        self.cast()
+    }
+
     /// Casts from a type to its maybe-uninitialized version.
     ///
     /// This is always safe, since UB can only occur if the pointer is read
@@ -2055,6 +2062,7 @@ impl<T> *mut [T] {
     }
 }
 
+<<<<<<< ferrocene/release/1.102
 impl<T> *mut T {
     /// Casts from a pointer-to-`T` to a pointer-to-`[T; N]`.
     #[inline]
@@ -2065,6 +2073,18 @@ impl<T> *mut T {
     }
 }
 
+||||||| 1a70eb840fb
+impl<T> *mut T {
+    /// Casts from a pointer-to-`T` to a pointer-to-`[T; N]`.
+    #[inline]
+    #[unstable(feature = "ptr_cast_array", issue = "144514")]
+    pub const fn cast_array<const N: usize>(self) -> *mut [T; N] {
+        self.cast()
+    }
+}
+
+=======
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream
 impl<T, const N: usize> *mut [T; N] {
     /// Returns a raw pointer to the array's buffer.
     ///

@@ -55,9 +55,15 @@ fn main() {
         E2::M(1, 2, 3, 4) => {} //~ ERROR this pattern has 4 fields, but the corresponding tuple variant has 3 fields
     }
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_rce8bb7nz2jy
 // Tuple Pattern Matching
 //
 // ferrocene-annotations: fls_urbr5rg9206v
 // Tuple Patterns
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.tuple-struct.intro
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

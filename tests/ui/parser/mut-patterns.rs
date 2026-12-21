@@ -50,6 +50,12 @@ pub fn main() {
     }
     foo!(x);
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_yivm43r5wnp1
 // Let Statements
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.ident.syntax
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

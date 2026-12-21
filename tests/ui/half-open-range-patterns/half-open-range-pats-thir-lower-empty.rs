@@ -42,6 +42,12 @@ fn main() {
     m!('a', ..'\u{0}');
     //~^ ERROR exclusive upper bound for a range bound cannot be the minimum
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_2krxnq8q9ef1
 // Literal Patterns
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.range.constraint-nonempty
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

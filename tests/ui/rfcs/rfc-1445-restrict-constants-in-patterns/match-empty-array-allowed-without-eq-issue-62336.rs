@@ -15,6 +15,12 @@ fn main() {
         FOO => { }
     }
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_uj0kpjwyld60
 // Array Types
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.const.builtin-aggregate
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

@@ -7,6 +7,7 @@ pub fn main() {
         //~^ ERROR cannot move out of a shared reference
     }
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_onfyolkcbeh3
 // For Loops
@@ -14,3 +15,8 @@ pub fn main() {
 // Tuple Pattern Matching
 // ferrocene-annotations: fls_urbr5rg9206v
 // Tuple Patterns
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.ident.binding.mode-limitations-binding-edition2024
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

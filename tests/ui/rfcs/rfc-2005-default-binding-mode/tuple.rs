@@ -10,6 +10,7 @@ pub fn main() {
         (None, (), (), ..) => panic!(),
     }
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_7wpgnp4kjq82
 // Rest Patterns
@@ -19,3 +20,8 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_rce8bb7nz2jy
 // Tuple Pattern Matching
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.ident.binding.auto-deref
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

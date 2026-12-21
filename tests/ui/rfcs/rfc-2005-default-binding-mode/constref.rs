@@ -38,6 +38,7 @@ pub fn main() {
     assert!(const_ref());
     assert!(associated_const_ref());
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_uj0kpjwyld60
 // Array Types
@@ -50,3 +51,8 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_142vncdktbin
 // Reference Types
+||||||| 1a70eb840fb
+=======
+
+//@ reference: patterns.ident.binding.non-reference
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

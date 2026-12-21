@@ -619,6 +619,8 @@ pub const _SC_TRACE_USER_EVENT_MAX: c_int = 245;
 pub const _SC_XOPEN_STREAMS: c_int = 246;
 pub const _SC_THREAD_ROBUST_PRIO_INHERIT: c_int = 247;
 pub const _SC_THREAD_ROBUST_PRIO_PROTECT: c_int = 248;
+#[cfg(not(target_env = "uclibc"))]
+pub const _SC_MINSIGSTKSZ: c_int = 249;
 
 pub const _CS_PATH: c_int = 0;
 pub const _CS_POSIX_V6_WIDTH_RESTRICTED_ENVS: c_int = 1;
@@ -1543,7 +1545,7 @@ f! {
     }
 
     pub unsafe fn ELF32_R_INFO(sym: Elf32_Word, t: Elf32_Word) -> Elf32_Word {
-        sym << (8 + t) & 0xff
+        (sym << 8) + (t & 0xff)
     }
 
     pub unsafe fn ELF64_R_SYM(val: Elf64_Xword) -> Elf64_Xword {
@@ -1555,7 +1557,7 @@ f! {
     }
 
     pub unsafe fn ELF64_R_INFO(sym: Elf64_Xword, t: Elf64_Xword) -> Elf64_Xword {
-        sym << (32 + t)
+        (sym << 32).wrapping_add(t)
     }
 
     pub const safe fn makedev(major: c_uint, minor: c_uint) -> crate::dev_t {

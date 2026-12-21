@@ -34,15 +34,12 @@ pub type __int_least64_t = __int64_t;
 pub type __uint_least64_t = __uint64_t;
 
 pub type __dev_t = __uword_type;
-pub type __uid_t = __u32_type;
-pub type __gid_t = __u32_type;
 pub type __ino_t = __ulongword_type;
 pub type __ino64_t = __uquad_type;
 pub type __mode_t = __u32_type;
 pub type __nlink_t = __uword_type;
 pub type __off_t = __slongword_type;
 pub type __off64_t = __squad_type;
-pub type __pid_t = __s32_type;
 pub type __rlim_t = __ulongword_type;
 pub type __rlim64_t = __uquad_type;
 pub type __blkcnt_t = __slongword_type;
@@ -72,14 +69,11 @@ pub type __cpu_mask = __ulongword_type;
 pub type __loff_t = __off64_t;
 pub type __caddr_t = *mut c_char;
 pub type __intptr_t = __sword_type;
-pub type __ptrdiff_t = __sword_type;
 pub type __socklen_t = __u32_type;
 pub type __sig_atomic_t = c_int;
 pub type __time64_t = __int64_t;
 pub type wchar_t = c_int;
 pub type wint_t = c_uint;
-pub type gid_t = __gid_t;
-pub type uid_t = __uid_t;
 
 cfg_if! {
     if #[cfg(any(target_pointer_width = "64", gnu_file_offset_bits64))] {
@@ -92,18 +86,7 @@ cfg_if! {
 // FIXME(1.0,deprecate,64): lfs binding to be removed
 pub type off64_t = __off64_t;
 pub type useconds_t = __useconds_t;
-pub type pid_t = __pid_t;
 pub type socklen_t = __socklen_t;
-
-pub type in_addr_t = u32;
-
-pub type _Float32 = f32;
-pub type _Float64 = f64;
-pub type _Float32x = f64;
-pub type _Float64x = f64;
-
-pub type __locale_t = *mut __locale_struct;
-pub type locale_t = __locale_t;
 
 pub type u_char = __u_char;
 pub type u_short = __u_short;
@@ -150,6 +133,20 @@ pub type sigset_t = __sigset_t;
 pub type __fd_mask = c_long;
 pub type fd_mask = __fd_mask;
 pub type blksize_t = __blksize_t;
+
+pub type Elf32_Half = u16;
+pub type Elf32_Word = u32;
+pub type Elf32_Off = u32;
+pub type Elf32_Addr = u32;
+pub type Elf32_Section = u16;
+
+pub type Elf64_Half = u16;
+pub type Elf64_Word = u32;
+pub type Elf64_Off = u64;
+pub type Elf64_Addr = u64;
+pub type Elf64_Xword = u64;
+pub type Elf64_Sxword = i64;
+pub type Elf64_Section = u16;
 
 cfg_if! {
     if #[cfg(any(target_pointer_width = "64", gnu_file_offset_bits64))] {
@@ -210,13 +207,9 @@ cfg_if! {
 // FIXME(1.0,deprecate,64): lfs binding to be removed
 pub type rlim64_t = __rlim64_t;
 
-pub type __rusage_who = c_int;
-
 pub type __priority_which = c_uint;
 
 pub type sa_family_t = c_uchar;
-
-pub type in_port_t = u16;
 
 pub type __sigval_t = crate::sigval;
 
@@ -225,8 +218,7 @@ pub type sigevent_t = sigevent;
 pub type nfds_t = c_ulong;
 
 pub type tcflag_t = c_uint;
-pub type cc_t = c_uchar;
-pub type speed_t = c_int;
+pub type speed_t = c_uint;
 
 pub type sigval_t = crate::sigval;
 
@@ -236,8 +228,6 @@ pub type gregset_t = [greg_t; 19usize];
 pub type __ioctl_dir = c_uint;
 
 pub type __ioctl_datum = c_uint;
-
-pub type __error_t_codes = c_int;
 
 pub type int_least8_t = __int_least8_t;
 pub type int_least16_t = __int_least16_t;
@@ -300,13 +290,13 @@ s! {
     }
 
     pub struct in_addr {
-        pub s_addr: in_addr_t,
+        pub s_addr: crate::in_addr_t,
     }
 
     pub struct sockaddr_in {
         pub sin_len: c_uchar,
         pub sin_family: sa_family_t,
-        pub sin_port: in_port_t,
+        pub sin_port: crate::in_port_t,
         pub sin_addr: crate::in_addr,
         pub sin_zero: [c_uchar; 8usize],
     }
@@ -314,7 +304,7 @@ s! {
     pub struct sockaddr_in6 {
         pub sin6_len: c_uchar,
         pub sin6_family: sa_family_t,
-        pub sin6_port: in_port_t,
+        pub sin6_port: crate::in_port_t,
         pub sin6_flowinfo: u32,
         pub sin6_addr: crate::in6_addr,
         pub sin6_scope_id: u32,
@@ -331,39 +321,6 @@ s! {
         pub ss_family: sa_family_t,
         __ss_padding: Padding<[c_char; 122usize]>,
         __ss_align: __uint32_t,
-    }
-
-    pub struct sockaddr_at {
-        pub _address: u8,
-    }
-
-    pub struct sockaddr_ax25 {
-        pub _address: u8,
-    }
-
-    pub struct sockaddr_x25 {
-        pub _address: u8,
-    }
-
-    pub struct sockaddr_dl {
-        pub _address: u8,
-    }
-    pub struct sockaddr_eon {
-        pub _address: u8,
-    }
-    pub struct sockaddr_inarp {
-        pub _address: u8,
-    }
-
-    pub struct sockaddr_ipx {
-        pub _address: u8,
-    }
-    pub struct sockaddr_iso {
-        pub _address: u8,
-    }
-
-    pub struct sockaddr_ns {
-        pub _address: u8,
     }
 
     pub struct addrinfo {
@@ -468,8 +425,8 @@ s! {
         pub si_signo: c_int,
         pub si_errno: c_int,
         pub si_code: c_int,
-        pub si_pid: __pid_t,
-        pub si_uid: __uid_t,
+        pub si_pid: crate::pid_t,
+        pub si_uid: crate::uid_t,
         pub si_addr: *mut c_void,
         pub si_status: c_int,
         pub si_band: c_long,
@@ -487,10 +444,6 @@ s! {
         pub tv_usec: i32,
     }
 
-    pub struct __locale_data {
-        pub _address: u8,
-    }
-
     pub struct stat {
         pub st_fstype: c_int,
         pub st_dev: __fsid_t, /* Actually st_fsid */
@@ -499,15 +452,15 @@ s! {
         pub st_rdev: __dev_t,
         pub st_mode: __mode_t,
         pub st_nlink: __nlink_t,
-        pub st_uid: __uid_t,
-        pub st_gid: __gid_t,
+        pub st_uid: crate::uid_t,
+        pub st_gid: crate::gid_t,
         pub st_size: off_t,
         pub st_atim: timespec,
         pub st_mtim: timespec,
         pub st_ctim: timespec,
         pub st_blksize: __blksize_t,
         pub st_blocks: blkcnt_t,
-        pub st_author: __uid_t,
+        pub st_author: crate::uid_t,
         pub st_flags: c_uint,
         st_spare: Padding<
             [c_int; if cfg!(not(gnu_file_offset_bits64)) {
@@ -535,15 +488,15 @@ s! {
         pub st_rdev: __dev_t,
         pub st_mode: __mode_t,
         pub st_nlink: __nlink_t,
-        pub st_uid: __uid_t,
-        pub st_gid: __gid_t,
+        pub st_uid: crate::uid_t,
+        pub st_gid: crate::gid_t,
         pub st_size: __off64_t,
         pub st_atim: timespec,
         pub st_mtim: timespec,
         pub st_ctim: timespec,
         pub st_blksize: __blksize_t,
         pub st_blocks: __blkcnt64_t,
-        pub st_author: __uid_t,
+        pub st_author: crate::uid_t,
         pub st_flags: c_uint,
         st_spare: Padding<
             [c_int; if size_of::<__fsid_t>() == size_of::<c_int>() {
@@ -686,10 +639,6 @@ s! {
         __size: [c_char; 20usize],
     }
 
-    pub struct __pthread {
-        pub _address: u8,
-    }
-
     pub struct __pthread_mutexattr {
         pub __prioceiling: c_int,
         pub __protocol: __pthread_mutex_protocol,
@@ -728,7 +677,7 @@ s! {
 
     pub struct __pthread_cond {
         pub __lock: __pthread_spinlock_t,
-        pub __queue: *mut __pthread,
+        pub __queue: *mut c_void,
         pub __attr: *mut __pthread_condattr,
         pub __wrefs: c_uint,
         pub __data: *mut c_void,
@@ -749,15 +698,15 @@ s! {
         pub __held: __pthread_spinlock_t,
         pub __lock: __pthread_spinlock_t,
         pub __readers: c_int,
-        pub __readerqueue: *mut __pthread,
-        pub __writerqueue: *mut __pthread,
+        pub __readerqueue: *mut c_void,
+        pub __writerqueue: *mut c_void,
         pub __attr: *mut __pthread_rwlockattr,
         pub __data: *mut c_void,
     }
 
     pub struct __pthread_barrier {
         pub __lock: __pthread_spinlock_t,
-        pub __queue: *mut __pthread,
+        pub __queue: *mut c_void,
         pub __pending: c_uint,
         pub __count: c_uint,
         pub __attr: *mut __pthread_barrierattr,
@@ -777,24 +726,15 @@ s! {
         pub semaem: c_int,
     }
 
-    pub struct _IO_FILE {
-        _unused: Padding<[u8; 0]>,
-    }
-
     pub struct sched_param {
         pub sched_priority: c_int,
-    }
-
-    pub struct iovec {
-        pub iov_base: *mut c_void,
-        pub iov_len: size_t,
     }
 
     pub struct passwd {
         pub pw_name: *mut c_char,
         pub pw_passwd: *mut c_char,
-        pub pw_uid: __uid_t,
-        pub pw_gid: __gid_t,
+        pub pw_uid: crate::uid_t,
+        pub pw_gid: crate::gid_t,
         pub pw_gecos: *mut c_char,
         pub pw_dir: *mut c_char,
         pub pw_shell: *mut c_char,
@@ -918,14 +858,6 @@ s! {
         pub ifr_ifru: crate::sockaddr,
     }
 
-    pub struct __locale_struct {
-        pub __locales: [*mut __locale_data; 13usize],
-        pub __ctype_b: *const c_ushort,
-        pub __ctype_tolower: *const c_int,
-        pub __ctype_toupper: *const c_int,
-        pub __names: [*const c_char; 13usize],
-    }
-
     pub struct utsname {
         pub sysname: [c_char; _UTSNAME_LENGTH],
         pub nodename: [c_char; _UTSNAME_LENGTH],
@@ -948,10 +880,19 @@ s! {
     }
 
     pub struct dl_phdr_info {
-        pub dlpi_addr: Elf_Addr,
+        #[cfg(target_pointer_width = "64")]
+        pub dlpi_addr: Elf64_Addr,
+        #[cfg(target_pointer_width = "32")]
+        pub dlpi_addr: Elf32_Addr,
         pub dlpi_name: *const c_char,
-        pub dlpi_phdr: *const Elf_Phdr,
-        pub dlpi_phnum: Elf_Half,
+        #[cfg(target_pointer_width = "64")]
+        pub dlpi_phdr: *const Elf64_Phdr,
+        #[cfg(target_pointer_width = "32")]
+        pub dlpi_phdr: *const Elf32_Phdr,
+        #[cfg(target_pointer_width = "64")]
+        pub dlpi_phnum: Elf64_Half,
+        #[cfg(target_pointer_width = "32")]
+        pub dlpi_phnum: Elf32_Half,
         pub dlpi_adds: c_ulonglong,
         pub dlpi_subs: c_ulonglong,
         pub dlpi_tls_modid: size_t,
@@ -971,7 +912,7 @@ s! {
 
         pub l_start: off_t,
         pub l_len: off_t,
-        pub l_pid: __pid_t,
+        pub l_pid: crate::pid_t,
     }
 
     // FIXME(1.0,deprecate,64): lfs binding to be removed
@@ -988,7 +929,7 @@ s! {
 
         pub l_start: __off64_t,
         pub l_len: __off64_t,
-        pub l_pid: __pid_t,
+        pub l_pid: crate::pid_t,
     }
 
     pub struct glob_t {
@@ -1119,6 +1060,106 @@ s! {
 
         pub ut_addr_v6: [i32; 4],
         __glibc_reserved: Padding<[c_char; 20]>,
+    }
+
+    pub struct Elf32_Ehdr {
+        pub e_ident: [c_uchar; 16],
+        pub e_type: Elf32_Half,
+        pub e_machine: Elf32_Half,
+        pub e_version: Elf32_Word,
+        pub e_entry: Elf32_Addr,
+        pub e_phoff: Elf32_Off,
+        pub e_shoff: Elf32_Off,
+        pub e_flags: Elf32_Word,
+        pub e_ehsize: Elf32_Half,
+        pub e_phentsize: Elf32_Half,
+        pub e_phnum: Elf32_Half,
+        pub e_shentsize: Elf32_Half,
+        pub e_shnum: Elf32_Half,
+        pub e_shstrndx: Elf32_Half,
+    }
+
+    pub struct Elf32_Shdr {
+        pub sh_name: Elf32_Word,
+        pub sh_type: Elf32_Word,
+        pub sh_flags: Elf32_Word,
+        pub sh_addr: Elf32_Addr,
+        pub sh_offset: Elf32_Off,
+        pub sh_size: Elf32_Word,
+        pub sh_link: Elf32_Word,
+        pub sh_info: Elf32_Word,
+        pub sh_addralign: Elf32_Word,
+        pub sh_entsize: Elf32_Word,
+    }
+
+    pub struct Elf32_Sym {
+        pub st_name: Elf32_Word,
+        pub st_value: Elf32_Addr,
+        pub st_size: Elf32_Word,
+        pub st_info: c_uchar,
+        pub st_other: c_uchar,
+        pub st_shndx: Elf32_Section,
+    }
+
+    pub struct Elf32_Phdr {
+        pub p_type: Elf32_Word,
+        pub p_offset: Elf32_Off,
+        pub p_vaddr: Elf32_Addr,
+        pub p_paddr: Elf32_Addr,
+        pub p_filesz: Elf32_Word,
+        pub p_memsz: Elf32_Word,
+        pub p_flags: Elf32_Word,
+        pub p_align: Elf32_Word,
+    }
+
+    pub struct Elf64_Ehdr {
+        pub e_ident: [c_uchar; 16],
+        pub e_type: Elf64_Half,
+        pub e_machine: Elf64_Half,
+        pub e_version: Elf64_Word,
+        pub e_entry: Elf64_Addr,
+        pub e_phoff: Elf64_Off,
+        pub e_shoff: Elf64_Off,
+        pub e_flags: Elf64_Word,
+        pub e_ehsize: Elf64_Half,
+        pub e_phentsize: Elf64_Half,
+        pub e_phnum: Elf64_Half,
+        pub e_shentsize: Elf64_Half,
+        pub e_shnum: Elf64_Half,
+        pub e_shstrndx: Elf64_Half,
+    }
+
+    pub struct Elf64_Shdr {
+        pub sh_name: Elf64_Word,
+        pub sh_type: Elf64_Word,
+        pub sh_flags: Elf64_Xword,
+        pub sh_addr: Elf64_Addr,
+        pub sh_offset: Elf64_Off,
+        pub sh_size: Elf64_Xword,
+        pub sh_link: Elf64_Word,
+        pub sh_info: Elf64_Word,
+        pub sh_addralign: Elf64_Xword,
+        pub sh_entsize: Elf64_Xword,
+    }
+
+    pub struct Elf64_Sym {
+        pub st_name: Elf64_Word,
+        pub st_info: c_uchar,
+        pub st_other: c_uchar,
+        pub st_shndx: Elf64_Section,
+        pub st_value: Elf64_Addr,
+        pub st_size: Elf64_Xword,
+    }
+
+    pub struct Elf64_Phdr {
+        pub p_type: Elf64_Word,
+        pub p_flags: Elf64_Word,
+        pub p_offset: Elf64_Off,
+        pub p_vaddr: Elf64_Addr,
+        pub p_paddr: Elf64_Addr,
+        pub p_filesz: Elf64_Xword,
+        pub p_memsz: Elf64_Xword,
+        pub p_align: Elf64_Xword,
     }
 }
 
@@ -1279,7 +1320,6 @@ pub const __SIZEOF_PTHREAD_RWLOCKATTR_T: usize = 4;
 pub const __SIZEOF_PTHREAD_BARRIERATTR_T: usize = 4;
 pub const __SIZEOF_PTHREAD_ONCE_T: usize = 8;
 pub const __PTHREAD_SPIN_LOCK_INITIALIZER: c_int = 0;
-pub const PTHREAD_MUTEX_NORMAL: c_int = 0;
 
 // sys/resource.h
 cfg_if! {
@@ -1294,8 +1334,6 @@ cfg_if! {
 pub const RLIM64_INFINITY: rlim64_t = 0x7fffffffffffffff;
 pub const RLIM_SAVED_MAX: rlim_t = RLIM_INFINITY;
 pub const RLIM_SAVED_CUR: rlim_t = RLIM_INFINITY;
-pub const PRIO_MIN: c_int = -20;
-pub const PRIO_MAX: c_int = 20;
 
 // pwd.h
 pub const NSS_BUFLEN_PASSWD: usize = 1024;
@@ -1322,7 +1360,6 @@ pub const PF_DLI: c_int = 13;
 pub const PF_LAT: c_int = 14;
 pub const PF_HYLINK: c_int = 15;
 pub const PF_APPLETALK: c_int = 16;
-pub const PF_ROUTE: c_int = 17;
 pub const PF_XTP: c_int = 19;
 pub const PF_COIP: c_int = 20;
 pub const PF_CNT: c_int = 21;
@@ -1356,7 +1393,6 @@ pub const AF_DLI: c_int = 13;
 pub const AF_LAT: c_int = 14;
 pub const AF_HYLINK: c_int = 15;
 pub const AF_APPLETALK: c_int = 16;
-pub const AF_ROUTE: c_int = 17;
 pub const pseudo_AF_XTP: c_int = 19;
 pub const AF_COIP: c_int = 20;
 pub const AF_CNT: c_int = 21;
@@ -1379,6 +1415,8 @@ pub const SOL_SOCKET: c_int = 65535;
 pub const ITIMER_REAL: c_int = 0;
 pub const ITIMER_VIRTUAL: c_int = 1;
 pub const ITIMER_PROF: c_int = 2;
+
+pub const _POSIX_VDISABLE: crate::cc_t = 0;
 
 // netinet/in.h
 pub const SOL_IP: c_int = 0;
@@ -1521,8 +1559,6 @@ pub const IPOPT_TS_TSANDADDR: u8 = 1;
 pub const IPOPT_TS_PRESPEC: u8 = 3;
 
 // net/if_arp.h
-pub const ARPOP_REQUEST: u16 = 1;
-pub const ARPOP_REPLY: u16 = 2;
 pub const ARPOP_RREQUEST: u16 = 3;
 pub const ARPOP_RREPLY: u16 = 4;
 pub const ARPOP_InREQUEST: u16 = 8;
@@ -1651,12 +1687,6 @@ pub const SEM_VALUE_MAX: c_int = 2147483647;
 pub const MAXNAMLEN: usize = 255;
 
 // netdb.h
-pub const _PATH_HEQUIV: &[u8; 17usize] = b"/etc/hosts.equiv\0";
-pub const _PATH_HOSTS: &[u8; 11usize] = b"/etc/hosts\0";
-pub const _PATH_NETWORKS: &[u8; 14usize] = b"/etc/networks\0";
-pub const _PATH_NSSWITCH_CONF: &[u8; 19usize] = b"/etc/nsswitch.conf\0";
-pub const _PATH_PROTOCOLS: &[u8; 15usize] = b"/etc/protocols\0";
-pub const _PATH_SERVICES: &[u8; 14usize] = b"/etc/services\0";
 pub const HOST_NOT_FOUND: c_int = 1;
 pub const TRY_AGAIN: c_int = 2;
 pub const NO_RECOVERY: c_int = 3;
@@ -1837,7 +1867,7 @@ pub const NOSTR: crate::nl_item = 0x50003;
 pub const RB_AUTOBOOT: c_int = 0x0;
 pub const RB_ASKNAME: c_int = 0x1;
 pub const RB_SINGLE: c_int = 0x2;
-pub const RB_KBD: c_int = 0x4;
+pub const RB_KDB: c_int = 0x4;
 pub const RB_HALT: c_int = 0x8;
 pub const RB_INITNAME: c_int = 0x10;
 pub const RB_DFLTROOT: c_int = 0x20;
@@ -2011,12 +2041,12 @@ pub const TTYDEF_IFLAG: crate::tcflag_t = 11042;
 pub const TTYDEF_LFLAG: crate::tcflag_t = 1483;
 pub const TTYDEF_CFLAG: crate::tcflag_t = 23040;
 pub const TTYDEF_SPEED: crate::tcflag_t = 9600;
-pub const CEOL: u8 = 0u8;
+pub const CEOL: u8 = 0;
 pub const CERASE: u8 = 127;
 pub const CMIN: u8 = 1;
 pub const CQUIT: u8 = 28;
 pub const CTIME: u8 = 0;
-pub const CBRK: u8 = 0u8;
+pub const CBRK: u8 = CEOL;
 
 // dlfcn.h
 pub const RTLD_DEFAULT: *mut c_void = ptr::null_mut();
@@ -2047,7 +2077,6 @@ pub const SIGTRAP: c_int = 5;
 pub const SIGKILL: c_int = 9;
 pub const SIGPIPE: c_int = 13;
 pub const SIGALRM: c_int = 14;
-pub const SIGIOT: c_int = 6;
 pub const SIGBUS: c_int = 10;
 pub const SIGSYS: c_int = 12;
 pub const SIGEMT: c_int = 7;
@@ -2151,20 +2180,6 @@ pub const MINSIGSTKSZ: usize = 8192;
 pub const SIGSTKSZ: usize = 40960;
 
 // sys/stat.h
-pub const __S_IFMT: mode_t = 0o17_0000;
-pub const __S_IFDIR: mode_t = 0o4_0000;
-pub const __S_IFCHR: mode_t = 0o2_0000;
-pub const __S_IFBLK: mode_t = 0o6_0000;
-pub const __S_IFREG: mode_t = 0o10_0000;
-pub const __S_IFLNK: mode_t = 0o12_0000;
-pub const __S_IFSOCK: mode_t = 0o14_0000;
-pub const __S_IFIFO: mode_t = 0o1_0000;
-pub const __S_ISUID: mode_t = 0o4000;
-pub const __S_ISGID: mode_t = 0o2000;
-pub const __S_ISVTX: mode_t = 0o1000;
-pub const __S_IREAD: mode_t = 0o0400;
-pub const __S_IWRITE: mode_t = 0o0200;
-pub const __S_IEXEC: mode_t = 0o0100;
 pub const S_INOCACHE: mode_t = 0o20_0000;
 pub const S_IUSEUNK: mode_t = 0o40_0000;
 pub const S_IUNKNOWN: mode_t = 0o700_0000;
@@ -2197,9 +2212,6 @@ pub const S_IFREG: mode_t = 0o10_0000;
 pub const S_IFIFO: mode_t = 0o1_0000;
 pub const S_IFLNK: mode_t = 0o12_0000;
 pub const S_IFSOCK: mode_t = 0o14_0000;
-pub const S_ISUID: mode_t = 0o4000;
-pub const S_ISGID: mode_t = 0o2000;
-pub const S_ISVTX: mode_t = 0o1000;
 pub const S_IRUSR: mode_t = 0o0400;
 pub const S_IWUSR: mode_t = 0o0200;
 pub const S_IXUSR: mode_t = 0o0100;
@@ -2258,6 +2270,14 @@ pub const TIOCM_CD: c_int = 64;
 pub const TIOCM_RNG: c_int = 128;
 pub const TIOCM_RI: c_int = 128;
 pub const TIOCM_DSR: c_int = 256;
+pub const TIOCEXCL: c_ulong = 0x70d;
+pub const TIOCNXCL: c_ulong = 0x70e;
+pub const TIOCSBRK: c_ulong = 0x77b;
+pub const TIOCCBRK: c_ulong = 0x77a;
+pub const TIOCSDTR: c_ulong = 0x779;
+pub const TIOCCDTR: c_ulong = 0x778;
+pub const TIOCGPGRP: c_ulong = 0x60080777;
+pub const TIOCSPGRP: c_ulong = 0xa0080776;
 pub const TIOCPKT_DATA: c_int = 0;
 pub const TIOCPKT_FLUSHREAD: c_int = 1;
 pub const TIOCPKT_FLUSHWRITE: c_int = 2;
@@ -2266,9 +2286,26 @@ pub const TIOCPKT_START: c_int = 8;
 pub const TIOCPKT_NOSTOP: c_int = 16;
 pub const TIOCPKT_DOSTOP: c_int = 32;
 pub const TIOCPKT_IOCTL: c_int = 64;
+pub const TIOCSTOP: c_ulong = 0x76f;
+pub const TIOCSTART: c_ulong = 0x76e;
+pub const TIOCMSET: c_ulong = 0xa008076d;
+pub const TIOCMBIS: c_ulong = 0xa008076c;
+pub const TIOCMBIC: c_ulong = 0xa008076b;
+pub const TIOCMGET: c_ulong = 0x6008076a;
+pub const TIOCREMOTE: c_ulong = 0xa0080769;
+pub const TIOCSWINSZ: c_ulong = 0x90200767;
+pub const TIOCGWINSZ: c_ulong = 0x50200768;
+pub const TIOCSCTTY: c_ulong = 0x761;
 pub const TTYDISC: c_int = 0;
 pub const TABLDISC: c_int = 3;
 pub const SLIPDISC: c_int = 4;
+pub const FIOCLEX: c_ulong = 1;
+pub const FIONCLEX: c_ulong = 2;
+pub const FIONREAD: c_ulong = 0x6008007f;
+pub const FIONBIO: c_ulong = 0xa008007e;
+pub const FIOASYNC: c_ulong = 0xa008007d;
+pub const FIOSETOWN: c_ulong = 0xa008007c;
+pub const FIOGETOWN: c_ulong = 0x6008007b;
 pub const TANDEM: crate::tcflag_t = 1;
 pub const CBREAK: crate::tcflag_t = 2;
 pub const LCASE: crate::tcflag_t = 4;
@@ -2297,16 +2334,6 @@ pub const CRTKIL: crate::tcflag_t = 67108864;
 pub const PASS8: crate::tcflag_t = 134217728;
 pub const CTLECH: crate::tcflag_t = 268435456;
 pub const DECCTQ: crate::tcflag_t = 1073741824;
-
-pub const FIONBIO: c_ulong = 0xa008007e;
-pub const FIONREAD: c_ulong = 0x6008007f;
-pub const TIOCSWINSZ: c_ulong = 0x90200767;
-pub const TIOCGWINSZ: c_ulong = 0x50200768;
-pub const TIOCEXCL: c_ulong = 0x70d;
-pub const TIOCNXCL: c_ulong = 0x70e;
-pub const TIOCSCTTY: c_ulong = 0x761;
-
-pub const FIOCLEX: c_ulong = 1;
 
 // fcntl.h
 pub const O_EXEC: c_int = 4;
@@ -2365,7 +2392,6 @@ pub const F_GETLK64: c_int = 10;
 pub const F_SETLK64: c_int = 11;
 pub const F_SETLKW64: c_int = 12;
 pub const F_DUPFD_CLOEXEC: c_int = 1030;
-pub const FD_CLOEXEC: c_int = 1;
 pub const F_RDLCK: c_int = 1;
 pub const F_WRLCK: c_int = 2;
 pub const F_UNLCK: c_int = 3;
@@ -2787,8 +2813,8 @@ pub const TCP_MSS_DESIRED: usize = 1220;
 
 // sys/wait.h
 pub const WCOREFLAG: c_int = 128;
-pub const WAIT_ANY: pid_t = -1;
-pub const WAIT_MYPGRP: pid_t = 0;
+pub const WAIT_ANY: crate::pid_t = -1;
+pub const WAIT_MYPGRP: crate::pid_t = 0;
 
 // sys/file.h
 pub const LOCK_SH: c_int = 1;
@@ -2824,7 +2850,6 @@ pub const POSIX_MADV_NORMAL: c_int = 0;
 pub const POSIX_MADV_RANDOM: c_int = 1;
 pub const POSIX_MADV_SEQUENTIAL: c_int = 2;
 pub const POSIX_MADV_WILLNEED: c_int = 3;
-pub const POSIX_MADV_WONTNEED: c_int = 4;
 
 pub const MS_ASYNC: c_int = 1;
 pub const MS_SYNC: c_int = 0;
@@ -2871,6 +2896,10 @@ pub const IFF_MULTICAST: c_int = 0x1000;
 pub const IFF_PORTSEL: c_int = 0x2000;
 pub const IFF_AUTOMEDIA: c_int = 0x4000;
 pub const IFF_DYNAMIC: c_int = 0x8000;
+
+// paths.h
+pub const _PATH_DEFPATH: *const c_char = cstr!("/usr/bin:/bin");
+pub const _PATH_BSHELL: *const c_char = cstr!("/bin/sh");
 
 // random.h
 pub const GRND_NONBLOCK: c_uint = 1;
@@ -3198,7 +3227,7 @@ pub const PTHREAD_PRIO_NONE: __pthread_mutex_protocol = 0;
 pub const PTHREAD_PRIO_INHERIT: __pthread_mutex_protocol = 1;
 pub const PTHREAD_PRIO_PROTECT: __pthread_mutex_protocol = 2;
 
-pub const PTHREAD_MUTEX_TIMED: __pthread_mutex_type = 0;
+pub const PTHREAD_MUTEX_NORMAL: __pthread_mutex_type = 0;
 pub const PTHREAD_MUTEX_ERRORCHECK: __pthread_mutex_type = 1;
 pub const PTHREAD_MUTEX_RECURSIVE: __pthread_mutex_type = 2;
 
@@ -3221,8 +3250,8 @@ pub const RLIMIT_VMEM: crate::__rlimit_resource_t = 10;
 pub const RLIMIT_NLIMITS: crate::__rlimit_resource_t = 11;
 pub const RLIM_NLIMITS: crate::__rlimit_resource_t = 11;
 
-pub const RUSAGE_SELF: __rusage_who = 0;
-pub const RUSAGE_CHILDREN: __rusage_who = -1;
+pub const RUSAGE_SELF: c_int = 0;
+pub const RUSAGE_CHILDREN: c_int = -1;
 
 pub const PRIO_PROCESS: __priority_which = 0;
 pub const PRIO_PGRP: __priority_which = 1;
@@ -3249,7 +3278,7 @@ pub const MSG_CTRUNC: c_int = 32;
 pub const MSG_WAITALL: c_int = 64;
 pub const MSG_DONTWAIT: c_int = 128;
 pub const MSG_NOSIGNAL: c_int = 1024;
-pub const MSG_CMSG_CLOEXEC: c_int = 0x40000000;
+pub const MSG_CMSG_CLOEXEC: c_int = 0x40000;
 
 pub const SCM_RIGHTS: c_int = 1;
 pub const SCM_TIMESTAMP: c_int = 2;
@@ -3275,18 +3304,13 @@ pub const SO_ERROR: c_int = 4103;
 pub const SO_STYLE: c_int = 4104;
 pub const SO_TYPE: c_int = 4104;
 
-pub const IPPROTO_IP: c_int = 0;
-pub const IPPROTO_ICMP: c_int = 1;
 pub const IPPROTO_IGMP: c_int = 2;
 pub const IPPROTO_IPIP: c_int = 4;
-pub const IPPROTO_TCP: c_int = 6;
 pub const IPPROTO_EGP: c_int = 8;
 pub const IPPROTO_PUP: c_int = 12;
-pub const IPPROTO_UDP: c_int = 17;
 pub const IPPROTO_IDP: c_int = 22;
 pub const IPPROTO_TP: c_int = 29;
 pub const IPPROTO_DCCP: c_int = 33;
-pub const IPPROTO_IPV6: c_int = 41;
 pub const IPPROTO_RSVP: c_int = 46;
 pub const IPPROTO_GRE: c_int = 47;
 pub const IPPROTO_ESP: c_int = 50;
@@ -3308,45 +3332,36 @@ pub const IPPROTO_MAX: c_int = 263;
 pub const IPPROTO_HOPOPTS: c_int = 0;
 pub const IPPROTO_ROUTING: c_int = 43;
 pub const IPPROTO_FRAGMENT: c_int = 44;
-pub const IPPROTO_ICMPV6: c_int = 58;
 pub const IPPROTO_NONE: c_int = 59;
 pub const IPPROTO_DSTOPTS: c_int = 60;
 pub const IPPROTO_MH: c_int = 135;
 
-pub const IPPORT_ECHO: in_port_t = 7;
-pub const IPPORT_DISCARD: in_port_t = 9;
-pub const IPPORT_SYSTAT: in_port_t = 11;
-pub const IPPORT_DAYTIME: in_port_t = 13;
-pub const IPPORT_NETSTAT: in_port_t = 15;
-pub const IPPORT_FTP: in_port_t = 21;
-pub const IPPORT_TELNET: in_port_t = 23;
-pub const IPPORT_SMTP: in_port_t = 25;
-pub const IPPORT_TIMESERVER: in_port_t = 37;
-pub const IPPORT_NAMESERVER: in_port_t = 42;
-pub const IPPORT_WHOIS: in_port_t = 43;
-pub const IPPORT_MTP: in_port_t = 57;
-pub const IPPORT_TFTP: in_port_t = 69;
-pub const IPPORT_RJE: in_port_t = 77;
-pub const IPPORT_FINGER: in_port_t = 79;
-pub const IPPORT_TTYLINK: in_port_t = 87;
-pub const IPPORT_SUPDUP: in_port_t = 95;
-pub const IPPORT_EXECSERVER: in_port_t = 512;
-pub const IPPORT_LOGINSERVER: in_port_t = 513;
-pub const IPPORT_CMDSERVER: in_port_t = 514;
-pub const IPPORT_EFSSERVER: in_port_t = 520;
-pub const IPPORT_BIFFUDP: in_port_t = 512;
-pub const IPPORT_WHOSERVER: in_port_t = 513;
-pub const IPPORT_ROUTESERVER: in_port_t = 520;
-pub const IPPORT_USERRESERVED: in_port_t = 5000;
+pub const IPPORT_ECHO: crate::in_port_t = 7;
+pub const IPPORT_DISCARD: crate::in_port_t = 9;
+pub const IPPORT_SYSTAT: crate::in_port_t = 11;
+pub const IPPORT_DAYTIME: crate::in_port_t = 13;
+pub const IPPORT_NETSTAT: crate::in_port_t = 15;
+pub const IPPORT_FTP: crate::in_port_t = 21;
+pub const IPPORT_TELNET: crate::in_port_t = 23;
+pub const IPPORT_SMTP: crate::in_port_t = 25;
+pub const IPPORT_TIMESERVER: crate::in_port_t = 37;
+pub const IPPORT_NAMESERVER: crate::in_port_t = 42;
+pub const IPPORT_WHOIS: crate::in_port_t = 43;
+pub const IPPORT_MTP: crate::in_port_t = 57;
+pub const IPPORT_TFTP: crate::in_port_t = 69;
+pub const IPPORT_RJE: crate::in_port_t = 77;
+pub const IPPORT_FINGER: crate::in_port_t = 79;
+pub const IPPORT_TTYLINK: crate::in_port_t = 87;
+pub const IPPORT_SUPDUP: crate::in_port_t = 95;
+pub const IPPORT_EXECSERVER: crate::in_port_t = 512;
+pub const IPPORT_LOGINSERVER: crate::in_port_t = 513;
+pub const IPPORT_CMDSERVER: crate::in_port_t = 514;
+pub const IPPORT_EFSSERVER: crate::in_port_t = 520;
+pub const IPPORT_BIFFUDP: crate::in_port_t = 512;
+pub const IPPORT_WHOSERVER: crate::in_port_t = 513;
+pub const IPPORT_ROUTESERVER: crate::in_port_t = 520;
+pub const IPPORT_USERRESERVED: crate::in_port_t = 5000;
 
-pub const DT_UNKNOWN: c_uchar = 0;
-pub const DT_FIFO: c_uchar = 1;
-pub const DT_CHR: c_uchar = 2;
-pub const DT_DIR: c_uchar = 4;
-pub const DT_BLK: c_uchar = 6;
-pub const DT_REG: c_uchar = 8;
-pub const DT_LNK: c_uchar = 10;
-pub const DT_SOCK: c_uchar = 12;
 pub const DT_WHT: c_uchar = 14;
 
 pub const ST_RDONLY: c_ulong = 1;
@@ -3367,10 +3382,6 @@ pub const RTLD_DI_PROFILEOUT: c_int = 8;
 pub const RTLD_DI_TLS_MODID: c_int = 9;
 pub const RTLD_DI_TLS_DATA: c_int = 10;
 pub const RTLD_DI_PHDR: c_int = 11;
-
-/// Constants may change across releases. See the [usage guidelines](crate#usage-guidelines)
-/// for details.
-pub const RTLD_DI_MAX: c_int = 11;
 
 pub const SI_ASYNCIO: c_int = -4;
 pub const SI_MESGQ: c_int = -3;
@@ -3492,7 +3503,7 @@ pub const PTHREAD_MUTEX_INITIALIZER: pthread_mutex_t = pthread_mutex_t {
     __owner_id: 0,
     __cnt: 0,
     __shpid: 0,
-    __type: PTHREAD_MUTEX_TIMED as c_int,
+    __type: PTHREAD_MUTEX_NORMAL as c_int,
     __flags: 0,
     __reserved1: Padding::new(0),
     __reserved2: Padding::new(0),
@@ -3513,7 +3524,6 @@ pub const PTHREAD_RWLOCK_INITIALIZER: pthread_rwlock_t = pthread_rwlock_t {
     __attr: ptr::null_mut(),
     __data: ptr::null_mut(),
 };
-pub const PTHREAD_STACK_MIN: size_t = 0;
 
 // Non-public helper constants
 const _UTSNAME_LENGTH: usize = 1024;
@@ -3647,8 +3657,8 @@ f! {
         let major = major as crate::dev_t;
         let minor = minor as crate::dev_t;
         let mut dev = 0;
-        dev |= major << 8;
-        dev |= minor;
+        dev |= (major & 0x000000ff) << 8;
+        dev |= (minor & 0xffff00ff) << 0;
         dev
     }
 
@@ -3925,8 +3935,6 @@ extern "C" {
     // FIXME(1.0,deprecate,64): lfs binding to be removed
     pub fn sendfile64(out_fd: c_int, in_fd: c_int, offset: *mut off64_t, count: size_t) -> ssize_t;
 
-    pub fn shutdown(__fd: c_int, __how: c_int) -> c_int;
-
     pub fn sethostname(name: *const c_char, len: size_t) -> c_int;
     pub fn getdomainname(name: *mut c_char, len: size_t) -> c_int;
     pub fn setdomainname(name: *const c_char, len: size_t) -> c_int;
@@ -4113,7 +4121,6 @@ extern "C" {
     ) -> c_int;
     pub fn pthread_kill(__threadid: crate::pthread_t, __signo: c_int) -> c_int;
     pub fn pthread_cancel(thread: crate::pthread_t) -> c_int;
-    pub fn __pthread_equal(__t1: __pthread_t, __t2: __pthread_t) -> c_int;
 
     pub fn pthread_getattr_np(__thr: crate::pthread_t, __attr: *mut pthread_attr_t) -> c_int;
 
@@ -4526,8 +4533,6 @@ extern "C" {
     pub fn syncfs(fd: c_int) -> c_int;
     pub fn fdatasync(fd: c_int) -> c_int;
 
-    #[deprecated(since = "0.2.187", note = "This routine doesn't exist upstream.")]
-    pub fn fallocate64(fd: c_int, mode: c_int, offset: off64_t, len: off64_t) -> c_int;
     #[cfg_attr(gnu_file_offset_bits64, link_name = "posix_fallocate64")]
     pub fn posix_fallocate(fd: c_int, offset: off_t, len: off_t) -> c_int;
     // FIXME(1.0,deprecate,64): lfs binding to be removed

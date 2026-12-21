@@ -182,7 +182,7 @@ s2! {
     }
 
     #[exhaustive] // FIXME(exhaustive): review for 1.0
-    #[cfg(not(target_os = "horizon"))]
+    #[cfg(not(any(target_os = "horizon", target_os = "nuttx")))]
     pub struct pollfd {
         pub fd: c_int,
         pub events: c_short,
@@ -295,7 +295,8 @@ cfg_if! {
     if #[cfg(not(any(
         target_os = "nto",
         target_os = "qnx",
-        target_os = "l4re"
+        target_os = "l4re",
+        target_os = "hurd"
     )))] {
         pub const USRQUOTA: c_int = 0;
         pub const GRPQUOTA: c_int = 1;
@@ -312,7 +313,8 @@ cfg_if! {
         target_os = "haiku",
         target_os = "illumos",
         target_os = "solaris",
-        target_os = "cygwin"
+        target_os = "cygwin",
+        target_os = "espidf"
     )))] {
         pub const IF_NAMESIZE: size_t = 16;
         pub const IFNAMSIZ: size_t = IF_NAMESIZE;
@@ -852,17 +854,26 @@ extern "C" {
     pub fn snprintf(s: *mut c_char, n: size_t, format: *const c_char, ...) -> c_int;
     pub fn sprintf(s: *mut c_char, format: *const c_char, ...) -> c_int;
     #[cfg_attr(
-        all(target_os = "linux", not(target_env = "uclibc")),
+        all(
+            target_os = "linux",
+            not(any(target_env = "uclibc", target_env = "ohos"))
+        ),
         link_name = "__isoc99_fscanf"
     )]
     pub fn fscanf(stream: *mut crate::FILE, format: *const c_char, ...) -> c_int;
     #[cfg_attr(
-        all(target_os = "linux", not(target_env = "uclibc")),
+        all(
+            target_os = "linux",
+            not(any(target_env = "uclibc", target_env = "ohos"))
+        ),
         link_name = "__isoc99_scanf"
     )]
     pub fn scanf(format: *const c_char, ...) -> c_int;
     #[cfg_attr(
-        all(target_os = "linux", not(target_env = "uclibc")),
+        all(
+            target_os = "linux",
+            not(any(target_env = "uclibc", target_env = "ohos"))
+        ),
         link_name = "__isoc99_sscanf"
     )]
     pub fn sscanf(s: *const c_char, format: *const c_char, ...) -> c_int;
@@ -1573,7 +1584,8 @@ extern "C" {
             target_os = "freebsd",
             target_os = "cygwin",
             target_os = "dragonfly",
-            target_os = "haiku"
+            target_os = "haiku",
+            target_os = "hurd"
         ),
         link_name = "__res_init"
     )]
@@ -1622,6 +1634,8 @@ extern "C" {
     #[cfg_attr(not(musl32_time64), allow(deprecated))]
     #[cfg_attr(musl_redir_time64, link_name = "__timegm_time64")]
     pub fn timegm(tm: *mut crate::tm) -> time_t;
+    #[cfg_attr(target_os = "netbsd", link_name = "__tzset50")]
+    pub fn tzset();
 
     #[cfg_attr(target_os = "netbsd", link_name = "__mknod50")]
     #[cfg_attr(
@@ -1629,7 +1643,6 @@ extern "C" {
         link_name = "mknod@FBSD_1.0"
     )]
     pub fn mknod(pathname: *const c_char, mode: mode_t, dev: crate::dev_t) -> c_int;
-    #[cfg(not(target_os = "espidf"))]
     pub fn gethostname(name: *mut c_char, len: size_t) -> c_int;
     pub fn endservent();
     pub fn getservbyname(name: *const c_char, proto: *const c_char) -> *mut servent;
@@ -2301,7 +2314,7 @@ cfg_if! {
 }
 
 cfg_if! {
-    if #[cfg(not(target_os = "solaris"))] {
+    if #[cfg(not(any(target_os = "solaris", target_os = "espidf")))] {
         extern "C" {
             pub fn flock(fd: c_int, operation: c_int) -> c_int;
         }

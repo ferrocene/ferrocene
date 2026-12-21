@@ -13,7 +13,6 @@ IP_BOUND_IF
 IP_DONTFRAG
 IP_PKTINFO
 IP_TOS
-IP_TTL
 LIO_NOP
 LIO_NOWAIT
 LIO_READ
@@ -33,6 +32,8 @@ POSIX_SPAWN_WAITPID_NP
 SIGEV_PORT
 SIGRTMAX
 SIGRTMIN
+_CS_PATH
+_PATH_BSHELL
 _POSIX_VDISABLE
 _ST_FSTYPSZ
 aio_cancel
@@ -45,7 +46,6 @@ aio_suspend
 aio_waitn
 aio_write
 aiocb
-bind
 execl
 execle
 execlp

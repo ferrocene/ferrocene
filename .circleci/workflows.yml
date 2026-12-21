@@ -1005,6 +1005,10 @@ workflows:
             - thumbv7em-eabihf-test-compiletest
             - thumbv7em-eabi-test-library
             - thumbv7em-eabi-test-compiletest
+            - thumbv7em-eabihf-test-target-cpu-library
+            - thumbv7em-eabi-test-target-cpu-library
+            - thumbv7em-eabihf-test-target-cpu-compiletest
+            - thumbv7em-eabi-test-target-cpu-compiletest
             - aarch64-linux-test
             - aarch64-linux-test-library
             - aarch64-linux-test-library-std

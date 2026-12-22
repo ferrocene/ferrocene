@@ -134,3 +134,7 @@ fn main() {}
 //
 // ferrocene-annotations: fls_bqw87nz4qbrb
 // Attribute automatically_derived
+
+//@ reference: attributes.codegen.cold.duplicates
+//@ reference: attributes.codegen.inline.duplicates
+//@ reference: attributes.codegen.no_builtins.duplicates

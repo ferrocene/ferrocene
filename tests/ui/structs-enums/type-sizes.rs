@@ -365,3 +365,7 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_rjxpof29a3nl
 // Struct Type Representation
+
+//@ reference: layout.primitive.size
+//@ reference: layout.repr.rust.enum-empty-zst
+//@ reference: layout.repr.rust.enum-struct-like-zst

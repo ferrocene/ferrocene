@@ -76,27 +76,6 @@ pub(crate) struct DocSearchUnboxInvalid {
 }
 
 #[derive(Diagnostic)]
-#[diag("this attribute can only be applied to an `extern crate` item")]
-#[note(
-    "read <https://doc.rust-lang.org/unstable-book/language-features/doc-masked.html> for more information"
-)]
-pub(crate) struct DocMaskedOnlyExternCrate {
-    #[label("only applicable on `extern crate` items")]
-    pub attr_span: Span,
-    #[label("not an `extern crate` item")]
-    pub item_span: Span,
-}
-
-#[derive(Diagnostic)]
-#[diag("this attribute cannot be applied to an `extern crate self` item")]
-pub(crate) struct DocMaskedNotExternCrateSelf {
-    #[label("not applicable on `extern crate self` items")]
-    pub attr_span: Span,
-    #[label("`extern crate self` defined here")]
-    pub item_span: Span,
-}
-
-#[derive(Diagnostic)]
 #[diag("`#[optimize(none)]` cannot be used with `#[inline]` attributes")]
 pub(crate) struct BothOptimizeNoneAndInline {
     #[primary_span]
@@ -860,32 +839,10 @@ pub(crate) struct UnknownFormatParameterForOnUnimplementedAttr {
 }
 
 #[derive(Diagnostic)]
-#[diag("unknown parameter `{$name}`")]
-#[help(r#"expect either a generic argument name or {"`{Self}`"} as format argument"#)]
-pub(crate) struct OnConstMalformedFormatLiterals {
-    pub name: Symbol,
-}
-
-#[derive(Diagnostic)]
 #[diag("unused target expression is specified for glob or list delegation")]
 pub(crate) struct GlobOrListDelegationUnusedTargetExpr {
     #[primary_span]
     pub span: Span,
-}
-
-#[derive(Diagnostic)]
-#[diag("unknown parameter `{$name}`")]
-#[help(r#"expect either a generic argument name, {"`{this}`"}, {"`{expected}`"} or {"`{found}`"} as format argument"#)]
-pub(crate) struct OnTypeErrorMalformedFormatLiterals {
-    pub name: Symbol,
-}
-
-#[derive(Diagnostic)]
-#[diag(
-    "`#[diagnostic::on_type_error]` only supports exactly one ADT generic parameter, but found `{$count}`"
-)]
-pub(crate) struct OnTypeErrorNotExactlyOneGeneric {
-    pub count: usize,
 }
 
 #[derive(Diagnostic)]

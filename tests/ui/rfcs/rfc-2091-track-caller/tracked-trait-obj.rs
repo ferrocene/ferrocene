@@ -66,3 +66,6 @@ fn main() {
 // Traits
 // ferrocene-annotations: fls_qcb1n9c0e5hz
 // Functions
+
+//@ reference: attributes.codegen.track_caller.decay
+//@ reference: attributes.codegen.track_caller.traits

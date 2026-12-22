@@ -271,6 +271,8 @@ pub struct Body<'tcx> {
     ///
     /// This is soundness-critical, we make a guarantee that all consts syntactically mentioned in a
     /// function have successfully evaluated if the function ever gets executed at runtime.
+    ///
+    /// With gca_const_items this also holds the consts named in the function's where clauses.
     pub required_consts: Option<Vec<ConstOperand<'tcx>>>,
 
     /// Further items that were mentioned in this function and hence *may* become monomorphized,
@@ -312,15 +314,6 @@ pub struct Body<'tcx> {
     pub injection_phase: Option<MirPhase>,
 
     pub tainted_by_errors: Option<ErrorGuaranteed>,
-
-    /// Coverage information collected at the THIR/MIR boundary during MIR
-    /// building, to be used by the `InstrumentCoverage` pass.
-    ///
-    /// Only present if coverage is enabled and this function is eligible.
-    /// Boxed to limit space overhead in non-coverage builds.
-    #[type_foldable(identity)]
-    #[type_visitable(ignore)]
-    pub coverage_early_info: Option<Box<coverage::CoverageEarlyInfo>>,
 
     /// Per-function coverage information added by the `InstrumentCoverage`
     /// pass, to be used in conjunction with the coverage statements injected
@@ -372,7 +365,6 @@ impl<'tcx> Body<'tcx> {
             is_polymorphic: false,
             injection_phase: None,
             tainted_by_errors,
-            coverage_early_info: None,
             coverage_mir_info: None,
         };
         body.is_polymorphic = body.has_non_region_param();
@@ -403,7 +395,6 @@ impl<'tcx> Body<'tcx> {
             is_polymorphic: false,
             injection_phase: None,
             tainted_by_errors: None,
-            coverage_early_info: None,
             coverage_mir_info: None,
         };
         body.is_polymorphic = body.has_non_region_param();
@@ -996,7 +987,7 @@ pub struct LocalDecl<'tcx> {
     /// e.g., via `let x: T`, then we carry that type here. The MIR
     /// borrow checker needs this information since it can affect
     /// region inference.
-    pub user_ty: Option<Box<UserTypeProjections>>,
+    pub user_ty: Option<Box<UserTypeProjections<'tcx>>>,
 
     /// The *syntactic* (i.e., not visibility) source scope the local is defined
     /// in. If the local was defined in a let-statement, this
@@ -1530,12 +1521,14 @@ pub struct SourceScopeLocalData {
 /// inferred region `'1`). The second will lead to the constraint `w:
 /// &'static str`.
 #[derive(Clone, Debug, TyEncodable, TyDecodable, StableHash, TypeFoldable, TypeVisitable)]
-pub struct UserTypeProjections {
-    pub contents: Vec<UserTypeProjection>,
+pub struct UserTypeProjections<'tcx> {
+    pub contents: Vec<UserTypeProjection<'tcx>>,
 }
 
-impl UserTypeProjections {
-    pub fn projections(&self) -> impl Iterator<Item = &UserTypeProjection> + ExactSizeIterator {
+impl<'tcx> UserTypeProjections<'tcx> {
+    pub fn projections(
+        &self,
+    ) -> impl Iterator<Item = &UserTypeProjection<'tcx>> + ExactSizeIterator {
         self.contents.iter()
     }
 }
@@ -1557,9 +1550,9 @@ impl UserTypeProjections {
 ///   determined by finding the type of the `.0` field from `T`.
 #[derive(Clone, Debug, TyEncodable, TyDecodable, StableHash, PartialEq)]
 #[derive(TypeFoldable, TypeVisitable)]
-pub struct UserTypeProjection {
+pub struct UserTypeProjection<'tcx> {
     pub base: UserTypeAnnotationIndex,
-    pub projs: Vec<ProjectionKind>,
+    pub projs: Vec<ProjectionKind<'tcx>>,
 }
 
 rustc_index::newtype_index! {

@@ -8719,10 +8719,6 @@ core::ptr::addr_eq
 core::ptr::align_offset
 core::ptr::align_offset::mod_inv
 core::ptr::const_ptr::<impl *const T>::add
-core::ptr::const_ptr::<impl *const T>::add::precondition_check
-core::ptr::const_ptr::<impl *const T>::add::runtime_add_nowrap
-core::ptr::const_ptr::<impl *const T>::add::runtime_add_nowrap::compiletime
-core::ptr::const_ptr::<impl *const T>::add::runtime_add_nowrap::runtime
 core::ptr::const_ptr::<impl *const T>::addr
 core::ptr::const_ptr::<impl *const T>::align_offset
 core::ptr::const_ptr::<impl *const T>::as_ref
@@ -8752,10 +8748,6 @@ core::ptr::const_ptr::<impl *const T>::offset_from_unsigned::runtime_ptr_ge::run
 core::ptr::const_ptr::<impl *const T>::read
 core::ptr::const_ptr::<impl *const T>::read_unaligned
 core::ptr::const_ptr::<impl *const T>::sub
-core::ptr::const_ptr::<impl *const T>::sub::precondition_check
-core::ptr::const_ptr::<impl *const T>::sub::runtime_sub_nowrap
-core::ptr::const_ptr::<impl *const T>::sub::runtime_sub_nowrap::compiletime
-core::ptr::const_ptr::<impl *const T>::sub::runtime_sub_nowrap::runtime
 core::ptr::const_ptr::<impl *const T>::to_raw_parts
 core::ptr::const_ptr::<impl *const T>::try_cast_aligned
 core::ptr::const_ptr::<impl *const T>::with_metadata_of

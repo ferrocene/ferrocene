@@ -38,3 +38,6 @@ enum T { Tangerine = TANGERINE as isize } //~ ERROR: layout_of
 
 // ferrocene-annotations: fls_aibb2quva4mn
 // Attribute repr
+
+//@ reference: layout.repr.c.enum.discriminant
+//@ reference: layout.repr.c.enum.size-align

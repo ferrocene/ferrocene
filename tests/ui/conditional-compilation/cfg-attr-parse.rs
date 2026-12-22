@@ -57,3 +57,6 @@ fn main() {}
 
 // ferrocene-annotations: fls_dd9xh3wdjudo
 // Attribute cfg_attr
+
+//@ reference: cfg.cfg_attr.attribute-list
+//@ reference: cfg.cfg_attr.syntax

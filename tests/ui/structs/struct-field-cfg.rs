@@ -19,3 +19,5 @@ fn main() {
 
 // ferrocene-annotations: fls_fymvsy6ig99a
 // Attribute cfg
+
+//@ reference: cfg.attr.allowed-positions

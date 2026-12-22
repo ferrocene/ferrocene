@@ -481,8 +481,8 @@ fn layout_of_uncached<'tcx>(
                 };
 
                 let metadata_layout = cx.layout_of(metadata_ty)?;
-                // If the metadata is a 1-zst, then the pointer is thin.
-                if metadata_layout.is_1zst() {
+                // If the metadata has trivial ABI, then the pointer is thin.
+                if metadata_layout.trivial_abi {
                     return Ok(tcx.mk_layout(LayoutData::scalar(cx, data_ptr)));
                 }
 
@@ -873,6 +873,14 @@ fn layout_of_uncached<'tcx>(
             tcx.mk_layout(layout)
         }
 
+        // View types
+        ty::View(def, args, _) => {
+            let corresponding_adt = Ty::new_adt(tcx, def, args);
+            let pseudo_canonicalized =
+                PseudoCanonicalInput { typing_env: cx.typing_env, value: corresponding_adt };
+            tcx.layout_of(pseudo_canonicalized)?.layout
+        }
+
         ty::UnsafeBinder(bound_ty) => {
             let ty = tcx.instantiate_bound_regions_with_erased(bound_ty.into());
             cx.layout_of(ty)?.layout
@@ -908,9 +916,6 @@ fn layout_of_uncached<'tcx>(
             // `ty::Error` is handled at the top of this function.
             bug!("layout_of: unexpected type `{ty}`")
         }
-
-        // FIXME(scrabsha)
-        ty::View(..) => unimplemented!(),
     })
 }
 

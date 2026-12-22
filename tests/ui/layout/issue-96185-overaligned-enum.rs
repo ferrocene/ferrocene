@@ -20,3 +20,5 @@ pub enum Aligned2 { //~ ERROR: layout_of
 
 // ferrocene-annotations: fls_aibb2quva4mn
 // Attribute repr
+
+//@ reference: layout.repr.alignment.enum

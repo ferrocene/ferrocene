@@ -247,3 +247,10 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_rjxpof29a3nl
 // Struct Type Representation
+
+//@ reference: layout.array
+//@ reference: layout.properties.align
+//@ reference: layout.repr.alignment.align
+//@ reference: layout.repr.c.struct.align
+//@ reference: layout.repr.c.struct.size-field-offset
+//@ reference: layout.repr.inter-field

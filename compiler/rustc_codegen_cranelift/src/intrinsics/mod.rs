@@ -288,7 +288,7 @@ pub(crate) fn codegen_intrinsic_call<'tcx>(
 
     let Intrinsic::Rustc(intrinsic) = intrinsic.name else {
         // Backend intrinsics use their fallback bodies for now.
-        return intrinsic_fallback(instance, intrinsic, source_info);
+        return intrinsic_fallback(fx.tcx, instance, intrinsic, source_info);
     };
 
     if intrinsic.as_str().starts_with("simd_") {
@@ -702,22 +702,6 @@ fn codegen_regular_intrinsic_call<'tcx>(
 
             let ty = generic_args.type_at(0);
             match ty.kind() {
-                ty::Uint(UintTy::U128) | ty::Int(IntTy::I128) => {
-                    // FIXME implement 128bit atomics
-                    if fx.tcx.is_compiler_builtins(LOCAL_CRATE) {
-                        // special case for compiler-builtins to avoid having to patch it
-                        crate::base::codegen_panic_nounwind(
-                            fx,
-                            "128bit atomics not yet supported",
-                            source_info.span,
-                        );
-                        return Ok(());
-                    } else {
-                        fx.tcx
-                            .dcx()
-                            .span_fatal(source_info.span, "128bit atomics not yet supported");
-                    }
-                }
                 ty::Uint(_) | ty::Int(_) | ty::RawPtr(..) => {}
                 _ => {
                     report_atomic_type_validation_error(fx, intrinsic, source_info.span, ty);
@@ -738,22 +722,6 @@ fn codegen_regular_intrinsic_call<'tcx>(
 
             let ty = generic_args.type_at(0);
             match ty.kind() {
-                ty::Uint(UintTy::U128) | ty::Int(IntTy::I128) => {
-                    // FIXME implement 128bit atomics
-                    if fx.tcx.is_compiler_builtins(LOCAL_CRATE) {
-                        // special case for compiler-builtins to avoid having to patch it
-                        crate::base::codegen_panic_nounwind(
-                            fx,
-                            "128bit atomics not yet supported",
-                            source_info.span,
-                        );
-                        return Ok(());
-                    } else {
-                        fx.tcx
-                            .dcx()
-                            .span_fatal(source_info.span, "128bit atomics not yet supported");
-                    }
-                }
                 ty::Uint(_) | ty::Int(_) | ty::RawPtr(..) => {}
                 _ => {
                     report_atomic_type_validation_error(fx, intrinsic, source_info.span, ty);
@@ -1052,9 +1020,10 @@ fn codegen_regular_intrinsic_call<'tcx>(
                 // sofware emulation, use cranelift intrinsic analogous to llvm.fmuladd.*.
                 (sym::fma | sym::fmuladd, F32 | F64) => Codegen(fx.bcx.ins().fma(x, y, z)),
 
+                (sym::fma, F16) => Codegen(codegen_f16_f128::fma_f16(fx, x, y, z)),
                 (sym::fma, F128) => Libcall("fmaf128"),
 
-                (sym::fmuladd, F128) | (_, F16) => {
+                (sym::fmuladd, F16 | F128) => {
                     // We use the intrinsic fallback bodies for the rest
                     return Err(Instance::new_raw(instance.def_id(), instance.args));
                 }
@@ -1454,7 +1423,7 @@ fn codegen_regular_intrinsic_call<'tcx>(
         // by converting the `InstanceKind::Intrinsic` to an `InstanceKind::Item`.
         _ => {
             let intrinsic = fx.tcx.intrinsic(instance.def_id()).unwrap();
-            return intrinsic_fallback(instance, intrinsic, source_info);
+            return intrinsic_fallback(fx.tcx, instance, intrinsic, source_info);
         }
     }
 
@@ -1464,15 +1433,16 @@ fn codegen_regular_intrinsic_call<'tcx>(
 }
 
 fn intrinsic_fallback<'tcx>(
+    tcx: TyCtxt<'tcx>,
     instance: Instance<'tcx>,
     intrinsic: IntrinsicDef,
     source_info: mir::SourceInfo,
 ) -> Result<(), Instance<'tcx>> {
     if intrinsic.must_be_overridden {
+        let path = tcx.def_path_str(instance.def_id());
         span_bug!(
             source_info.span,
-            "intrinsic {} must be overridden by codegen_cranelift, but isn't",
-            intrinsic.name,
+            "intrinsic `{path}` must be overridden by codegen_cranelift, but isn't",
         );
     }
     return Err(Instance::new_raw(instance.def_id(), instance.args));

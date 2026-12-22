@@ -28,9 +28,15 @@ fn main() {
         check_loc(line!(), 9).check_loc(line!(), 31)
         .check_loc(line!(), 10);
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_z7q8kbjwdc7g
 // Method Call Expressions
 //
 // ferrocene-annotations: fls_wqazkzle0ix9
 // Method Resolution
+||||||| 8f1368f4836
+=======
+
+//@ reference: attributes.codegen.track_caller.behavior
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

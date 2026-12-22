@@ -496,7 +496,7 @@ where
         } else {
             // If the predicate doesn't match anything, we yield one slice.
             // If it matches every element, we yield `len() + 1` empty slices.
-            (1, Some(self.v.len() + 1))
+            (1, self.v.len().checked_add(1))
         }
     }
 }
@@ -763,7 +763,7 @@ where
         } else {
             // If the predicate doesn't match anything, we yield one slice.
             // If it matches every element, we yield `len() + 1` empty slices.
-            (1, Some(self.v.len() + 1))
+            (1, self.v.len().checked_add(1))
         }
     }
 }

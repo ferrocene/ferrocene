@@ -96,7 +96,7 @@ pub(crate) enum ReturnLikeStatementKind {
 }
 
 impl IntoDiagArg for ReturnLikeStatementKind {
-    fn into_diag_arg(self, _: &mut Option<std::path::PathBuf>) -> DiagArgValue {
+    fn full_string(self) -> DiagArgValue {
         let kind = match self {
             Self::Return => "return",
             Self::Become => "become",
@@ -1411,8 +1411,20 @@ pub(crate) struct FieldNotPartOfView<'tcx> {
     pub(crate) field: Symbol,
     #[primary_span]
     pub(crate) span: Span,
-    #[note("this expression has type {$ty}, of which only {$fields} can be accessed")]
+    #[note("this expression has type `{$ty}`, of which only {$fields} can be accessed")]
     pub(crate) note: Span,
     pub(crate) ty: Ty<'tcx>,
     pub(crate) fields: DiagSymbolList,
+}
+
+#[derive(Diagnostic)]
+#[diag("field{$fields_plural} {$fields} cannot be viewed from type `{$ty}`")]
+pub(crate) struct InvalidViewedFieldSet<'tcx> {
+    pub(crate) fields: DiagSymbolList<Ident>,
+    pub(crate) ty: Ty<'tcx>,
+    #[primary_span]
+    pub(crate) span: Span,
+    #[note("this expression has type `{$ty}`, which does not have such field{$fields_plural}")]
+    pub(crate) base_span: Span,
+    pub(crate) fields_plural: &'static str,
 }

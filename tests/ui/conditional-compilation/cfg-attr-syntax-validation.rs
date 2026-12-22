@@ -60,6 +60,15 @@ generate_s10!(concat!("nonexistent"));
 //~^ NOTE in this expansion of generate_s10!
 
 fn main() {}
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_fymvsy6ig99a
 // Attribute cfg
+||||||| 8f1368f4836
+=======
+
+//@ reference: cfg.attr.syntax
+//@ reference: cfg.option-key-value
+//@ reference: cfg.option-name
+//@ reference: cfg.syntax
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

@@ -17,6 +17,12 @@ pub enum Aligned2 { //~ ERROR: layout_of
     Zero = 0,
     One = 1,
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_aibb2quva4mn
 // Attribute repr
+||||||| 8f1368f4836
+=======
+
+//@ reference: layout.repr.alignment.enum
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

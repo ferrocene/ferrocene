@@ -17,6 +17,12 @@ impl Struct {
 fn main() {
     Struct::new();
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_dd9xh3wdjudo
 // Attribute cfg_attr
+||||||| 8f1368f4836
+=======
+
+//@ reference: cfg.cfg_attr.behavior
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

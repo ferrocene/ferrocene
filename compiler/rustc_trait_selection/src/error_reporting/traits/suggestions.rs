@@ -1623,7 +1623,7 @@ impl<'a, 'tcx> TypeErrCtxt<'a, 'tcx> {
         // implied by wf, but also because that would possibly result in
         // erroneous errors later on.
         let InferOk { value: output, obligations: _ } =
-            self.at(&ObligationCause::dummy(), param_env).normalize(Unnormalized::new_wip(output));
+            self.normalize(&ObligationCause::dummy(), param_env, Unnormalized::new_wip(output));
 
         if output.is_ty_var() { None } else { Some((def_id_or_name, output, inputs)) }
     }
@@ -3962,15 +3962,17 @@ impl<'a, 'tcx> TypeErrCtxt<'a, 'tcx> {
             | ObligationCauseCode::HostEffectInExpr(item_def_id, span, ..)
                 if !span.is_dummy() =>
             {
-                if let ObligationCauseCode::WhereClauseInExpr(_, _, hir_id, pos) = &cause_code {
+                if let ObligationCauseCode::WhereClauseInExpr(_, _, hir_id, _) = &cause_code {
                     if let Node::Expr(expr) = tcx.parent_hir_node(*hir_id)
                         && let hir::ExprKind::Call(_, args) = expr.kind
-                        && let Some(expr) = args.get(*pos)
+                        && let Some(expr) =
+                            args.iter().find(|arg| Some(arg.span) == err.span.primary_span())
                     {
                         suggest_remove_deref(err, &expr);
                     } else if let Node::Expr(expr) = self.tcx.hir_node(*hir_id)
                         && let hir::ExprKind::MethodCall(_, _, args, _) = expr.kind
-                        && let Some(expr) = args.get(*pos)
+                        && let Some(expr) =
+                            args.iter().find(|arg| Some(arg.span) == err.span.primary_span())
                     {
                         suggest_remove_deref(err, &expr);
                     }
@@ -5066,9 +5068,11 @@ impl<'a, 'tcx> TypeErrCtxt<'a, 'tcx> {
                 [trait_pred.self_ty()],
             )
         });
-        let InferOk { value: projection_ty, .. } = self
-            .at(&obligation.cause, obligation.param_env)
-            .normalize(Unnormalized::new_wip(projection_ty));
+        let InferOk { value: projection_ty, .. } = self.normalize(
+            &obligation.cause,
+            obligation.param_env,
+            Unnormalized::new_wip(projection_ty),
+        );
 
         debug!(
             normalized_projection_type = ?self.deeply_resolve_ignoring_regions(projection_ty)
@@ -5556,7 +5560,7 @@ impl<'a, 'tcx> TypeErrCtxt<'a, 'tcx> {
             // Extract `<U as Deref>::Target` assoc type and check that it is `T`
             && let Some(deref_target_did) = tcx.lang_items().deref_target()
             && let projection = Ty::new_projection_from_args(tcx,ty::IsRigid::No, deref_target_did, tcx.mk_args(&[ty::GenericArg::from(found_ty)]))
-            && let InferOk { value: deref_target, obligations } = infcx.at(&ObligationCause::dummy(), param_env).normalize(Unnormalized::new_wip(projection))
+            && let InferOk { value: deref_target, obligations } = infcx.normalize(&ObligationCause::dummy(), param_env, Unnormalized::new_wip(projection))
             && obligations.iter().all(|obligation| infcx.predicate_must_hold_modulo_regions(obligation))
             && infcx.can_eq(param_env, deref_target, target_ty)
         {
@@ -6620,6 +6624,18 @@ impl<'a, 'tcx> TypeErrCtxt<'a, 'tcx> {
             }
             _ => {}
         };
+
+        // A function parameter that takes `T` by value needs `T: Sized`, so `T: ?Sized` would not
+        // help here.
+        if !self.tcx.features().unsized_fn_params()
+            && let Some(decl) = node.fn_decl()
+            && decl.inputs.iter().any(|ty| {
+                matches!(ty.kind, hir::TyKind::Path(hir::QPath::Resolved(None, path))
+                    if path.res == Res::Def(DefKind::TyParam, param.def_id.to_def_id()))
+            })
+        {
+            return;
+        }
 
         // Didn't add an indirection suggestion, so add a general suggestion to relax `Sized`.
         let (span, separator, open_paren_sp) =

@@ -52,6 +52,7 @@ fn main() {
     assert_eq!(mem::align_of::<AnotherAlign16>(), 16);
     assert_eq!(mem::size_of::<AnotherAlign16>(), 32);
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_aibb2quva4mn
 // Attribute repr
@@ -61,3 +62,9 @@ fn main() {
 //
 // ferrocene-annotations: fls_xc1hof4qbf6p
 // Enum Type Representation
+||||||| 8f1368f4836
+=======
+
+//@ reference: layout.repr.alignment.align
+//@ reference: layout.repr.alignment.enum
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

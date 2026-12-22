@@ -40,16 +40,28 @@ use crate::core::builder::{
 };
 use crate::core::compiler::Compiler;
 use crate::core::config::TargetSelection;
+<<<<<<< ferrocene/main
 use crate::core::config::flags::{
     FerroceneCoverageFor, Subcommand, get_completion, top_level_help,
 };
+||||||| 8f1368f4836
+use crate::core::config::flags::{Subcommand, get_completion, top_level_help};
+=======
+use crate::core::config::flags::{Subcommand, get_completion, top_level_help};
+use crate::core::debuggers;
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
 use crate::core::session::{CLang, Mode};
+<<<<<<< ferrocene/main
 use crate::core::{android, debuggers};
 use crate::ferrocene::code_coverage::{instrument_coverage, measure_coverage};
 use crate::ferrocene::doc::code_coverage::AllCoverageReports;
 use crate::ferrocene::secret_sauce::SecretSauceArtifacts;
 use crate::ferrocene::test_variants::{TestCondition, TestVariant};
 use crate::ferrocene::tool::SymbolReport;
+||||||| 8f1368f4836
+use crate::core::{android, debuggers};
+=======
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
 use crate::utils::build_stamp::{self, BuildStamp};
 use crate::utils::exec::{BootstrapCommand, command};
 use crate::utils::helpers::{
@@ -2825,21 +2837,12 @@ Please disable assertions with `rust.debug-assertions = false`.
             builder.config.python.as_ref().expect("python is required for running rustdoc tests"),
         );
 
-        // Discover and set some flags related to running tests on Android targets.
-        let android = android::discover_android(builder, target);
-        if let Some(android::Android { adb_path, adb_test_dir, android_cross_path }) = &android {
-            cmd.arg("--adb-path").arg(adb_path);
-            cmd.arg("--adb-test-dir").arg(adb_test_dir);
-            cmd.arg("--android-cross-path").arg(android_cross_path);
-        }
-
         if mode == CompiletestMode::Debuginfo {
             if let Some(debuggers::Cdb { cdb }) = debuggers::discover_cdb(target) {
                 cmd.arg("--cdb").arg(cdb);
             }
 
-            if let Some(debuggers::Gdb { gdb }) = debuggers::discover_gdb(builder, android.as_ref())
-            {
+            if let Some(debuggers::Gdb { gdb }) = debuggers::discover_gdb(builder) {
                 cmd.arg("--gdb").arg(gdb);
             }
 

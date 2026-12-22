@@ -24,6 +24,12 @@ pub unsafe extern "rust-cold" fn rust_cold() {
 }
 
 fn main() {}
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_sd6rumpeb355
 // Attribute naked
+||||||| 8f1368f4836
+=======
+
+//@ reference: attributes.codegen.naked.abi
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

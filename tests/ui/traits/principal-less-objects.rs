@@ -40,6 +40,12 @@ fn main() {
     }
     assert_eq!(c.load(Ordering::Relaxed), 1);
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_qa98qdi42orq
 // Trait Object Types
+||||||| 8f1368f4836
+=======
+
+//@ reference: layout.trait-object
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

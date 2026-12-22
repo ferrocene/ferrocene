@@ -22,5 +22,15 @@ pub fn main() {
     if ! cfg!(not(FALSE)) { panic!() }
     if ! cfg!(all(not(FALSE), foo, qux="foo")) { panic!() }
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: um_rustc_cfg
+||||||| 8f1368f4836
+=======
+
+//@ reference: cfg.macro
+//@ reference: cfg.options.other
+//@ reference: cfg.predicate-all
+//@ reference: cfg.predicate-not
+//@ reference: cfg.predicate-option
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

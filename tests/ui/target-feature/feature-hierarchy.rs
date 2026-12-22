@@ -93,5 +93,13 @@ fn check_hvxv66_implies_hvx_and_zreg() {
     assert!(cfg!(target_feature = "zreg"));
     assert!(cfg!(not(target_feature = "hvxv67")));
 }
+<<<<<<< ferrocene/main
 
 // ferrocene-annotations: um_rustc_C_target_feature
+||||||| 8f1368f4836
+=======
+
+//@ reference: attributes.codegen.target_feature.aarch64
+//@ reference: cfg.option-key-uniqueness
+//@ reference: cfg.target_feature.def
+>>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

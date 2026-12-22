@@ -47,7 +47,6 @@ fn closure() {
     };
     drop(c1);
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_7wpgnp4kjq82
 // Rest Patterns
@@ -63,8 +62,5 @@ fn closure() {
 //
 // ferrocene-annotations: fls_urbr5rg9206v
 // Tuple Patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.ident.binding.mixed
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

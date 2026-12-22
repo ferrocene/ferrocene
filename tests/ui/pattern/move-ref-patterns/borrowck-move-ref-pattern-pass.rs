@@ -29,7 +29,6 @@ fn tuple() {
     drop(tup.2);
     let (_x0, _, _, ..) = tup;
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_57ic33pwdvp3
 // Slice Pattern Matching
@@ -42,8 +41,5 @@ fn tuple() {
 //
 // ferrocene-annotations: fls_qfsfnql1t7m
 // Underscore Patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.ident.binding.mixed
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

@@ -164,14 +164,10 @@ mod signed {
         m!(0, ..VAL_1 | VAL_2..); //~ ERROR non-exhaustive patterns
     }
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_2krxnq8q9ef1
 // Literal Patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.range.refutable
 //@ reference: patterns.range.refutable-char
 //@ reference: patterns.range.refutable-integer
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

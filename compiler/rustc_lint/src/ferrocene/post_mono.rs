@@ -412,7 +412,7 @@ impl<'a, 'tcx> LintPostMono<'a, 'tcx> {
                 {
                     debug!("found function item {fn_item:?}");
                     instance = self.monomorphize_instance(
-                        *fn_item,
+                        fn_item,
                         fn_args.no_bound_vars().unwrap(),
                         span,
                     );

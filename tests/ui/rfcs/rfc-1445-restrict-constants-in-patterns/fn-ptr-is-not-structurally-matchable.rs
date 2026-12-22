@@ -131,12 +131,8 @@ fn main() {
     // Final count must be 10 now if all
     assert_eq!(count, 10);
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_xztr1kebz8bo
 // Function Pointer Types
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.const.exhaustive
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

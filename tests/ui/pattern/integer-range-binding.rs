@@ -6,7 +6,6 @@ fn main() {
     let -128..=127 = 0i8;
     let '\u{0000}'..='\u{10FFFF}' = 'v';
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_azzf1llv3wf
 // Literal Pattern Matching
@@ -19,8 +18,5 @@ fn main() {
 //
 // ferrocene-annotations: fls_6tl1fx99yn6c
 // Range Patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.range.refutable
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

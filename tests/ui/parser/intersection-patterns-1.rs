@@ -34,12 +34,8 @@ fn main() {
         _ => {}
     }
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_7bxv8lybxm18
 // Identifier Patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.ident.syntax
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

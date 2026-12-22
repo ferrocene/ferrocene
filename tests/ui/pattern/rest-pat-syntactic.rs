@@ -64,7 +64,6 @@ fn rest_patterns() {
         => {}
     }
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_vnai6ag4qrdb
 // Identifier Pattern Matching
@@ -98,8 +97,5 @@ fn rest_patterns() {
 //
 // ferrocene-annotations: fls_vlrto778v49m
 // Tuple Struct Patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.rest.syntax
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

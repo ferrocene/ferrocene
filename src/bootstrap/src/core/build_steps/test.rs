@@ -3570,17 +3570,9 @@ impl CommandLineStep for CrateLibrustc {
 /// Given a `cargo test` subcommand, add the appropriate flags and run it.
 ///
 /// Returns whether the test succeeded.
-<<<<<<< ferrocene/release/1.102
 // ferrocene change: changed privacy to pub(crate)
 pub(crate) fn run_cargo_test<'a>(
-    mut cargo: builder::Cargo,
-||||||| 1a70eb840fb
-fn run_cargo_test<'a>(
-    mut cargo: builder::Cargo,
-=======
-fn run_cargo_test<'a>(
     cargo: builder::Cargo,
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream
     libtest_args: &[&str],
     crates: &[String],
     description: impl Into<Option<&'a str>>,

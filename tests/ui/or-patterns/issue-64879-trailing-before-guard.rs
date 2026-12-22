@@ -16,15 +16,11 @@ fn main() {
         _ => {}
     }
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_d44aflefat88
 // Path Pattern Matching
 //
 // ferrocene-annotations: fls_uloyjbaso8pz
 // Path Patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.syntax
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

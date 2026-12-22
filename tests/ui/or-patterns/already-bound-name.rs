@@ -41,7 +41,6 @@ fn main() {
     //~^ ERROR identifier `a` is bound more than once in the same pattern
     //~| ERROR identifier `a` is bound more than once in the same pattern
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_k64tfywtn0g8
 // Tuple Expressions
@@ -57,8 +56,5 @@ fn main() {
 //
 // ferrocene-annotations: fls_qfsfnql1t7m
 // Wildcard Patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.ident.unique
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

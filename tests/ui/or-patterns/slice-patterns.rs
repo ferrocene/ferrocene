@@ -49,15 +49,11 @@ fn main() {
     // path 4
     assert_eq!(test(&foo[4..]), MatchArm::Wild);
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_57ic33pwdvp3
 // Slice Pattern Matching
 //
 // ferrocene-annotations: fls_qte70mgzpras
 // Slice Patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.behavior.nested-or-patterns
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

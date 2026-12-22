@@ -26,16 +26,12 @@ fn main() {
         None => {},
     };
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_e5td0fa92fay
 // Match Expressions
 // ferrocene-annotations: fls_142vncdktbin
 // Reference Types
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.ident.binding.nested-references
 //@ reference: patterns.ident.binding.ref
 //@ reference: patterns.ident.binding.ref-mut
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

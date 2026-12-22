@@ -19,16 +19,12 @@ fn main() {
     if let ::NUM1 ..= ::m::NUM2 = 11 {} else { panic!() }
     if let -13 ..= -10 = 12 { panic!() } else {}
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_fyskeih6twyb
 // Range pattern matching
 //
 // ferrocene-annotations: fls_6tl1fx99yn6c
 // Range patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.range.bound
 //@ reference: patterns.range.edition2021
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

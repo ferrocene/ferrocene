@@ -15,15 +15,11 @@ pub fn main() {
         _ => panic!("should match range with inferred end type")
     }
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_fyskeih6twyb
 // Range pattern matching
 //
 // ferrocene-annotations: fls_6tl1fx99yn6c
 // Range patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.range.type
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

@@ -55,7 +55,6 @@ fn main() {
     let STATIC = doesnt_matter; //~ ERROR let bindings cannot shadow statics
     let function = doesnt_matter; // OK, `function` is a fresh binding
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_nruvg0es3kx7
 // Record Struct Patterns
@@ -65,9 +64,6 @@ fn main() {
 //
 // ferrocene-annotations: fls_7dbd5t2750ce
 // Struct Patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.ident.precedent
 //@ reference: patterns.path.unqualified
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

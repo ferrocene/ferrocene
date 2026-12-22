@@ -23,7 +23,6 @@ fn main() {
     let (Ok([Ok((Ok(ref a) | Err(a),)) | Err(a)]) | Err(a)) = Err(&1);
     //~^ ERROR variable `a` is bound inconsistently
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_vnai6ag4qrdb
 // Identifier Pattern Matching
@@ -36,8 +35,5 @@ fn main() {
 //
 // ferrocene-annotations: fls_d2sc9hl3v0mk
 // Reference Patterns
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.constraints.pattern
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

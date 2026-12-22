@@ -15,7 +15,6 @@ fn main() {
         _ => { }
     }
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_ixjc5jaamx84
 // Constants
@@ -28,8 +27,5 @@ fn main() {
 //
 // ferrocene-annotations: fls_9ucqbbd0s2yo
 // Struct Types
-||||||| 1a70eb840fb
-=======
 
 //@ reference: patterns.const.aggregate
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

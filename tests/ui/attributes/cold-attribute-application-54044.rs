@@ -12,12 +12,8 @@ fn main() {
     //~| WARN previously accepted
     5;
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_kpwbpp5hc00s
 // Attribute cold
-||||||| 8f1368f4836
-=======
 
 //@ reference: attributes.codegen.cold.allowed-positions
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

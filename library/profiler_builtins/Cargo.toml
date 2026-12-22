@@ -15,10 +15,4 @@ doc = false
 
 [build-dependencies]
 # Pinned so `cargo update` bumps don't cause breakage
-<<<<<<< ferrocene/main
-cc = "=1.2.0"
-||||||| 8f1368f4836
-cc = "=1.4.3"
-=======
 cc = "=1.14.0"
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

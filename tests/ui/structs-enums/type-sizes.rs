@@ -353,7 +353,6 @@ pub fn main() {
     let v = ReorderEndNiche { a: EndNiche8([0; 7], false), b: MiddleNiche4(0, 0, false, 0) };
     assert!(ptr::from_ref(&v.a).addr() > ptr::from_ref(&v.b).addr());
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_szibmtfv117b
 // Enum Types
@@ -366,10 +365,7 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_rjxpof29a3nl
 // Struct Type Representation
-||||||| 8f1368f4836
-=======
 
 //@ reference: layout.primitive.size
 //@ reference: layout.repr.rust.enum-empty-zst
 //@ reference: layout.repr.rust.enum-struct-like-zst
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

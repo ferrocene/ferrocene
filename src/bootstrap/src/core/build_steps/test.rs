@@ -40,28 +40,16 @@ use crate::core::builder::{
 };
 use crate::core::compiler::Compiler;
 use crate::core::config::TargetSelection;
-<<<<<<< ferrocene/main
 use crate::core::config::flags::{
     FerroceneCoverageFor, Subcommand, get_completion, top_level_help,
 };
-||||||| 8f1368f4836
-use crate::core::config::flags::{Subcommand, get_completion, top_level_help};
-=======
-use crate::core::config::flags::{Subcommand, get_completion, top_level_help};
 use crate::core::debuggers;
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
 use crate::core::session::{CLang, Mode};
-<<<<<<< ferrocene/main
-use crate::core::{android, debuggers};
 use crate::ferrocene::code_coverage::{instrument_coverage, measure_coverage};
 use crate::ferrocene::doc::code_coverage::AllCoverageReports;
 use crate::ferrocene::secret_sauce::SecretSauceArtifacts;
 use crate::ferrocene::test_variants::{TestCondition, TestVariant};
 use crate::ferrocene::tool::SymbolReport;
-||||||| 8f1368f4836
-use crate::core::{android, debuggers};
-=======
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream
 use crate::utils::build_stamp::{self, BuildStamp};
 use crate::utils::exec::{BootstrapCommand, command};
 use crate::utils::helpers::{

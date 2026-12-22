@@ -50,13 +50,9 @@ fn main() {
     is_show::<Complex>();
     is_show::<KeyValue>();
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: um_rustc_cfg
-||||||| 8f1368f4836
-=======
 
 //@ reference: cfg.cfg_attr.behavior
 //@ reference: cfg.cfg_attr.intro
 //@ reference: cfg.cfg_attr.syntax
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

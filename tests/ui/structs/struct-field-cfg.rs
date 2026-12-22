@@ -16,12 +16,8 @@ fn main() {
     let Foo { present: (), #[cfg(true)] absent: () } = foo;
     //~^ ERROR struct `Foo` does not have a field named `absent`
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_fymvsy6ig99a
 // Attribute cfg
-||||||| 8f1368f4836
-=======
 
 //@ reference: cfg.attr.allowed-positions
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

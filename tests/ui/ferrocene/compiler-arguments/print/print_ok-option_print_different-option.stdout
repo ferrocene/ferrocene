@@ -296,6 +296,7 @@ wasm32-wasip1
 wasm32-wasip1-threads
 wasm32-wasip2
 wasm32-wasip3
+wasm32-webp2
 wasm32v1-none
 wasm64-unknown-emscripten
 wasm64-unknown-unknown

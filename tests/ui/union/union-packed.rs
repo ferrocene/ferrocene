@@ -169,7 +169,6 @@ mod hybrid {
         assert_eq!(size_of::<S2C>(), 6);
     }
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_uj0kpjwyld60
 // Array Types
@@ -194,12 +193,9 @@ mod hybrid {
 //
 // ferrocene-annotations: fls_rjxpof29a3nl
 // Struct Type Representation
-||||||| 8f1368f4836
-=======
 
 //@ reference: layout.repr.align-packed
 //@ reference: layout.repr.alignment.intro
 //@ reference: layout.repr.alignment.packed
 //@ reference: layout.repr.alignment.packed-fields
 //@ reference: layout.repr.alignment.packed-padding
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

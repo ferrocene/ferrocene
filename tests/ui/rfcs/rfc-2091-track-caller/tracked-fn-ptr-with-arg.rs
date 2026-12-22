@@ -60,12 +60,8 @@ fn main() {
     pass_to_ptr_call(<() as TrackedTrait>::trait_tracked_unit_default, ());
     pass_to_ptr_call(<() as BlanketTrackedTrait>::tracked_blanket, ());
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_xztr1kebz8bo
 // Function Pointer Types
-||||||| 8f1368f4836
-=======
 
 //@ reference: attributes.codegen.track_caller.decay
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

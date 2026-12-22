@@ -75,7 +75,6 @@ fn main() {
     0u8.default_tracked();
     0u8.blanket_tracked();
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_fk2m2irwpeof
 // Implementations
@@ -83,8 +82,5 @@ fn main() {
 // Associated Items
 // ferrocene-annotations: fls_qcb1n9c0e5hz
 // Functions
-||||||| 8f1368f4836
-=======
 
 //@ reference: attributes.codegen.track_caller.traits
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

@@ -54,13 +54,9 @@ struct BracketZero;
 struct BraceZero;
 
 fn main() {}
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_dd9xh3wdjudo
 // Attribute cfg_attr
-||||||| 8f1368f4836
-=======
 
 //@ reference: cfg.cfg_attr.attribute-list
 //@ reference: cfg.cfg_attr.syntax
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

@@ -59,7 +59,6 @@ fn main() {
     let boxed: Box<dyn Tracked> = Box::new(());
     boxed.track_caller_through_self(line!(), 11);
 }
-<<<<<<< ferrocene/main
 
 // ferrocene-annotations: fls_l21tjqjkkaa0
 // Associated Items
@@ -67,9 +66,6 @@ fn main() {
 // Traits
 // ferrocene-annotations: fls_qcb1n9c0e5hz
 // Functions
-||||||| 8f1368f4836
-=======
 
 //@ reference: attributes.codegen.track_caller.decay
 //@ reference: attributes.codegen.track_caller.traits
->>>>>>> rust-lang/rust/HEAD--generated-by-pull-upstream

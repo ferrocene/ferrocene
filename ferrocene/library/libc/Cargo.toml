@@ -1,6 +1,6 @@
 [package]
 name = "libc"
-version = "0.2.191"
+version = "0.2.192"
 keywords = ["libc", "ffi", "bindings", "operating", "system"]
 categories = ["external-ffi-bindings", "no-std", "os"]
 include = [
@@ -93,6 +93,7 @@ targets = [
     "wasm32-unknown-unknown",
     "wasm32-wasip1",
     "wasm32-wasip2",
+    "wasm32-wasip3",
     "x86_64-fortanix-unknown-sgx",
     "x86_64-linux-android",
     "x86_64-unknown-fuchsia",
@@ -106,8 +107,9 @@ targets = [
     "aarch64-unknown-hermit",
     "aarch64-unknown-illumos",
     "aarch64-unknown-netbsd",
-    "aarch64-unknown-qnx",
     "aarch64-unknown-openbsd",
+    "aarch64-unknown-qnx",
+    "aarch64-unknown-qtee",
     "aarch64-unknown-redox",
     "aarch64-wrs-vxworks",
     "aarch64_be-unknown-linux-gnu",
@@ -115,6 +117,7 @@ targets = [
     "armebv7r-none-eabi",
     "armebv7r-none-eabihf",
     "armv7-linux-androideabi",
+    "armv7-unknown-linux-uclibceabihf",
     "armv7-wrs-vxworks-eabihf",
     "armv7r-none-eabi",
     "armv7r-none-eabihf",
@@ -161,7 +164,7 @@ targets = [
     "thumbv7em-none-eabi",
     "thumbv7em-none-eabihf",
     "thumbv7m-none-eabi",
-    "wasm32-wasip3",
+    "wasm64-unknown-emscripten",
     "x86_64-apple-ios",
     "x86_64-pc-cygwin",
     "x86_64-unknown-dragonfly",

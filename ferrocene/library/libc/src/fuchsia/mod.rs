@@ -2632,7 +2632,7 @@ pub const SA_NOCLDSTOP: c_int = 0x00000001;
 
 pub const EPOLL_CLOEXEC: c_int = 0x80000;
 
-pub const EFD_CLOEXEC: c_int = 0x80000;
+pub const EFD_CLOEXEC: c_int = crate::O_CLOEXEC;
 
 pub const BUFSIZ: c_uint = 1024;
 pub const TMP_MAX: c_uint = 10000;
@@ -3711,6 +3711,7 @@ extern "C" {
     pub fn time(time: *mut time_t) -> time_t;
     pub fn gmtime(time_p: *const time_t) -> *mut tm;
     pub fn localtime(time_p: *const time_t) -> *mut tm;
+    pub fn tzset();
 
     pub fn mknod(pathname: *const c_char, mode: mode_t, dev: crate::dev_t) -> c_int;
     pub fn uname(buf: *mut crate::utsname) -> c_int;

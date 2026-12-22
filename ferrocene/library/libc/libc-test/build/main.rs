@@ -50,6 +50,21 @@ fn do_cc(t: &Target) {
     {
         cc::Build::new().file("src/sigrt.c").compile("sigrt");
     }
+    if (t.linux() && !t.wali())
+        || t.android()
+        || t.apple()
+        || t.dragonfly()
+        || t.emscripten()
+        || t.freebsd()
+        || t.illumos()
+        || t.netbsd()
+        || t.openbsd()
+        || t.solaris()
+    {
+        cc::Build::new()
+            .file("src/icmp6_filter.c")
+            .compile("icmp6_filter");
+    }
 }
 
 fn do_ctest(t: &Target) {
@@ -91,6 +106,11 @@ fn ctest_cfg() -> ctest::TestGenerator {
     // __uint128 is not declared in C, but is an alias we export.
     // FIXME(1.0): These aliases will eventually be removed.
     cfg.skip_alias(|ty| ty.ident() == "__uint128");
+
+    if env::var("LIBC_CI_ZBUILD_STD").is_ok() {
+        *cfg.expansion_cargo_args_mut() = vec!["-Zbuild-std=core,std".into()];
+    }
+    cfg.crate_name("libc".into());
 
     cfg
 }
@@ -193,6 +213,7 @@ fn test_apple(t: &Target) {
         "netinet/ip.h",
         "netinet/tcp.h",
         "netinet/udp.h",
+        "netinet/icmp6.h",
         "netinet6/scope6_var.h",
         (macos, "netinet6/in6_var.h"),
         "os/clock.h",
@@ -395,7 +416,7 @@ fn test_apple(t: &Target) {
         _ => false,
     });
 
-    ctest::generate_test(&mut cfg, "../src/lib.rs", "ctest_output.rs").unwrap();
+    cfg.build_test("../src/lib.rs", "ctest_output.rs");
 }
 
 fn test_openbsd(t: &Target) {
@@ -405,6 +426,7 @@ fn test_openbsd(t: &Target) {
     cfg.flag("-Wno-deprecated-declarations");
 
     let x86_64 = t.x86_64();
+    let openbsd = VERSIONS.openbsd.unwrap();
 
     headers!(
         cfg,
@@ -439,6 +461,7 @@ fn test_openbsd(t: &Target) {
         "netinet/ip.h",
         "netinet/tcp.h",
         "netinet/udp.h",
+        "netinet/icmp6.h",
         "net/bpf.h",
         "regex.h",
         "resolv.h",
@@ -455,6 +478,7 @@ fn test_openbsd(t: &Target) {
         "sys/mman.h",
         "sys/param.h",
         "sys/resource.h",
+        "sys/sched.h",
         "sys/shm.h",
         "sys/socket.h",
         "sys/time.h",
@@ -493,6 +517,9 @@ fn test_openbsd(t: &Target) {
         "sys/param.h",
         "sys/auxv.h",
         "paths.h",
+        "uvm/uvmexp.h",
+        "sys/select.h",
+        "netinet/if_ether.h",
     );
 
     cfg.rename_type(|ty| match ty {
@@ -569,6 +596,9 @@ fn test_openbsd(t: &Target) {
             // https://marc.info/?l=openbsd-cvs&m=170239504300386
             "syscall" => true,
 
+            // Added in OpenBSD 8.0
+            "getexecpath" => openbsd < (8, 0),
+
             _ => false,
         }
     });
@@ -615,7 +645,7 @@ fn test_openbsd(t: &Target) {
         }
     });
 
-    ctest::generate_test(&mut cfg, "../src/lib.rs", "ctest_output.rs").unwrap();
+    cfg.build_test("../src/lib.rs", "ctest_output.rs");
 }
 
 fn test_cygwin(t: &Target) {
@@ -790,7 +820,7 @@ fn test_cygwin(t: &Target) {
         }
     });
 
-    ctest::generate_test(&mut cfg, "../src/lib.rs", "ctest_output.rs").unwrap();
+    cfg.build_test("../src/lib.rs", "ctest_output.rs");
 }
 
 fn test_windows(t: &Target) {
@@ -932,7 +962,7 @@ fn test_windows(t: &Target) {
         }
     });
 
-    ctest::generate_test(&mut cfg, "../src/lib.rs", "ctest_output.rs").unwrap();
+    cfg.build_test("../src/lib.rs", "ctest_output.rs");
 }
 
 fn test_redox(t: &Target) {
@@ -951,7 +981,9 @@ fn test_redox(t: &Target) {
         "fnmatch.h",
         "grp.h",
         "limits.h",
+        "link.h",
         "locale.h",
+        "net/if.h",
         "netdb.h",
         "netinet/in.h",
         "netinet/ip.h",
@@ -983,7 +1015,7 @@ fn test_redox(t: &Target) {
         "wchar.h",
     );
 
-    ctest::generate_test(&mut cfg, "../src/lib.rs", "ctest_output.rs").unwrap();
+    cfg.build_test("../src/lib.rs", "ctest_output.rs");
 }
 
 fn test_solarish(t: &Target) {
@@ -1035,6 +1067,8 @@ fn test_solarish(t: &Target) {
         "netinet/ip.h",
         "netinet/tcp.h",
         "netinet/udp.h",
+        "netinet/icmp6.h",
+        "paths.h",
         "poll.h",
         "port.h",
         "pthread.h",
@@ -1286,7 +1320,7 @@ fn test_solarish(t: &Target) {
         }
     });
 
-    ctest::generate_test(&mut cfg, "../src/lib.rs", "ctest_output.rs").unwrap();
+    cfg.build_test("../src/lib.rs", "ctest_output.rs");
 }
 
 fn test_netbsd(t: &Target) {
@@ -1338,6 +1372,7 @@ fn test_netbsd(t: &Target) {
         "netinet/ip.h",
         "netinet/tcp.h",
         "netinet/udp.h",
+        "netinet/icmp6.h",
         "poll.h",
         "pthread.h",
         "pwd.h",
@@ -1489,6 +1524,9 @@ fn test_netbsd(t: &Target) {
             // the futex syscall takes `int` ops.
             "FUTEX_CMD_MASK" => true,
 
+            // Added in NetBSD 11.
+            "MFD_CLOEXEC" | "MFD_ALLOW_SEALING" | "MFD_CLOFORK" => VERSIONS.netbsd < Some((11, 0)),
+
             _ => false,
         }
     });
@@ -1502,6 +1540,9 @@ fn test_netbsd(t: &Target) {
             "qsort_r" => true,
 
             "eventfd" | "eventfd_read" | "eventfd_write" if netbsd9 => true,
+
+            // Added in NetBSD 11.
+            "memfd_create" => VERSIONS.netbsd < Some((11, 0)),
 
             _ => false,
         }
@@ -1598,7 +1639,7 @@ fn test_netbsd(t: &Target) {
         });
     }
 
-    ctest::generate_test(&mut cfg, "../src/lib.rs", "ctest_output.rs").unwrap();
+    cfg.build_test("../src/lib.rs", "ctest_output.rs");
 }
 
 fn test_dragonflybsd(t: &Target) {
@@ -1640,6 +1681,7 @@ fn test_dragonflybsd(t: &Target) {
         "netinet/ip.h",
         "netinet/tcp.h",
         "netinet/udp.h",
+        "netinet/icmp6.h",
         "paths.h",
         "poll.h",
         "pthread.h",
@@ -1917,12 +1959,12 @@ fn test_dragonflybsd(t: &Target) {
         }
     });
 
-    ctest::generate_test(&mut cfg, "../src/lib.rs", "ctest_output.rs").unwrap();
+    cfg.build_test("../src/lib.rs", "ctest_output.rs");
 }
 
 fn test_wasi(t: &Target) {
     assert!(t.wasi());
-    let p2 = t.wasip2();
+    let p1 = t.wasip1();
     let wasi_sdk = VERSIONS.wasi_sdk.unwrap();
 
     let mut cfg = ctest_cfg();
@@ -1939,9 +1981,9 @@ fn test_wasi(t: &Target) {
         "limits.h",
         "locale.h",
         "malloc.h",
-        (p2, "netdb.h"),
-        (p2, "netinet/in.h"),
-        (p2, "netinet/tcp.h"),
+        (!p1, "netdb.h"),
+        (!p1, "netinet/in.h"),
+        (!p1, "netinet/tcp.h"),
         "poll.h",
         "pthread.h",
         "sched.h",
@@ -2029,7 +2071,7 @@ fn test_wasi(t: &Target) {
     // doesn't support sizeof.
     cfg.skip_struct_field(|s, field| s.ident() == "dirent" && field.ident() == "d_name");
 
-    ctest::generate_test(&mut cfg, "../src/lib.rs", "ctest_output.rs").unwrap();
+    cfg.build_test("../src/lib.rs", "ctest_output.rs");
 }
 
 fn test_android(t: &Target) {
@@ -2040,6 +2082,7 @@ fn test_android(t: &Target) {
     // API surface (see `Versions`). Detection is required, so unwrap and let a
     // toolchain we can't read fail loudly rather than silently skip every test.
     let android = VERSIONS.android.unwrap();
+    let kernel = VERSIONS.linux.unwrap();
 
     let mut cfg = ctest_cfg();
     cfg.define("_GNU_SOURCE", None);
@@ -2076,6 +2119,7 @@ fn test_android(t: &Target) {
         "netinet/ip.h",
         "netinet/tcp.h",
         "netinet/udp.h",
+        "netinet/icmp6.h",
         "netpacket/packet.h",
         "poll.h",
         "pthread.h",
@@ -2251,6 +2295,8 @@ fn test_android(t: &Target) {
 
     cfg.skip_struct(move |struct_| {
         match struct_.ident() {
+            "procmap_query" => kernel < (6, 11),
+
             // These are tested as part of the linux_fcntl tests since there are
             // header conflicts when including them with all the other structs.
             "termios2" => true,
@@ -2275,6 +2321,9 @@ fn test_android(t: &Target) {
 
     cfg.skip_const(move |constant| {
         match constant.ident() {
+            "PAGE_IS_SOFT_DIRTY" => kernel < (6, 8),
+            n if n.starts_with("PROCMAP_QUERY") => kernel < (6, 11),
+
             // The IPV6 constants are tested in the `linux_ipv6.rs` tests:
             | "IPV6_FLOWINFO"
             | "IPV6_FLOWLABEL_MGR"
@@ -2536,7 +2585,7 @@ fn test_android(t: &Target) {
         }
     });
 
-    ctest::generate_test(&mut cfg, "../src/lib.rs", "ctest_output.rs").unwrap();
+    cfg.build_test("../src/lib.rs", "ctest_output.rs");
 
     test_linux_like_apis(t);
 }
@@ -2608,6 +2657,7 @@ fn test_freebsd(t: &Target) {
         "netinet/sctp.h",
         "netinet/tcp.h",
         "netinet/udp.h",
+        "netinet/icmp6.h",
         "netinet6/in6_var.h",
         "paths.h",
         "poll.h",
@@ -3180,6 +3230,10 @@ fn test_freebsd(t: &Target) {
             // happy...
             ("kinfo_proc", "ki_sparestrings") => true,
 
+            // FreeBSD 15.1 took `ki_reaper` and `ki_reapsubtree` from the spare space, which
+            // moved this field.
+            ("kinfo_proc", "ki_spareints") => freebsd >= (15, 1),
+
             // `__sem_base` is a private struct field
             ("semid_ds", "__sem_base") => true,
 
@@ -3224,7 +3278,7 @@ fn test_freebsd(t: &Target) {
     // FIXME(ctest): The original ctest bypassed this requirement somehow.
     cfg.rename_type(move |ty| (ty == "dot3Vendors").then_some(format!("enum {ty}")));
 
-    ctest::generate_test(&mut cfg, "../src/lib.rs", "ctest_output.rs").unwrap();
+    cfg.build_test("../src/lib.rs", "ctest_output.rs");
 }
 
 fn test_emscripten(t: &Target) {
@@ -3260,6 +3314,7 @@ fn test_emscripten(t: &Target) {
         "netinet/ip.h",
         "netinet/tcp.h",
         "netinet/udp.h",
+        "netinet/icmp6.h",
         "netpacket/packet.h",
         "poll.h",
         "pthread.h",
@@ -3492,7 +3547,7 @@ fn test_emscripten(t: &Target) {
         }
     });
 
-    ctest::generate_test(&mut cfg, "../src/lib.rs", "ctest_output.rs").unwrap();
+    cfg.build_test("../src/lib.rs", "ctest_output.rs");
 }
 
 fn test_neutrino(t: &Target) {
@@ -3562,6 +3617,7 @@ fn test_neutrino(t: &Target) {
         "sys/file.h",
         "sys/inotify.h",
         "sys/ioctl.h",
+        "sys/iomgr.h",
         "sys/ipc.h",
         "sys/mman.h",
         "sys/mount.h",
@@ -3776,7 +3832,7 @@ fn test_neutrino(t: &Target) {
 
     cfg.skip_static(move |static_| static_.ident() == "__dso_handle");
 
-    ctest::generate_test(&mut cfg, "../src/lib.rs", "ctest_output.rs").unwrap();
+    cfg.build_test("../src/lib.rs", "ctest_output.rs");
 }
 
 fn which_vxworks() -> Option<(u32, u32)> {
@@ -3927,7 +3983,7 @@ fn test_vxworks(t: &Target) {
     // Not defined in vxworks. Just a crate specific union type.
     cfg.skip_union(move |u| u.ident() == "sa_u_t");
 
-    ctest::generate_test(&mut cfg, "../src/lib.rs", "ctest_output.rs").unwrap();
+    cfg.build_test("../src/lib.rs", "ctest_output.rs");
 }
 
 fn config_gnu_bits(t: &Target, cfg: &mut ctest::TestGenerator) {
@@ -4113,6 +4169,7 @@ fn test_linux(t: &Target) {
         "netinet/ip.h",
         "netinet/tcp.h",
         "netinet/udp.h",
+        "netinet/icmp6.h",
         (gnu, "netiucv/iucv.h"),
         (l4re, "netpacket/packet.h"),
         "poll.h",
@@ -4217,6 +4274,7 @@ fn test_linux(t: &Target) {
             "linux/can/j1939.h",
             "linux/can/netlink.h",
             "linux/can/raw.h",
+            "linux/capability.h",
             "linux/cn_proc.h",
             "linux/connector.h",
             "linux/dccp.h",
@@ -4224,6 +4282,7 @@ fn test_linux(t: &Target) {
             "linux/falloc.h",
             "linux/filter.h",
             "linux/fs.h",
+            "linux/fsverity.h",
             "linux/futex.h",
             "linux/genetlink.h",
             "linux/if.h",
@@ -4242,6 +4301,7 @@ fn test_linux(t: &Target) {
             "linux/membarrier.h",
             "linux/mempolicy.h",
             "linux/mman.h",
+            "linux/mmc/ioctl.h",
             "linux/module.h",
             "linux/mount.h",
             "linux/net_tstamp.h",
@@ -4503,6 +4563,8 @@ fn test_linux(t: &Target) {
             "ptp_sys_offset_extended" if kernel < (6, 12) => true,
             "epoll_params" if old_musl => true,
             "epoll_params" => kernel < (6, 9),
+            "procmap_query" => kernel < (6, 11),
+            "page_region" | "pm_scan_arg" => kernel < (6, 7),
             "mnt_ns_info" => kernel < (6, 12),
 
             // FIXME(linux): Only requires >= 6.12 kernel headers, but including `uio.h` creates
@@ -4669,6 +4731,8 @@ fn test_linux(t: &Target) {
                 "SO_DETACH_REUSEPORT_BPF" if old_musl => return true,
                 // Since 1.2.3
                 "SO_BUSY_POLL_BUDGET" | "SO_PREFER_BUSY_POLL" if old_musl => return true,
+                // Since 1.2.4
+                "_SC_MINSIGSTKSZ" if old_musl => return true,
 
                 // FIXME(musl): value was updated in new musl
                 "RLIM_NLIMITS" => return true,
@@ -4830,9 +4894,6 @@ fn test_linux(t: &Target) {
             // so opt out of tests for constants which are different in later kernels.
             "NF_NETDEV_NUMHOOKS" | "RLIM_NLIMITS" | "NFT_MSG_MAX" if uclibc => true,
 
-            // DIFF(main): fixed in 1.0 with e9abac9ac2
-            "CLONE_CLEAR_SIGHAND" | "CLONE_INTO_CGROUP" => true,
-
             // Recent additions
             "RWF_NOAPPEND" => kernel < (6, 9),
             "RWF_ATOMIC" => kernel < (6, 11),
@@ -4895,6 +4956,12 @@ fn test_linux(t: &Target) {
             "SECCOMP_IOCTL_NOTIF_SET_FLAGS" => kernel < (6, 6),
 
             "EPIOCSPARAMS" | "EPIOCGPARAMS" => kernel < (6, 9),
+            "PAGEMAP_SCAN" => kernel < (6, 7),
+            "PAGE_IS_SOFT_DIRTY" => kernel < (6, 8),
+            "PAGE_IS_GUARD" => kernel < (6, 16),
+            "PAGE_IS_ACCESSED" => kernel < (7, 3),
+            n if n.starts_with("PAGE_IS_") || n.starts_with("PM_SCAN_") => kernel < (6, 7),
+            n if n.starts_with("PROCMAP_QUERY") => kernel < (6, 11),
             "MAP_DROPPABLE" => kernel < (6, 11),
             "SOF_TIMESTAMPING_OPT_RX_FILTER" => kernel < (6, 12),
 
@@ -5006,6 +5073,13 @@ fn test_linux(t: &Target) {
             "posix_spawn_file_actions_addclosefrom_np" if gnu && sparc64 => true,
             // Needs glibc 2.35 or later.
             "posix_spawn_file_actions_addtcsetpgrp_np" if gnu && sparc64 => true,
+            // Needs glibc 2.36 or later.
+            "fsconfig" | "fsmount" | "fsopen" | "fspick" | "mount_setattr" | "move_mount"
+            | "open_tree"
+                if gnu && versions.glibc.unwrap() < (2, 36) =>
+            {
+                true
+            }
             // Needs glibc 2.42 or later.
             "pthread_gettid_np" if gnu && versions.glibc.unwrap() < (2, 42) => true,
 
@@ -5014,6 +5088,9 @@ fn test_linux(t: &Target) {
 
             // FIXME(linux): It now takes c_void instead of timezone since glibc 2.31.
             "gettimeofday" if gnu => true,
+
+            // Exported, but the C library headers have no prototype.
+            "capget" | "capset" => true,
 
             // These are all implemented as static inline functions in uclibc, so
             // they cannot be linked against.
@@ -5179,6 +5256,9 @@ fn test_linux(t: &Target) {
             ("iwreq", "ifr_ifrn") => true,
             // the `key` field is a zero-sized array
             ("iw_encode_ext", "key") => true,
+            // the `digest` field is a zero-sized array
+            ("fsverity_digest", "digest") => true,
+            ("fsverity_formatted_digest", "digest") => true,
             // the `tcpi_snd_rcv_wscale` map two bitfield fields stored in a u8
             ("tcp_info", "tcpi_snd_rcv_wscale") => true,
             // the `tcpi_delivery_fastopen_bitfields` map two bitfield fields stored in a u8
@@ -5213,6 +5293,7 @@ fn test_linux(t: &Target) {
             ("utmpx", "ut_session") if musl => true,
             // `frames` is a flexible array member
             ("bcm_msg_head", "frames") => true,
+            ("mmc_ioc_multi_cmd", "cmds") => true,
             // FAM
             ("af_alg_iv", "iv") => true,
             ("file_handle", "f_handle") if musl || uclibc => true,
@@ -5246,6 +5327,9 @@ fn test_linux(t: &Target) {
         "fanotify_event_info_fid" => true,
         "cmsghdr" => true,
         "bcm_msg_head" => true,
+        "fsverity_digest" => true,
+        "fsverity_formatted_digest" => true,
+        "mmc_ioc_multi_cmd" => true,
 
         // FIXME(linux): the call ABI of max_align_t is incorrect on these platforms:
         "max_align_t" if x86_32 => true,
@@ -5290,7 +5374,7 @@ fn test_linux(t: &Target) {
         }
     }
 
-    ctest::generate_test(&mut cfg, "../src/lib.rs", "ctest_output.rs").unwrap();
+    cfg.build_test("../src/lib.rs", "ctest_output.rs");
 
     if !l4re {
         test_linux_like_apis(t);
@@ -5321,7 +5405,7 @@ fn test_linux_like_apis(t: &Target) {
             .skip_union(|_| true)
             .skip_fn(|function| function.ident() != "strerror_r");
 
-        ctest::generate_test(&mut cfg, "../src/lib.rs", "linux_strerror_r.rs").unwrap();
+        cfg.build_test("../src/lib.rs", "linux_strerror_r.rs");
     }
 
     let mut cfg = ctest_cfg();
@@ -5351,7 +5435,7 @@ fn test_linux_like_apis(t: &Target) {
             cfg.header("linux/fcntl.h");
         }
 
-        ctest::generate_test(&mut cfg, "../src/lib.rs", "linux_fcntl.rs").unwrap();
+        cfg.build_test("../src/lib.rs", "linux_fcntl.rs");
     }
 
     let mut cfg = ctest_cfg();
@@ -5376,7 +5460,7 @@ fn test_linux_like_apis(t: &Target) {
                 _ => None,
             });
 
-        ctest::generate_test(&mut cfg, "../src/lib.rs", "linux_termios.rs").unwrap();
+        cfg.build_test("../src/lib.rs", "linux_termios.rs");
     }
 
     let mut cfg = ctest_cfg();
@@ -5399,7 +5483,7 @@ fn test_linux_like_apis(t: &Target) {
         config_gnu_bits(t, &mut cfg);
         headers!(cfg, "linux/in6.h",);
 
-        ctest::generate_test(&mut cfg, "../src/lib.rs", "linux_ipv6.rs").unwrap();
+        cfg.build_test("../src/lib.rs", "linux_ipv6.rs");
     }
 
     let mut cfg = ctest_cfg();
@@ -5420,7 +5504,7 @@ fn test_linux_like_apis(t: &Target) {
 
         config_gnu_bits(t, &mut cfg);
 
-        ctest::generate_test(&mut cfg, "../src/lib.rs", "linux_elf.rs").unwrap();
+        cfg.build_test("../src/lib.rs", "linux_elf.rs");
     }
 
     if (linux && !wali) || android {
@@ -5436,7 +5520,7 @@ fn test_linux_like_apis(t: &Target) {
             .skip_alias(|_| true)
             .skip_const(move |constant| constant.ident() != "ARPHRD_CAN");
 
-        ctest::generate_test(&mut cfg, "../src/lib.rs", "linux_if_arp.rs").unwrap();
+        cfg.build_test("../src/lib.rs", "linux_if_arp.rs");
     }
 }
 
@@ -5771,7 +5855,7 @@ fn test_haiku(t: &Target) {
         }
     });
 
-    ctest::generate_test(&mut cfg, "../src/lib.rs", "ctest_output.rs").unwrap();
+    cfg.build_test("../src/lib.rs", "ctest_output.rs");
 }
 
 fn test_aix(t: &Target) {
@@ -5815,6 +5899,7 @@ fn test_aix(t: &Target) {
         "netdb.h",
         "netinet/tcp.h",
         "netinet/sctp.h",
+        "paths.h",
         "pthread.h",
         "pwd.h",
         "rpcsvc/mount.h",
@@ -6071,7 +6156,7 @@ fn test_aix(t: &Target) {
     let c_enums = ["uio_rw"];
     cfg.alias_is_c_enum(move |e| c_enums.contains(&e));
 
-    ctest::generate_test(&mut cfg, "../src/lib.rs", "ctest_output.rs").unwrap();
+    cfg.build_test("../src/lib.rs", "ctest_output.rs");
 }
 
 // QuRT ctest is disabled: sched_yield is static inline in the SDK (no
@@ -6274,7 +6359,7 @@ fn test_qurt(t: &Target) {
             // Skip time functions (some are in generic headers, not QuRT posix)
             "time" | "clock" | "difftime" | "mktime" | "gmtime" | "gmtime_r" | "localtime"
             | "localtime_r" | "asctime" | "asctime_r" | "ctime" | "ctime_r" | "strftime"
-            | "strptime" | "nanosleep" => true,
+            | "strptime" | "nanosleep" | "tzset" => true,
             // Skip signal functions that use sigaction (it's a macro in QuRT)
             "sigaction" => true,
             // Skip signal functions from generic toolchain headers
@@ -6307,7 +6392,7 @@ fn test_qurt(t: &Target) {
 
     cfg.skip_roundtrip(|_| true);
 
-    ctest::generate_test(&mut cfg, "../src/lib.rs", "ctest_output.rs").unwrap();
+    cfg.build_test("../src/lib.rs", "ctest_output.rs");
 }
 
 /// Platform versions for checking expected support. These are extracted from headers so should be

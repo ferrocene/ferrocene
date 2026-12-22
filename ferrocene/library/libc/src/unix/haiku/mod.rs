@@ -1406,8 +1406,8 @@ pub const POSIX_SPAWN_SETSIGMASK: c_int = 0x20;
 pub const POSIX_SPAWN_SETSID: c_int = 0x40;
 
 // include/paths.h
-pub const _PATH_DEFPATH: *const c_char = cstr(b"/usr/bin:/bin\0");
-pub const _PATH_BSHELL: *const c_char = cstr(b"/bin/sh\0");
+pub const _PATH_DEFPATH: *const c_char = cstr!("/usr/bin:/bin");
+pub const _PATH_BSHELL: *const c_char = cstr!("/bin/sh");
 
 const fn CMSG_ALIGN(len: usize) -> usize {
     len + size_of::<usize>() - 1 & !(size_of::<usize>() - 1)
@@ -1896,6 +1896,22 @@ extern "C" {
         file_actions: *mut posix_spawn_file_actions_t,
         fildes: c_int,
         newfildes: c_int,
+    ) -> c_int;
+    pub fn posix_spawn_file_actions_addchdir(
+        file_actions: *mut posix_spawn_file_actions_t,
+        path: *const c_char,
+    ) -> c_int;
+    pub fn posix_spawn_file_actions_addfchdir(
+        file_actions: *mut posix_spawn_file_actions_t,
+        fildes: c_int,
+    ) -> c_int;
+    pub fn posix_spawn_file_actions_addchdir_np(
+        file_actions: *mut posix_spawn_file_actions_t,
+        path: *const c_char,
+    ) -> c_int;
+    pub fn posix_spawn_file_actions_addfchdir_np(
+        file_actions: *mut posix_spawn_file_actions_t,
+        fildes: c_int,
     ) -> c_int;
 
     pub fn posix_spawnattr_init(attr: *mut posix_spawnattr_t) -> c_int;

@@ -908,6 +908,8 @@ extern "C" {
     pub fn rmdir(path: *const c_char) -> c_int;
     pub fn sleep(secs: c_uint) -> c_uint;
     pub fn unlink(c: *const c_char) -> c_int;
+    pub fn pipe(fds: *mut c_int) -> c_int;
+    pub fn pipe2(fds: *mut c_int, flags: c_int) -> c_int;
     pub fn pread(fd: c_int, buf: *mut c_void, count: size_t, offset: off_t) -> ssize_t;
     pub fn pwrite(fd: c_int, buf: *const c_void, count: size_t, offset: off_t) -> ssize_t;
 
@@ -988,6 +990,7 @@ extern "C" {
 
     #[cfg(target_env = "p1")]
     pub fn __wasilibc_register_preopened_fd(fd: c_int, path: *const c_char) -> c_int;
+    #[cfg(target_env = "p1")]
     pub fn __wasilibc_fd_renumber(fd: c_int, newfd: c_int) -> c_int;
     pub fn __wasilibc_unlinkat(fd: c_int, path: *const c_char) -> c_int;
     pub fn __wasilibc_rmdirat(fd: c_int, path: *const c_char) -> c_int;

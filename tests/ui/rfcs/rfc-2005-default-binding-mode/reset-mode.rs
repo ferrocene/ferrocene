@@ -18,3 +18,5 @@ fn main() {
 //
 // ferrocene-annotations: fls_d2sc9hl3v0mk
 // Reference Patterns
+
+//@ reference: patterns.ident.binding.mode-limitations-reference-edition2024

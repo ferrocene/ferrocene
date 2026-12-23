@@ -169,3 +169,7 @@ fn with_macro_expr_var() {
 
 // ferrocene-annotations: fls_6tl1fx99yn6c
 // Range Patterns
+
+//@ reference: patterns.range.bound
+//@ reference: patterns.range.edition2021
+//@ reference: patterns.range.syntax

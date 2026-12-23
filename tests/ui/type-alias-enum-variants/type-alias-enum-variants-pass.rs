@@ -127,3 +127,6 @@ fn main() {
 //
 // ferrocene-annotations: fls_o9u2h5m17kpz
 // Path Expression Resolution
+
+//@ reference: patterns.struct.namespace
+//@ reference: patterns.tuple-struct.namespace

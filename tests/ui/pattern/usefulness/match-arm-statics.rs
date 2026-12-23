@@ -106,3 +106,5 @@ fn main() {
 //
 // ferrocene-annotations: fls_asj8rgccvkoe
 // Struct Pattern Matching
+
+//@ reference: patterns.const.translation

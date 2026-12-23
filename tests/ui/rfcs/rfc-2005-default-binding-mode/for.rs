@@ -14,3 +14,5 @@ pub fn main() {
 // Tuple Pattern Matching
 // ferrocene-annotations: fls_urbr5rg9206v
 // Tuple Patterns
+
+//@ reference: patterns.ident.binding.mode-limitations-binding-edition2024

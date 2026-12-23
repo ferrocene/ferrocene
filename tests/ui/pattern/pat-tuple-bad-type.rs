@@ -19,3 +19,6 @@ fn main() {
 //
 // ferrocene-annotations: fls_1xit18et4ohh
 // Parenthesized Patterns
+
+//@ reference: patterns.tuple.intro
+//@ reference: patterns.tuple.rest-syntax

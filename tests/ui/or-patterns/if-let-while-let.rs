@@ -24,3 +24,5 @@ fn main() {
 //
 // ferrocene-annotations: fls_m6kd5i9dy8dx
 // While Let Loops
+
+//@ reference: patterns.behavior.nested-or-patterns

@@ -31,3 +31,6 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_7dbd5t2750ce
 // Struct Patterns
+
+//@ reference: patterns.destructure.named-field-shorthand
+//@ reference: patterns.struct.refutable

@@ -17,3 +17,5 @@ fn main() {
 //
 // ferrocene-annotations: fls_qte70mgzpras
 // Slice Patterns
+
+//@ reference: patterns.rest.allowed-patterns

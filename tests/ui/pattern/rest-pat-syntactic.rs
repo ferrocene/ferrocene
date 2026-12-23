@@ -97,3 +97,5 @@ fn rest_patterns() {
 //
 // ferrocene-annotations: fls_vlrto778v49m
 // Tuple Struct Patterns
+
+//@ reference: patterns.rest.syntax

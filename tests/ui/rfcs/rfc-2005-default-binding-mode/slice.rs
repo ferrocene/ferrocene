@@ -10,3 +10,5 @@ pub fn main() {
 // Slice Patterns
 // ferrocene-annotations: fls_e5td0fa92fay
 // Match Expressions
+
+//@ reference: patterns.slice.refutable-slice

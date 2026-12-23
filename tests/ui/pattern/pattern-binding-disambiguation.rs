@@ -64,3 +64,6 @@ fn main() {
 //
 // ferrocene-annotations: fls_7dbd5t2750ce
 // Struct Patterns
+
+//@ reference: patterns.ident.precedent
+//@ reference: patterns.path.unqualified

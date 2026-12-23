@@ -14,3 +14,6 @@ fn main() {
 //
 // ferrocene-annotations: fls_7dbd5t2750ce
 // Struct Patterns
+
+//@ reference: patterns.struct.ignore-rest
+//@ reference: patterns.struct.syntax

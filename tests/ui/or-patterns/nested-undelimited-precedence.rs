@@ -48,3 +48,6 @@ fn main() {}
 //
 // ferrocene-annotations: fls_exe4zodlwfez
 // Type Unification
+
+//@ reference: patterns.or
+//@ reference: patterns.precedence

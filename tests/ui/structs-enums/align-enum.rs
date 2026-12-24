@@ -61,3 +61,6 @@ fn main() {
 //
 // ferrocene-annotations: fls_xc1hof4qbf6p
 // Enum Type Representation
+
+//@ reference: layout.repr.alignment.align
+//@ reference: layout.repr.alignment.enum

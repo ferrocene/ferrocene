@@ -316,8 +316,8 @@ impl<'tcx> fmt::Display for LayoutError<'tcx> {
 }
 
 impl<'tcx> IntoDiagArg for LayoutError<'tcx> {
-    fn into_diag_arg(self, _: &mut Option<std::path::PathBuf>) -> DiagArgValue {
-        self.to_string().into_diag_arg(&mut None)
+    fn full_string(self) -> DiagArgValue {
+        self.to_string().full_string()
     }
 }
 
@@ -1048,7 +1048,7 @@ where
                 ty::Tuple(tys) => TyMaybeWithLayout::Ty(tys[i]),
 
                 // ADTs.
-                ty::Adt(def, args) => {
+                ty::Adt(def, args) | ty::View(def, args, _) => {
                     match this.variants {
                         Variants::Single { index } => {
                             let field = &def.variant(index).fields[FieldIdx::from_usize(i)];
@@ -1072,9 +1072,6 @@ where
                 | ty::Param(_)
                 | ty::Infer(_)
                 | ty::Error(_) => bug!("TyAndLayout::field: unexpected type `{}`", this.ty),
-
-                // FIXME(scrabsha)
-                ty::View(..) => unimplemented!(),
             }
         }
 

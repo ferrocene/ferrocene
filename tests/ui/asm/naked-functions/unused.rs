@@ -104,3 +104,5 @@ pub mod naked {
 
 // ferrocene-annotations: fls_sd6rumpeb355
 // Attribute naked
+
+//@ reference: attributes.codegen.naked.unused-variables

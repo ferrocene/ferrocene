@@ -15,3 +15,5 @@ fn main() {
 
 // ferrocene-annotations: fls_kpwbpp5hc00s
 // Attribute cold
+
+//@ reference: attributes.codegen.cold.allowed-positions

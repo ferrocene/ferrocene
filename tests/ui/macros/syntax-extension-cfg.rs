@@ -24,3 +24,9 @@ pub fn main() {
 }
 
 // ferrocene-annotations: um_rustc_cfg
+
+//@ reference: cfg.macro
+//@ reference: cfg.options.other
+//@ reference: cfg.predicate-all
+//@ reference: cfg.predicate-not
+//@ reference: cfg.predicate-option

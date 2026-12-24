@@ -43,3 +43,5 @@ fn main() {
 
 // ferrocene-annotations: fls_qa98qdi42orq
 // Trait Object Types
+
+//@ reference: layout.trait-object

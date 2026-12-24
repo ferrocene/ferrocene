@@ -832,7 +832,7 @@ impl char {
     /// assert!(!'京'.is_cased());
     /// ```
     #[must_use]
-    #[stable(feature = "titlecase", since = "CURRENT_RUSTC_VERSION")]
+    #[stable(feature = "titlecase", since = "1.102.0")]
     #[inline]
     pub fn is_cased(self) -> bool {
         match self {
@@ -941,7 +941,7 @@ impl char {
     /// assert!(!' '.is_titlecase());
     /// ```
     #[must_use]
-    #[stable(feature = "titlecase", since = "CURRENT_RUSTC_VERSION")]
+    #[stable(feature = "titlecase", since = "1.102.0")]
     #[inline]
     pub fn is_titlecase(self) -> bool {
         match self {
@@ -1399,7 +1399,7 @@ impl char {
     /// ```
     #[must_use]
     #[inline]
-    #[stable(feature = "case_ignorable", since = "CURRENT_RUSTC_VERSION")]
+    #[stable(feature = "case_ignorable", since = "1.102.0")]
     pub fn is_case_ignorable(self) -> bool {
         if self.is_ascii() {
             matches!(self, '\'' | '.' | ':' | '^' | '`')
@@ -1696,7 +1696,7 @@ impl char {
     /// [`to_uppercase()`]: Self::to_uppercase()
     #[must_use = "this returns the titlecased character as a new iterator, \
                   without modifying the original"]
-    #[stable(feature = "titlecase", since = "CURRENT_RUSTC_VERSION")]
+    #[stable(feature = "titlecase", since = "1.102.0")]
     #[inline]
     pub fn to_titlecase(self) -> ToTitlecase {
         ToTitlecase(CaseMappingIter::new(conversions::to_title(self)))

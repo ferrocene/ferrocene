@@ -64,3 +64,5 @@ extern "C" fn issue_140082() {
 
 // ferrocene-annotations: fls_sd6rumpeb355
 // Attribute naked
+
+//@ reference: attributes.codegen.naked.allowed-positions

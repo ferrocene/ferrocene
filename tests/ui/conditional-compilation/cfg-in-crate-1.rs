@@ -2,3 +2,5 @@
 
 // ferrocene-annotations: fls_8jb3sjqamdpu
 // Program Entry Point
+
+//@ reference: cfg.attr.crate-level-attrs

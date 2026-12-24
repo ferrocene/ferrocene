@@ -10,13 +10,13 @@ use std::borrow::Cow;
 use std::sync::Arc;
 
 use rustc_ast::attr::AttrIdGenerator;
+use rustc_ast::comments::{Comment, CommentStyle};
 use rustc_ast::tokenstream::{Spacing, TokenStream, TokenTree};
-use rustc_ast::util::classify;
-use rustc_ast::util::comments::{Comment, CommentStyle};
 use rustc_ast::{
     self as ast, AttrArgs, AttrKind, BindingMode, BlockCheckMode, ByRef, DelimArgs, GenericArg,
     GenericBound, InlineAsmOperand, InlineAsmOptions, InlineAsmRegOrRegClass,
-    InlineAsmTemplatePiece, PatKind, RangeEnd, RangeSyntax, SelfKind, Term, attr, token as tk,
+    InlineAsmTemplatePiece, PatKind, RangeEnd, RangeSyntax, SelfKind, Term, attr, classify,
+    token as tk,
 };
 use rustc_span::edition::Edition;
 use rustc_span::source_map::SourceMap;
@@ -405,33 +405,6 @@ pub fn doc_comment_to_string(
             )
         }
     }
-}
-
-fn literal_to_string(lit: tk::Lit) -> String {
-    let tk::Lit { kind, symbol, suffix } = lit;
-    let mut out = match kind {
-        tk::Byte => format!("b'{symbol}'"),
-        tk::Char => format!("'{symbol}'"),
-        tk::Str => format!("\"{symbol}\""),
-        tk::StrRaw(n) => {
-            format!("r{delim}\"{string}\"{delim}", delim = "#".repeat(n as usize), string = symbol)
-        }
-        tk::ByteStr => format!("b\"{symbol}\""),
-        tk::ByteStrRaw(n) => {
-            format!("br{delim}\"{string}\"{delim}", delim = "#".repeat(n as usize), string = symbol)
-        }
-        tk::CStr => format!("c\"{symbol}\""),
-        tk::CStrRaw(n) => {
-            format!("cr{delim}\"{symbol}\"{delim}", delim = "#".repeat(n as usize))
-        }
-        tk::Integer | tk::Float | tk::Bool | tk::Err(_) => symbol.to_string(),
-    };
-
-    if let Some(suffix) = suffix {
-        out.push_str(suffix.as_str())
-    }
-
-    out
 }
 
 impl std::ops::Deref for State<'_> {
@@ -1070,7 +1043,7 @@ pub trait PrintState<'a>: std::ops::Deref<Target = pp::Printer> + std::ops::Dere
             tk::SingleQuote => "'".into(),
 
             /* Literals */
-            tk::Literal(lit) => literal_to_string(lit).into(),
+            tk::Literal(lit) => lit.to_string().into(),
 
             /* Name components */
             tk::Ident(name, kind) => {

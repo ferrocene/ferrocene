@@ -162,6 +162,7 @@ fn intrinsic_operation_unsafety(tcx: TyCtxt<'_>, intrinsic_id: LocalDefId) -> hi
         | sym::type_id_field_representing_field_offset
         | sym::type_id_field_representing_outer_type_id
         | sym::type_id_fields
+        | sym::type_id_fn_def_to_code
         | sym::type_id_fn_def_to_fn_ptr
         | sym::type_id_function_ptr
         | sym::type_id_generics
@@ -320,6 +321,17 @@ pub(crate) fn check_intrinsic_type(
             (0, 0, vec![type_id_ty(), tcx.types.usize, tcx.types.usize], type_id_ty())
         }
         sym::type_id_fields => (0, 0, vec![type_id_ty(), tcx.types.usize], tcx.types.usize),
+        sym::type_id_fn_def_to_code => {
+            let code = tcx.require_lang_item(LangItem::Code, span);
+            let code_ty = Ty::new_foreign(tcx, code);
+
+            let non_null = tcx.require_lang_item(LangItem::NonNull, span);
+            let non_null_adt = tcx.adt_def(non_null);
+            let non_null_args = tcx.mk_args(&[code_ty.into()]);
+            let non_null_code_ty = Ty::new_adt(tcx, non_null_adt, non_null_args);
+
+            (0, 0, vec![type_id_ty()], Ty::new_option(tcx, non_null_code_ty))
+        }
         sym::type_id_function_ptr => {
             let fn_ptr = tcx.require_lang_item(LangItem::FnPtr, span);
             let fn_ptr_adt_ref = tcx.adt_def(fn_ptr);
@@ -550,6 +562,25 @@ pub(crate) fn check_intrinsic_type(
             0,
             vec![Ty::new_imm_ptr(tcx, param(0)), Ty::new_imm_ptr(tcx, param(0))],
             tcx.types.u8,
+        ),
+
+        sym::abstract_allocator_child_alloc => (
+            0,
+            0,
+            vec![
+                Ty::new_mut_ptr(tcx, tcx.types.u8),
+                tcx.types.usize,
+                tcx.types.usize,
+                tcx.types.bool,
+            ],
+            Ty::new_mut_ptr(tcx, tcx.types.u8),
+        ),
+
+        sym::abstract_allocator_child_dealloc => (
+            0,
+            0,
+            vec![Ty::new_mut_ptr(tcx, tcx.types.u8), tcx.types.usize, tcx.types.usize],
+            Ty::new_mut_ptr(tcx, tcx.types.u8),
         ),
 
         sym::const_allocate => {

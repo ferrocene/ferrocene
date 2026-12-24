@@ -299,7 +299,7 @@ pub enum MirDialect {
 }
 
 impl IntoDiagArg for MirDialect {
-    fn into_diag_arg(self, _path: &mut Option<PathBuf>) -> DiagArgValue {
+    fn full_string(self) -> DiagArgValue {
         let arg = match self {
             MirDialect::Analysis => "analysis",
             MirDialect::Built => "built",
@@ -318,7 +318,7 @@ pub enum MirPhase {
 }
 
 impl IntoDiagArg for MirPhase {
-    fn into_diag_arg(self, _path: &mut Option<PathBuf>) -> DiagArgValue {
+    fn full_string(self) -> DiagArgValue {
         let arg = match self {
             MirPhase::Initial => "initial",
             MirPhase::PostCleanup => "post-cleanup",
@@ -1451,7 +1451,7 @@ pub enum AttributeKind {
     RustcNoWritable,
 
     /// Represents `#[rustc_non_const_trait_method]`.
-    RustcNonConstTraitMethod,
+    RustcNonConstTraitMethod(Span),
 
     /// Represents `#[rustc_nonnull_optimization_guaranteed]`.
     RustcNonnullOptimizationGuaranteed,

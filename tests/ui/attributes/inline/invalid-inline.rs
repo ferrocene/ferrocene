@@ -15,3 +15,5 @@ fn main() {
 
 // ferrocene-annotations: fls_ypio6boj3pwf
 // Attribute inline
+
+//@ reference: attributes.codegen.inline.syntax

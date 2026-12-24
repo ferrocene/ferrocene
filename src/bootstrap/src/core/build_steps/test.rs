@@ -43,8 +43,8 @@ use crate::core::config::TargetSelection;
 use crate::core::config::flags::{
     FerroceneCoverageFor, Subcommand, get_completion, top_level_help,
 };
+use crate::core::debuggers;
 use crate::core::session::{CLang, Mode};
-use crate::core::{android, debuggers};
 use crate::ferrocene::code_coverage::{instrument_coverage, measure_coverage};
 use crate::ferrocene::doc::code_coverage::AllCoverageReports;
 use crate::ferrocene::secret_sauce::SecretSauceArtifacts;
@@ -2825,21 +2825,12 @@ Please disable assertions with `rust.debug-assertions = false`.
             builder.config.python.as_ref().expect("python is required for running rustdoc tests"),
         );
 
-        // Discover and set some flags related to running tests on Android targets.
-        let android = android::discover_android(builder, target);
-        if let Some(android::Android { adb_path, adb_test_dir, android_cross_path }) = &android {
-            cmd.arg("--adb-path").arg(adb_path);
-            cmd.arg("--adb-test-dir").arg(adb_test_dir);
-            cmd.arg("--android-cross-path").arg(android_cross_path);
-        }
-
         if mode == CompiletestMode::Debuginfo {
             if let Some(debuggers::Cdb { cdb }) = debuggers::discover_cdb(target) {
                 cmd.arg("--cdb").arg(cdb);
             }
 
-            if let Some(debuggers::Gdb { gdb }) = debuggers::discover_gdb(builder, android.as_ref())
-            {
+            if let Some(debuggers::Gdb { gdb }) = debuggers::discover_gdb(builder) {
                 cmd.arg("--gdb").arg(gdb);
             }
 

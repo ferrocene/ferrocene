@@ -6,3 +6,5 @@ fn main() {}
 
 // ferrocene-annotations: fls_8jb3sjqamdpu
 // Program Entry Point
+
+//@ reference: attributes.codegen.target_feature.allowed-positions

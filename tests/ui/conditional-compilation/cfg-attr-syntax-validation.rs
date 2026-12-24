@@ -60,15 +60,11 @@ generate_s10!(concat!("nonexistent"));
 //~^ NOTE in this expansion of generate_s10!
 
 fn main() {}
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_fymvsy6ig99a
 // Attribute cfg
-||||||| 8f1368f4836
-=======
 
 //@ reference: cfg.attr.syntax
 //@ reference: cfg.option-key-value
 //@ reference: cfg.option-name
 //@ reference: cfg.syntax
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

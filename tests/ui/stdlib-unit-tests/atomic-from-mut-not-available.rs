@@ -25,13 +25,9 @@ fn main() {
     core::sync::atomic::AtomicU64::from_mut(&mut 0u64);
     //[alignment_mismatch]~^ ERROR no associated function or constant named `from_mut` found for struct `Atomic<u64>`
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_vyc9vcuamlph
 // Atomics
-||||||| 8f1368f4836
-=======
 
 //@ reference: cfg.target_has_atomic_primitive_alignment.def
 //@ reference: cfg.target_has_atomic_primitive_alignment.values
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

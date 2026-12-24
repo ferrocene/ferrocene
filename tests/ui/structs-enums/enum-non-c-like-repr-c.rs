@@ -172,7 +172,6 @@ fn read_u8(buf: &mut &[u8]) -> Result<u8, ()> {
     *buf = &buf[1..];
     Ok(val)
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_szibmtfv117b
 // Enum Types
@@ -182,10 +181,7 @@ fn read_u8(buf: &mut &[u8]) -> Result<u8, ()> {
 //
 // ferrocene-annotations: fls_usgd0xlijoxv
 // ABI
-||||||| 8f1368f4836
-=======
 
 //@ reference: layout.repr.c.adt.fields
 //@ reference: layout.repr.c.adt.intro
 //@ reference: layout.repr.c.adt.tag
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

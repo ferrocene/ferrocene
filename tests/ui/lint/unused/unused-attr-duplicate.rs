@@ -125,7 +125,6 @@ static FOO: u32 = 0;
 pub extern "C" fn example() {}
 
 fn main() {}
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_kpwbpp5hc00s
 // Attribute cold
@@ -135,10 +134,7 @@ fn main() {}
 //
 // ferrocene-annotations: fls_bqw87nz4qbrb
 // Attribute automatically_derived
-||||||| 8f1368f4836
-=======
 
 //@ reference: attributes.codegen.cold.duplicates
 //@ reference: attributes.codegen.inline.duplicates
 //@ reference: attributes.codegen.no_builtins.duplicates
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

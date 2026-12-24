@@ -2179,10 +2179,6 @@ pub const unsafe fn write_unaligned<T>(dst: *mut T, src: T) {
 ///     assert_eq!(std::ptr::read_volatile(y), 12);
 /// }
 /// ```
-<<<<<<< ferrocene/release/1.102
-#[ferrocene::prevalidated]
-||||||| 8f1368f4836
-=======
 ///
 /// Unaligned reads are possible by wrapping the type in a packed struct:
 ///
@@ -2197,7 +2193,7 @@ pub const unsafe fn write_unaligned<T>(dst: *mut T, src: T) {
 ///     assert_eq!(val, 42);
 /// }
 /// ```
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream
+#[ferrocene::prevalidated]
 #[inline(always)]
 #[stable(feature = "volatile", since = "1.9.0")]
 #[rustc_const_unstable(feature = "const_volatile", issue = "159094")]

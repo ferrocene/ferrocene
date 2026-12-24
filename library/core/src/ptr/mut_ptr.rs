@@ -959,17 +959,11 @@ impl<T: PointeeSized> *mut T {
     where
         T: Sized,
     {
+        #[ferrocene::prevalidated]
         #[cfg(debug_assertions)]
         #[inline]
         #[rustc_allow_const_fn_unstable(const_eval_select)]
-<<<<<<< ferrocene/release/1.102
-        #[ferrocene::prevalidated]
-        const fn runtime_add_nowrap(this: *const (), count: usize, size: usize) -> bool {
-||||||| 8f1368f4836
-        const fn runtime_add_nowrap(this: *const (), count: usize, size: usize) -> bool {
-=======
         const fn runtime_add_nowrap(this: *mut (), count: usize, size: usize) -> bool {
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream
             const_eval_select!(
                 @capture { this: *mut (), count: usize, size: usize } -> bool:
                 if const {
@@ -1049,17 +1043,11 @@ impl<T: PointeeSized> *mut T {
     where
         T: Sized,
     {
+        #[ferrocene::prevalidated]
         #[cfg(debug_assertions)]
         #[inline]
         #[rustc_allow_const_fn_unstable(const_eval_select)]
-<<<<<<< ferrocene/release/1.102
-        #[ferrocene::prevalidated]
-        const fn runtime_sub_nowrap(this: *const (), count: usize, size: usize) -> bool {
-||||||| 8f1368f4836
-        const fn runtime_sub_nowrap(this: *const (), count: usize, size: usize) -> bool {
-=======
         const fn runtime_sub_nowrap(this: *mut (), count: usize, size: usize) -> bool {
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream
             const_eval_select!(
                 @capture { this: *mut (), count: usize, size: usize } -> bool:
                 if const {

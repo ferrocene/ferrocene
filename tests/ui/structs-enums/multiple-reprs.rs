@@ -90,19 +90,15 @@ fn c_enum_min_size() -> usize {
     }
     size_of::<E>()
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_szibmtfv117b
 // Enum Types
 //
 // ferrocene-annotations: fls_xc1hof4qbf6p
 // Enum Type Representation
-||||||| 8f1368f4836
-=======
 
 //@ reference: layout.repr.c.adt.fields
 //@ reference: layout.repr.c.adt.intro
 //@ reference: layout.repr.c.adt.tag
 //@ reference: layout.repr.primitive-c
 //@ reference: layout.repr.primitive.adt
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

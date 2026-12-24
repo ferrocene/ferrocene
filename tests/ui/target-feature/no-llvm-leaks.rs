@@ -68,11 +68,7 @@ fn check_x86_64() {
     #[expect(unexpected_cfgs)]
     { assert!(cfg!(not(target_feature = "crc32"))); }
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: um_rustc_C_target_feature
-||||||| 8f1368f4836
-=======
 
 //@ reference: cfg.target_feature.values
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

@@ -9,14 +9,8 @@ use crate::{cmp, fmt, hash, mem, num};
 ///
 /// Note that particularly large alignments, while representable in this type,
 /// are likely not to be supported by actual allocators and linkers.
-<<<<<<< ferrocene/release/1.102
 #[ferrocene::prevalidated]
-#[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
-||||||| 8f1368f4836
-#[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
-=======
 #[stable(feature = "alignment_type", since = "1.102.0")]
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream
 #[derive(Copy)]
 // Ferrocene modification: Remove PartialEq and implement it manually.
 #[derive_const(Clone, Eq)]
@@ -55,17 +49,9 @@ impl Alignment {
     ///
     /// This provides the same numerical value as [`align_of`],
     /// but in an `Alignment` instead of a `usize`.
-<<<<<<< ferrocene/release/1.102
     #[ferrocene::prevalidated]
-    #[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
-    #[rustc_const_stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
-||||||| 8f1368f4836
-    #[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
-    #[rustc_const_stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
-=======
     #[stable(feature = "alignment_type", since = "1.102.0")]
     #[rustc_const_stable(feature = "alignment_type", since = "1.102.0")]
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream
     #[inline]
     #[must_use]
     pub const fn of<T>() -> Self {
@@ -531,7 +517,7 @@ enum AlignmentEnum {
 // Ferrocene addition: Do not derive PartialEq because this triggers a
 // ferrocene::unvalidated lint bug.
 #[ferrocene::prevalidated]
-#[stable(feature = "alignment_type", since = "CURRENT_RUSTC_VERSION")]
+#[stable(feature = "alignment_type", since = "1.102.0")]
 #[rustc_const_unstable(feature = "const_cmp", issue = "143800")]
 const impl ::core::cmp::PartialEq for Alignment {
     #[inline]

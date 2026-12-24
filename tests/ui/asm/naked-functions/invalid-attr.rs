@@ -61,12 +61,8 @@ fn main() {
 extern "C" fn issue_140082() {
     naked_asm!("")
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_sd6rumpeb355
 // Attribute naked
-||||||| 8f1368f4836
-=======
 
 //@ reference: attributes.codegen.naked.allowed-positions
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

@@ -12,12 +12,8 @@ use core::panic::PanicInfo;
 fn panic(info: &PanicInfo) -> ! {
     unimplemented!();
 }
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_spdmit5fy7el
 // Attribute target_feature
-||||||| 8f1368f4836
-=======
 
 //@ reference: attributes.codegen.target_feature.allowed-positions
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

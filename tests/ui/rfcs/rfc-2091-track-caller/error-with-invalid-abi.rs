@@ -34,12 +34,8 @@ pub extern fn extern_missing_abi() {}
 //~^ WARN `extern` declarations without an explicit ABI are deprecated
 
 fn main() {}
-<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_usgd0xlijoxv
 // ABI
-||||||| 8f1368f4836
-=======
 
 //@ reference: attributes.codegen.track_caller.allowed-positions
->>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

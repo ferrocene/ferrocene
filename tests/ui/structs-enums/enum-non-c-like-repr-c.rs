@@ -181,3 +181,7 @@ fn read_u8(buf: &mut &[u8]) -> Result<u8, ()> {
 //
 // ferrocene-annotations: fls_usgd0xlijoxv
 // ABI
+
+//@ reference: layout.repr.c.adt.fields
+//@ reference: layout.repr.c.adt.intro
+//@ reference: layout.repr.c.adt.tag

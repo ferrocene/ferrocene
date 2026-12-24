@@ -28,3 +28,6 @@ fn main() {
 
 // ferrocene-annotations: fls_vyc9vcuamlph
 // Atomics
+
+//@ reference: cfg.target_has_atomic_primitive_alignment.def
+//@ reference: cfg.target_has_atomic_primitive_alignment.values

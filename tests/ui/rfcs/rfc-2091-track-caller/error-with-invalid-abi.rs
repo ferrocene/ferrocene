@@ -37,3 +37,5 @@ fn main() {}
 
 // ferrocene-annotations: fls_usgd0xlijoxv
 // ABI
+
+//@ reference: attributes.codegen.track_caller.allowed-positions

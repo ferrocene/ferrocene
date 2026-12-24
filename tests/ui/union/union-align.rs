@@ -82,3 +82,6 @@ mod hybrid {
 //
 // ferrocene-annotations: fls_jep7p27kaqlp
 // Unsafety
+
+//@ reference: layout.repr.align-packed
+//@ reference: layout.repr.inter-field

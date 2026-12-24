@@ -96,3 +96,9 @@ fn c_enum_min_size() -> usize {
 //
 // ferrocene-annotations: fls_xc1hof4qbf6p
 // Enum Type Representation
+
+//@ reference: layout.repr.c.adt.fields
+//@ reference: layout.repr.c.adt.intro
+//@ reference: layout.repr.c.adt.tag
+//@ reference: layout.repr.primitive-c
+//@ reference: layout.repr.primitive.adt

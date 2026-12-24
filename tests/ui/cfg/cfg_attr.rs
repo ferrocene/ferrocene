@@ -1,7 +1,5 @@
 //@ run-pass
 //@ compile-flags:--cfg set1 --cfg set2
-//@ reference: cfg.cfg_attr.intro
-//@ reference: cfg.cfg_attr.syntax
 
 #![allow(dead_code, unexpected_cfgs)]
 
@@ -54,3 +52,7 @@ fn main() {
 }
 
 // ferrocene-annotations: um_rustc_cfg
+
+//@ reference: cfg.cfg_attr.behavior
+//@ reference: cfg.cfg_attr.intro
+//@ reference: cfg.cfg_attr.syntax

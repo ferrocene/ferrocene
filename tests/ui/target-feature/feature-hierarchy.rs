@@ -95,3 +95,7 @@ fn check_hvxv66_implies_hvx_and_zreg() {
 }
 
 // ferrocene-annotations: um_rustc_C_target_feature
+
+//@ reference: attributes.codegen.target_feature.aarch64
+//@ reference: cfg.option-key-uniqueness
+//@ reference: cfg.target_feature.def

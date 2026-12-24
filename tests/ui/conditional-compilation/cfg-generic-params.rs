@@ -40,3 +40,6 @@ fn main() {
 }
 
 // ferrocene-annotations: um_rustc_cfg
+
+//@ reference: cfg.attr.allowed-positions
+//@ reference: cfg.cfg_attr.allowed-positions

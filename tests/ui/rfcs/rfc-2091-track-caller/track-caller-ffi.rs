@@ -57,3 +57,6 @@ fn main() {
 //
 // ferrocene-annotations: fls_mvd7nz8k3wcy
 // Attribute no_mangle
+
+//@ reference: attributes.codegen.track_caller.decay
+//@ reference: attributes.codegen.track_caller.extern

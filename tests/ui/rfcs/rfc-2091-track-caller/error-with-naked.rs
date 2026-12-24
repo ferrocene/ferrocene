@@ -31,3 +31,5 @@ fn main() {}
 
 // ferrocene-annotations: fls_sd6rumpeb355
 // Attribute naked
+
+//@ reference: attributes.codegen.naked.track_caller

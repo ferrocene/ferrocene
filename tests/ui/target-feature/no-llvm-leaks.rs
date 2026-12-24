@@ -70,3 +70,5 @@ fn check_x86_64() {
 }
 
 // ferrocene-annotations: um_rustc_C_target_feature
+
+//@ reference: cfg.target_feature.values

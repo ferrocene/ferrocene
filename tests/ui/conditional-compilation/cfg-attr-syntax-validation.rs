@@ -63,3 +63,8 @@ fn main() {}
 
 // ferrocene-annotations: fls_fymvsy6ig99a
 // Attribute cfg
+
+//@ reference: cfg.attr.syntax
+//@ reference: cfg.option-key-value
+//@ reference: cfg.option-name
+//@ reference: cfg.syntax

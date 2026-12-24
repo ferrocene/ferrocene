@@ -115,3 +115,6 @@ fn round_up(x: usize, a: usize) -> usize {
 //
 // ferrocene-annotations: fls_xc1hof4qbf6p
 // Enum Type Representation
+
+//@ reference: layout.repr.primitive.enum
+//@ reference: layout.repr.primitive.intro

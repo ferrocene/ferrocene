@@ -24,14 +24,12 @@ use rustc_hir::def::DefKind;
 use rustc_hir::def_id::LocalModId;
 use rustc_hir::intravisit::{self, Visitor};
 use rustc_hir::{
-    self as hir, CRATE_HIR_ID, Constness, ForeignItem, GenericParam, GenericParamKind, HirId, Item,
-    ItemKind, Mod, Node, ParamName, TraitItem,
+    self as hir, CRATE_HIR_ID, ForeignItem, GenericParam, GenericParamKind, HirId, Item, ItemKind,
+    Mod, Node, ParamName, TraitItem,
 };
 use rustc_lint_defs::builtin::{
-    INVALID_DOC_ATTRIBUTES, MALFORMED_DIAGNOSTIC_ATTRIBUTES, MALFORMED_DIAGNOSTIC_FORMAT_LITERALS,
-    MISPLACED_DIAGNOSTIC_ATTRIBUTES, REPEATED_REPRS, UNUSED_ATTRIBUTES,
+    MALFORMED_DIAGNOSTIC_FORMAT_LITERALS, REPEATED_REPRS, UNUSED_ATTRIBUTES,
 };
-use rustc_macros::Diagnostic;
 use rustc_middle::hir::nested_filter;
 use rustc_middle::query::Providers;
 use rustc_middle::traits::ObligationCause;
@@ -45,15 +43,6 @@ use rustc_trait_selection::infer::{TyCtxtInferExt, ValuePairs};
 use rustc_trait_selection::traits::{ObligationCtxt, TraitErrors};
 
 use crate::diagnostics;
-
-#[derive(Diagnostic)]
-#[diag(
-    "the `diagnostic::on_const` attribute can only be applied to non-const trait implementations"
-)]
-struct DiagnosticOnConstOnlyForNonConstTraitImpls {
-    #[label("this is a const trait implementation")]
-    item_span: Span,
-}
 
 fn target_from_impl_item<'tcx>(tcx: TyCtxt<'tcx>, impl_item: &hir::ImplItem<'_>) -> Target {
     match impl_item.kind {
@@ -99,7 +88,7 @@ pub(crate) enum ProcMacroKind {
 }
 
 impl IntoDiagArg for ProcMacroKind {
-    fn into_diag_arg(self, _: &mut Option<std::path::PathBuf>) -> rustc_errors::DiagArgValue {
+    fn full_string(self) -> rustc_errors::DiagArgValue {
         match self {
             ProcMacroKind::Attribute => "attribute proc macro",
             ProcMacroKind::Derive => "derive proc macro",
@@ -133,7 +122,7 @@ impl<'tcx> CheckAttrVisitor<'tcx> {
         for attr in attrs {
             match attr {
                 Attribute::Parsed(attr_kind) => {
-                    self.check_one_parsed_attribute(hir_id, span, target, item, attr_kind);
+                    self.check_one_parsed_attribute(hir_id, span, target, attr_kind);
                 }
                 Attribute::Tool { item: u, .. } | Attribute::DeriveHelper(u) => {
                     match &*u.path.segments {
@@ -177,7 +166,6 @@ impl<'tcx> CheckAttrVisitor<'tcx> {
         hir_id: HirId,
         span: Span,
         target: Target,
-        item: Option<&'tcx Item<'tcx>>,
         attr: &AttributeKind,
     ) {
         match attr {
@@ -201,12 +189,6 @@ impl<'tcx> CheckAttrVisitor<'tcx> {
             }
             AttributeKind::OnUnimplemented { directive } => {
                 self.check_diagnostic_on_unimplemented(hir_id, directive.as_deref())
-            }
-            AttributeKind::OnConst { span, directive } => {
-                self.check_diagnostic_on_const(*span, hir_id, target, item, directive.as_deref())
-            }
-            AttributeKind::OnTypeError { directive, .. } => {
-                self.check_diagnostic_on_type_error(hir_id, directive.as_deref())
             }
             AttributeKind::RustcAssertVariance { span: attr_span, kind } => {
                 self.check_rustc_assert_variance(span, *attr_span, hir_id, target, *kind);
@@ -279,7 +261,9 @@ impl<'tcx> CheckAttrVisitor<'tcx> {
             AttributeKind::NoMangle(..) => (),
             AttributeKind::NoStd { .. } => (),
             AttributeKind::NonExhaustive(_) => (),
+            AttributeKind::OnConst { .. } => (),
             AttributeKind::OnMove { .. } => (),
+            AttributeKind::OnTypeError { .. } => (),
             AttributeKind::OnUnknown { .. } => (),
             AttributeKind::OnUnmatchedArgs { .. } => (),
             AttributeKind::Opaque => (),
@@ -361,7 +345,7 @@ impl<'tcx> CheckAttrVisitor<'tcx> {
             AttributeKind::RustcNoImplicitBounds => (),
             AttributeKind::RustcNoMirInline => (),
             AttributeKind::RustcNoWritable => (),
-            AttributeKind::RustcNonConstTraitMethod => (),
+            AttributeKind::RustcNonConstTraitMethod(_) => (),
             AttributeKind::RustcNonnullOptimizationGuaranteed => (),
             AttributeKind::RustcNounwind => (),
             AttributeKind::RustcObjcClass { .. } => (),
@@ -628,111 +612,6 @@ impl<'tcx> CheckAttrVisitor<'tcx> {
         }
     }
 
-    /// Checks if `#[diagnostic::on_const]` is applied to a on-const trait impl
-    fn check_diagnostic_on_const(
-        &self,
-        attr_path_span: Span,
-        hir_id: HirId,
-        target: Target,
-        item: Option<&'tcx Item<'tcx>>,
-        directive: Option<&Directive>,
-    ) {
-        // We only check the non-constness here. A diagnostic for use
-        // on not-trait impl items is issued during attribute parsing.
-        if target == (Target::Impl { of_trait: true }) {
-            if let Some(directive) = directive
-                && let Node::Item(Item { kind: ItemKind::Impl(hir::Impl { generics, .. }), .. }) =
-                    self.tcx.hir_node(hir_id)
-            {
-                directive.visit_params(&mut |argument_name, span| {
-                    let has_generic = generics.params.iter().any(|p| {
-                        if !matches!(p.kind, GenericParamKind::Lifetime { .. })
-                            && let ParamName::Plain(name) = p.name
-                            && name.name == argument_name
-                        {
-                            true
-                        } else {
-                            false
-                        }
-                    });
-                    if !has_generic {
-                        self.tcx.emit_node_span_lint(
-                            MALFORMED_DIAGNOSTIC_FORMAT_LITERALS,
-                            hir_id,
-                            span,
-                            diagnostics::OnConstMalformedFormatLiterals { name: argument_name },
-                        )
-                    }
-                });
-            }
-            match item.unwrap().expect_impl().constness {
-                Constness::Const { .. } => {
-                    let item_span = self.tcx.hir_span(hir_id);
-                    self.tcx.emit_node_span_lint(
-                        MISPLACED_DIAGNOSTIC_ATTRIBUTES,
-                        hir_id,
-                        attr_path_span,
-                        DiagnosticOnConstOnlyForNonConstTraitImpls { item_span },
-                    );
-                    return;
-                }
-                Constness::NotConst => return,
-            }
-        }
-    }
-
-    fn check_diagnostic_on_type_error(&self, hir_id: HirId, directive: Option<&Directive>) {
-        if let Some(directive) = directive {
-            if let Node::Item(Item {
-                kind:
-                    ItemKind::Struct(_, generics, _)
-                    | ItemKind::Enum(_, generics, _)
-                    | ItemKind::Union(_, generics, _),
-                ..
-            }) = self.tcx.hir_node(hir_id)
-            {
-                let generic_count = generics
-                    .params
-                    .iter()
-                    .filter(|p| !matches!(p.kind, GenericParamKind::Lifetime { .. }))
-                    .count();
-
-                // Enforce: at most one generic
-                if generic_count != 1 {
-                    self.tcx.emit_node_span_lint(
-                        MALFORMED_DIAGNOSTIC_ATTRIBUTES,
-                        hir_id,
-                        generics.span,
-                        diagnostics::OnTypeErrorNotExactlyOneGeneric { count: generic_count },
-                    );
-                }
-
-                directive.visit_params(&mut |argument_name, span| {
-                    let has_generic = generics.params.iter().any(|p| {
-                        if !matches!(p.kind, GenericParamKind::Lifetime { .. })
-                            && let ParamName::Plain(name) = p.name
-                            && name.name == argument_name
-                        {
-                            true
-                        } else {
-                            false
-                        }
-                    });
-
-                    let is_allowed = argument_name == sym::expected || argument_name == sym::found;
-                    if !(has_generic | is_allowed) {
-                        self.tcx.emit_node_span_lint(
-                            MALFORMED_DIAGNOSTIC_FORMAT_LITERALS,
-                            hir_id,
-                            span,
-                            diagnostics::OnTypeErrorMalformedFormatLiterals { name: argument_name },
-                        )
-                    }
-                });
-            }
-        }
-    }
-
     fn check_doc_alias_value(&self, span: Span, hir_id: HirId, target: Target, alias: Symbol) {
         if let Some(location) = match target {
             Target::AssocTy(_) => {
@@ -825,33 +704,6 @@ impl<'tcx> CheckAttrVisitor<'tcx> {
         }
     }
 
-    fn check_doc_masked(&self, span: Span, hir_id: HirId, target: Target) {
-        if target != Target::ExternCrate {
-            self.tcx.emit_node_span_lint(
-                INVALID_DOC_ATTRIBUTES,
-                hir_id,
-                span,
-                diagnostics::DocMaskedOnlyExternCrate {
-                    attr_span: span,
-                    item_span: self.tcx.hir_span(hir_id),
-                },
-            );
-            return;
-        }
-
-        if self.tcx.extern_mod_stmt_cnum(hir_id.owner.def_id).is_none() {
-            self.tcx.emit_node_span_lint(
-                INVALID_DOC_ATTRIBUTES,
-                hir_id,
-                span,
-                diagnostics::DocMaskedNotExternCrateSelf {
-                    attr_span: span,
-                    item_span: self.tcx.hir_span(hir_id),
-                },
-            );
-        }
-    }
-
     /// Runs various checks on `#[doc]` attributes.
     fn check_doc_attrs(&self, attr: &DocAttribute, hir_id: HirId, target: Target) {
         let DocAttribute {
@@ -872,7 +724,7 @@ impl<'tcx> CheckAttrVisitor<'tcx> {
             fake_variadic: _,
             // already checked in attr_parsing
             keyword: _,
-            masked,
+            masked: _,
             // FIXME: currently unchecked
             notable_trait: _,
             search_unbox,
@@ -904,10 +756,6 @@ impl<'tcx> CheckAttrVisitor<'tcx> {
 
         if let Some(span) = search_unbox {
             self.check_doc_search_unbox(*span, hir_id);
-        }
-
-        if let Some(span) = masked {
-            self.check_doc_masked(*span, hir_id, target);
         }
     }
 

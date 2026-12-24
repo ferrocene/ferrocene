@@ -109,9 +109,16 @@ pub fn main() {
 fn round_up(x: usize, a: usize) -> usize {
     ((x + (a - 1)) / a) * a
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_szibmtfv117b
 // Enum Types
 //
 // ferrocene-annotations: fls_xc1hof4qbf6p
 // Enum Type Representation
+||||||| 8f1368f4836
+=======
+
+//@ reference: layout.repr.primitive.enum
+//@ reference: layout.repr.primitive.intro
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

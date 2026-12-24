@@ -118,6 +118,7 @@ fn main() {
     a(1);
     c(1, 2);
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_qcb1n9c0e5hz
 // Functions
@@ -135,3 +136,9 @@ fn main() {
 // Attribute cfg_attr
 //
 // ferrocene-annotations: um_rustc_cfg
+||||||| 8f1368f4836
+=======
+
+//@ reference: cfg.attr.allowed-positions
+//@ reference: cfg.cfg_attr.allowed-positions
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

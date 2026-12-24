@@ -35,6 +35,13 @@ const TANGERINE: usize = 0x8100_0000; // hack to get negative numbers without ne
 #[rustc_dump_layout(debug)]
 #[repr(C)]
 enum T { Tangerine = TANGERINE as isize } //~ ERROR: layout_of
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_aibb2quva4mn
 // Attribute repr
+||||||| 8f1368f4836
+=======
+
+//@ reference: layout.repr.c.enum.discriminant
+//@ reference: layout.repr.c.enum.size-align
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

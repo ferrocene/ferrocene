@@ -39,6 +39,7 @@ fn main() {
     assert_eq!(CONTAINED.line(), 22);
     assert_eq!(CONTAINED.column(), 5);
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_z7q8kbjwdc7g
 // Method Call Expressions
@@ -53,3 +54,8 @@ fn main() {
 //
 // ferrocene-annotations: fls_wqazkzle0ix9
 // Method Resolution
+||||||| 8f1368f4836
+=======
+
+//@ reference: attributes.codegen.track_caller.behavior
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

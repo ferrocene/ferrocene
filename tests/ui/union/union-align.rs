@@ -61,6 +61,7 @@ mod hybrid {
         assert_eq!(size_of::<S2>(), 64);
     }
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_aibb2quva4mn
 // Attribute repr
@@ -82,3 +83,9 @@ mod hybrid {
 //
 // ferrocene-annotations: fls_jep7p27kaqlp
 // Unsafety
+||||||| 8f1368f4836
+=======
+
+//@ reference: layout.repr.align-packed
+//@ reference: layout.repr.inter-field
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

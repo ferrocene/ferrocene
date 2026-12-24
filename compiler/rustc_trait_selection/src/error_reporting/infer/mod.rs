@@ -2541,7 +2541,7 @@ impl<'tcx> TypeRelation<TyCtxt<'tcx>> for SameTypeModuloInfer<'_, 'tcx> {
             | (_, ty::Infer(ty::InferTy::TyVar(_)))
             | (ty::Alias(IsRigid::No, _), _)
             | (_, ty::Alias(IsRigid::No, _)) => Ok(a),
-            (ty::Infer(_), _) | (_, ty::Infer(_)) => Err(TypeError::Mismatch),
+            (ty::Infer(_), _) | (_, ty::Infer(_)) => Err(TypeError::Misc),
             _ => relate::structurally_relate_tys(self, a, b),
         }
     }
@@ -2558,7 +2558,7 @@ impl<'tcx> TypeRelation<TyCtxt<'tcx>> for SameTypeModuloInfer<'_, 'tcx> {
         {
             Ok(a)
         } else {
-            Err(TypeError::Mismatch)
+            Err(TypeError::Misc)
         }
     }
 
@@ -2713,7 +2713,7 @@ impl<'tcx> ObligationCause<'tcx> {
 pub struct ObligationCauseAsDiagArg<'tcx>(pub ObligationCause<'tcx>);
 
 impl IntoDiagArg for ObligationCauseAsDiagArg<'_> {
-    fn into_diag_arg(self, _: &mut Option<std::path::PathBuf>) -> rustc_errors::DiagArgValue {
+    fn full_string(self) -> rustc_errors::DiagArgValue {
         let kind = match self.0.code() {
             ObligationCauseCode::CompareImplItem { kind: ty::AssocKind::Fn { .. }, .. } => {
                 "method_compat"

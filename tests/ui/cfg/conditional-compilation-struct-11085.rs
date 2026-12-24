@@ -44,5 +44,11 @@ pub fn main() {
 
     let _f = Bar3::Bar3_1 { bar: 3 };
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: um_rustc_cfg
+||||||| 8f1368f4836
+=======
+
+//@ reference: cfg.attr.allowed-positions
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

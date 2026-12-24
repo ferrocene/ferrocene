@@ -101,6 +101,12 @@ pub mod naked {
         }
     }
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_sd6rumpeb355
 // Attribute naked
+||||||| 8f1368f4836
+=======
+
+//@ reference: attributes.codegen.naked.unused-variables
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

@@ -1,7 +1,5 @@
 //@ run-pass
 //@ compile-flags:--cfg set1 --cfg set2
-//@ reference: cfg.cfg_attr.intro
-//@ reference: cfg.cfg_attr.syntax
 
 #![allow(dead_code, unexpected_cfgs)]
 
@@ -52,5 +50,13 @@ fn main() {
     is_show::<Complex>();
     is_show::<KeyValue>();
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: um_rustc_cfg
+||||||| 8f1368f4836
+=======
+
+//@ reference: cfg.cfg_attr.behavior
+//@ reference: cfg.cfg_attr.intro
+//@ reference: cfg.cfg_attr.syntax
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

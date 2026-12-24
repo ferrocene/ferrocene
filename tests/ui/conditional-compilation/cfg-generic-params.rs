@@ -38,5 +38,12 @@ fn main() {
     f_lt::<'static>();
     f_ty::<u8>();
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: um_rustc_cfg
+||||||| 8f1368f4836
+=======
+
+//@ reference: cfg.attr.allowed-positions
+//@ reference: cfg.cfg_attr.allowed-positions
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

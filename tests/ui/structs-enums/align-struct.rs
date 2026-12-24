@@ -238,6 +238,7 @@ pub fn main() {
     assert_eq!(mem::align_of_val(&*large), 0x10000);
     assert!(is_aligned_to(&*large, 0x10000));
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_aibb2quva4mn
 // Attribute repr
@@ -247,3 +248,13 @@ pub fn main() {
 //
 // ferrocene-annotations: fls_rjxpof29a3nl
 // Struct Type Representation
+||||||| 8f1368f4836
+=======
+
+//@ reference: layout.array
+//@ reference: layout.properties.align
+//@ reference: layout.repr.alignment.align
+//@ reference: layout.repr.c.struct.align
+//@ reference: layout.repr.c.struct.size-field-offset
+//@ reference: layout.repr.inter-field
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

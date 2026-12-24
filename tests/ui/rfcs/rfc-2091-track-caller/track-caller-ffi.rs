@@ -51,9 +51,16 @@ fn main() {
     assert_eq!(indirect.line(), 7);
     assert_eq!(indirect.column(), 5);
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_yztwtek0y34v
 // External Block Functions
 //
 // ferrocene-annotations: fls_mvd7nz8k3wcy
 // Attribute no_mangle
+||||||| 8f1368f4836
+=======
+
+//@ reference: attributes.codegen.track_caller.decay
+//@ reference: attributes.codegen.track_caller.extern
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream

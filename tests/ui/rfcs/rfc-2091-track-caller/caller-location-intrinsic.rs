@@ -25,6 +25,7 @@ fn main() {
     assert_eq!(loc2.line(), 23);
     assert_eq!(loc2.column(), 16);
 }
+<<<<<<< ferrocene/release/1.102
 
 // ferrocene-annotations: fls_ypio6boj3pwf
 // Attribute inline
@@ -34,3 +35,8 @@ fn main() {
 // Macro Expansion
 // ferrocene-annotations: fls_xa4nbfas01cj
 // Call Expressions
+||||||| 8f1368f4836
+=======
+
+//@ reference: attributes.codegen.track_caller.behavior
+>>>>>>> rust-lang/rust/beta--generated-by-pull-upstream
